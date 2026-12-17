@@ -538,9 +538,7 @@ app.post('/tts-neural', async (req, res) => {
   const tts = new MsEdgeTTS();
   try {
     await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = ehPauloJovem
-      ? tts.toStream(texto, { pitch: '+3%', rate: '+3%' })
-      : tts.toStream(texto);
+    const { audioStream } = tts.toStream(texto);
     const chunks = [];
     audioStream.on('data', (c) => chunks.push(c));
     audioStream.on('end', () => {
