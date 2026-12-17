@@ -510,6 +510,51 @@ app.post('/gerar-card', (req, res) => {
   processQueue();
 });
 
+const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
+
+const VOZES_NEURAIS_PTBR = new Set([
+  'pt-BR-FranciscaNeural',
+  'pt-BR-AntonioNeural',
+  'pt-BR-ThalitaMultilingualNeural',
+  'pt-BR-BrendaNeural',
+  'pt-BR-DonatoNeural',
+  'pt-BR-GiovannaNeural',
+  'pt-BR-HumbertoNeural',
+  'pt-BR-LeticiaNeural',
+  'pt-BR-ManuelaNeural',
+  'pt-BR-NicolauNeural',
+  'pt-BR-ValerioNeural',
+  'pt-BR-YaraNeural'
+]);
+
+app.post('/tts-neural', async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const texto = String((req.body && req.body.texto) || '').replace(/[*_#`<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 500);
+  if (!texto) return res.status(400).json({ sucesso: false, error: 'Texto vazio.' });
+  const vozReq = String((req.body && req.body.voz) || 'pt-BR-FranciscaNeural').trim();
+  const voz = VOZES_NEURAIS_PTBR.has(vozReq) ? vozReq : 'pt-BR-FranciscaNeural';
+
+  const tts = new MsEdgeTTS();
+  try {
+    await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(texto);
+    const chunks = [];
+    audioStream.on('data', (c) => chunks.push(c));
+    audioStream.on('end', () => {
+      try { tts.close(); } catch (e) {}
+      const buf = Buffer.concat(chunks);
+      res.json({ sucesso: true, provider: 'edge_neural', voz, mimeType: 'audio/mpeg', audioBase64: buf.toString('base64') });
+    });
+    audioStream.on('error', (err) => {
+      try { tts.close(); } catch (e) {}
+      res.status(500).json({ sucesso: false, error: err.message });
+    });
+  } catch (err) {
+    try { tts.close(); } catch (e) {}
+    res.status(500).json({ sucesso: false, error: err.message });
+  }
+});
+
 // Apenas a rota GET adicionada para o UptimeRobot manter o Render acordado
 app.get('/', (req, res) => {
   res.status(200).send("OK");
