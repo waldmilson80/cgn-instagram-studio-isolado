@@ -531,13 +531,16 @@ app.post('/tts-neural', async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   const texto = String((req.body && req.body.texto) || '').replace(/[*_#`<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 500);
   if (!texto) return res.status(400).json({ sucesso: false, error: 'Texto vazio.' });
-  const vozReq = String((req.body && req.body.voz) || 'pt-BR-FranciscaNeural').trim();
-  const voz = VOZES_NEURAIS_PTBR.has(vozReq) ? vozReq : 'pt-BR-FranciscaNeural';
+  const vozReq = String((req.body && req.body.voz) || 'paulo-jovem').trim();
+  const ehPauloJovem = vozReq === 'paulo-jovem';
+  const voz = ehPauloJovem ? 'pt-BR-AntonioNeural' : (VOZES_NEURAIS_PTBR.has(vozReq) ? vozReq : 'pt-BR-FranciscaNeural');
 
   const tts = new MsEdgeTTS();
   try {
     await tts.setMetadata(voz, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(texto);
+    const { audioStream } = ehPauloJovem
+      ? tts.toStream(texto, { pitch: '+10%', rate: '+5%' })
+      : tts.toStream(texto);
     const chunks = [];
     audioStream.on('data', (c) => chunks.push(c));
     audioStream.on('end', () => {
