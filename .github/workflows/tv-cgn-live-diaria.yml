@@ -39,7 +39,7 @@ jobs:
           live_url = cfg.get("liveUrlLimpa") or (url + "tv-cgn?live=1")
           dests = []
           nomes = []
-          for plat in ("youtube", "facebook", "instagram"):
+          for plat in ("youtube", "youtube2", "facebook", "instagram"):
               p = cfg.get(plat) or {}
               if p.get("ativo") and p.get("key"):
                   rtmp = p["rtmp"].rstrip("/") + "/" + p["key"].lstrip("/")
