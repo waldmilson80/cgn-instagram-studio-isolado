@@ -1,1 +1,1 @@
-live-trigger-2026-12-24-1429-brt-playwright-chromium-clean
+live-trigger-2026-12-24-1436-brt-cdp-true-fullscreen
