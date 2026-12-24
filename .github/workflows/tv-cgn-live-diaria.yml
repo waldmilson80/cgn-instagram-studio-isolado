@@ -71,8 +71,15 @@ jobs:
           XVFB_PID=$!
           sleep 2
 
-          # 3) Navegador em modo Kiosk (som liberado automaticamente e SEM popup do Google Translate!)
-          DISPLAY=:99 PULSE_SINK=cgn_sink "${CHROME_BIN}" \
+          # 3) Política oficial do Chrome + perfil limpo (BLOQUEIO TOTAL do Google Translate!)
+          sudo mkdir -p /etc/opt/chrome/policies/managed /etc/chromium/policies/managed
+          echo '{"TranslateEnabled": false, "AutoplayAllowed": true}' | sudo tee /etc/opt/chrome/policies/managed/cgn_notranslate.json /etc/chromium/policies/managed/cgn_notranslate.json >/dev/null
+          mkdir -p /tmp/cgn-chrome-prof/Default
+          echo '{"translate":{"enabled":false},"intl":{"accept_languages":"pt-BR,pt"}}' > /tmp/cgn-chrome-prof/Default/Preferences
+
+          # 4) Navegador em modo Kiosk (som liberado automaticamente e SEM popup do Google Translate!)
+          LANG=pt_BR.UTF-8 DISPLAY=:99 PULSE_SINK=cgn_sink "${CHROME_BIN}" \
+            --user-data-dir=/tmp/cgn-chrome-prof \
             --no-sandbox \
             --disable-gpu \
             --disable-dev-shm-usage \
@@ -81,8 +88,7 @@ jobs:
             --window-position=0,0 \
             --autoplay-policy=no-user-gesture-required \
             --disable-infobars \
-            --disable-translate \
-            --disable-features=Translate,TranslateUI \
+            --disable-features=Translate,TranslateUI,LanguageDetection \
             --lang=pt-BR \
             --no-first-run \
             --no-default-browser-check \
