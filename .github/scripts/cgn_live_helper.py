@@ -18,6 +18,13 @@ def post_json(payload, timeout=45):
 
 
 def cmd_fetch_cfg():
+    # Atualiza o feed da TV CGN para garantir as notícias mais recentes do dia atual (nunca cache de ontem!)
+    try:
+        urllib.request.urlopen(urllib.request.Request(BASE + "/tv-cgn/feed?refresh=1", headers={"User-Agent": "CGN-Cloud-Live/2.0"}), timeout=20).read()
+        print("Feed da TV CGN atualizado para o dia atual.", flush=True)
+    except Exception as e:
+        print("Aviso refresh feed:", e, flush=True)
+
     cfg = post_json({"action": "tv_cgn_live_config_get", "incluirChaves": True}, timeout=25)
     live_url = cfg.get("liveUrlLimpa") or (BASE + "/tv-cgn?live=1")
     dests = []
