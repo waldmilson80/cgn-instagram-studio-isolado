@@ -85,16 +85,15 @@ jobs:
           done
           sleep 2
 
-          # 5) PRIMEIRO grava 35s de vídeo REAL em movimento (720x1280) com 100% da CPU livre, e sobe pro Instagram Reels em background!
-          echo "Gravando trecho animado de 35s da TV CGN para o Instagram Reels..."
+          # 5) PRIMEIRO grava 35s de vídeo REAL em movimento na horizontal limpa (960x540 16:9, SEM bordas pretas) e sobe pro Instagram Reels!
+          echo "Gravando trecho animado horizontal de 35s da TV CGN para o Instagram Reels..."
           timeout 55 ffmpeg -y -hide_banner -loglevel warning \
             -use_wallclock_as_timestamps 1 -thread_queue_size 128 -f x11grab -draw_mouse 0 -video_size 960x540 -framerate 20 -i :99.0 \
             -use_wallclock_as_timestamps 1 -thread_queue_size 64 -f pulse -i cgn_sink.monitor \
             -t 35 \
-            -vf "scale=720:-2,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=#0b1120" \
             -af "aresample=async=1:first_pts=0" \
             -fps_mode cfr \
-            -c:v libx264 -preset ultrafast -b:v 1200k -maxrate 1500k -bufsize 2400k -pix_fmt yuv420p \
+            -c:v libx264 -preset ultrafast -b:v 1400k -maxrate 1700k -bufsize 2800k -pix_fmt yuv420p \
             -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
             /tmp/tv_cgn_live_reel.mp4 || true
 
