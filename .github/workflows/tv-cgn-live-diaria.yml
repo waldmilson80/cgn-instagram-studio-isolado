@@ -96,15 +96,17 @@ jobs:
           CHROME_PID=$!
           sleep 8
 
-          # 5) Em paralelo (baixa prioridade de CPU), grava 45s de vídeo real em movimento (720x1280) e publica no Instagram Reels!
+          # 5) Em paralelo (baixa prioridade de CPU), grava 45s de vídeo real em movimento (720x1280) sincronizado e publica no Instagram Reels!
           (
-            sleep 12
+            sleep 15
             echo "Gravando trecho animado de 45s da TV CGN para publicar automaticamente no Instagram Reels..."
-            nice -n 19 timeout 70 ffmpeg -y -hide_banner -loglevel warning \
-              -thread_queue_size 512 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 15 -i :99.0 \
-              -thread_queue_size 512 -f pulse -i cgn_sink.monitor \
+            nice -n 19 timeout 75 ffmpeg -y -hide_banner -loglevel warning \
+              -use_wallclock_as_timestamps 1 -thread_queue_size 128 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 15 -i :99.0 \
+              -use_wallclock_as_timestamps 1 -thread_queue_size 64 -f pulse -i cgn_sink.monitor \
               -t 45 \
               -vf "scale=720:-2,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=#0b1120" \
+              -af "aresample=async=1:first_pts=0" \
+              -fps_mode cfr \
               -c:v libx264 -preset ultrafast -b:v 1100k -maxrate 1400k -bufsize 2200k -pix_fmt yuv420p -threads 1 \
               -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
               /tmp/tv_cgn_live_reel.mp4 || true
@@ -112,11 +114,14 @@ jobs:
             python3 .github/scripts/cgn_live_helper.py reel || true
           ) &
 
-          # 6) Transmissão ao vivo FFmpeg (720p24 ultrafast — zero travamentos na CPU + áudio real -> YouTube/Facebook/Instagram)
+          # 6) Transmissão ao vivo FFmpeg (720p24 ultrafast + sincronia exata de áudio/vídeo -> YouTube/Facebook/Instagram)
           TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
           timeout "${DUR_SEC}" ffmpeg -hide_banner -loglevel warning \
-            -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 24 -i :99.0 \
-            -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
+            -fflags +nobuffer \
+            -use_wallclock_as_timestamps 1 -thread_queue_size 256 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 24 -i :99.0 \
+            -use_wallclock_as_timestamps 1 -thread_queue_size 64 -f pulse -i cgn_sink.monitor \
+            -af "aresample=async=1:first_pts=0" \
+            -fps_mode cfr \
             -c:v libx264 -preset ultrafast -tune zerolatency \
             -b:v 2200k -maxrate 2500k -bufsize 5000k \
             -pix_fmt yuv420p -g 48 -keyint_min 48 \
