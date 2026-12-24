@@ -119,7 +119,47 @@ jobs:
           CHROME_PID=$!
           sleep 8
 
-          # 4) Transmissão ao vivo FFmpeg (Vídeo HD 720p30 + Áudio real da TV CGN -> YouTube/Facebook/Instagram)
+          # 4) Em paralelo, grava 60s da live em formato Reels vertical (720x1280) e publica automaticamente no Instagram!
+          (
+            sleep 6
+            echo "Gravando trecho de 60s da TV CGN para publicar automaticamente no Instagram Reels..."
+            ffmpeg -y -hide_banner -loglevel error \
+              -t 60 \
+              -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 24 -i :99.0 \
+              -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
+              -filter_complex "[0:v]split=2[bg][fg];[bg]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=18:6,eq=brightness=-0.18[b];[fg]scale=720:-2[f];[b][f]overlay=(W-w)/2:(H-h)/2[v]" \
+              -map "[v]" -map 1:a \
+              -c:v libx264 -preset veryfast -b:v 1500k -maxrate 1800k -bufsize 3000k -pix_fmt yuv420p \
+              -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
+              /tmp/tv_cgn_live_reel.mp4 || true
+
+            if [ -s /tmp/tv_cgn_live_reel.mp4 ]; then
+              python3 - <<'PY'
+              import urllib.request, json
+              base = "https://gentle-darkness-0c27.centralgoiano.workers.dev"
+              with open("/tmp/tv_cgn_live_reel.mp4", "rb") as f:
+                  data = f.read()
+              print(f"Subindo Reels da Live ({len(data)} bytes) para o Worker...")
+              req_up = urllib.request.Request(
+                  base + "/upload-live-reel",
+                  data=data,
+                  headers={"Content-Type": "video/mp4", "User-Agent": "CGN-Cloud-Live/1.0"}
+              )
+              up = json.loads(urllib.request.urlopen(req_up, timeout=90).read().decode("utf-8"))
+              print("Upload Reels:", up)
+              if up.get("sucesso") and up.get("videoUrl"):
+                  req_pub = urllib.request.Request(
+                      base + "/",
+                      data=json.dumps({"action": "publicar_reel_live_cgn", "videoUrl": up["videoUrl"]}).encode("utf-8"),
+                      headers={"Content-Type": "application/json", "User-Agent": "CGN-Cloud-Live/1.0"}
+                  )
+                  pub = json.loads(urllib.request.urlopen(req_pub, timeout=180).read().decode("utf-8"))
+                  print("Publicação Reels Live no Instagram:", json.dumps(pub, ensure_ascii=False))
+              PY
+            fi
+          ) &
+
+          # 5) Transmissão ao vivo FFmpeg (Vídeo HD 720p30 + Áudio real da TV CGN -> YouTube/Facebook/Instagram)
           TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
           timeout "${DUR_SEC}" ffmpeg -hide_banner -loglevel warning \
             -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 30 -i :99.0 \
