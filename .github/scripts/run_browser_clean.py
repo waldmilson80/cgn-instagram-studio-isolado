@@ -19,7 +19,7 @@ with sync_playwright() as p:
             f"--app={LIVE_URL}",
             "--kiosk",
             "--start-fullscreen",
-            "--window-size=960,540",
+            "--window-size=1280,720",
             "--window-position=0,0",
             "--autoplay-policy=no-user-gesture-required",
             "--disable-infobars",

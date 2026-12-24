@@ -65,8 +65,8 @@ jobs:
           pactl load-module module-null-sink sink_name=cgn_sink sink_properties=device.description=CGN_TV_Audio || true
           pactl set-default-sink cgn_sink || true
 
-          # 2) Tela virtual 960x540 SEM cursor do mouse (-nocursor) + Openbox (fullscreen real sem bordas!)
-          Xvfb :99 -screen 0 960x540x24 -ac -nocursor +extension GLX +render -noreset &
+          # 2) Tela virtual 1280x720 HD oficial do YouTube SEM cursor (-nocursor) + Openbox (fullscreen real!)
+          Xvfb :99 -screen 0 1280x720x24 -ac -nocursor +extension GLX +render -noreset &
           XVFB_PID=$!
           sleep 2
           DISPLAY=:99 openbox &
@@ -85,31 +85,28 @@ jobs:
           done
           sleep 2
 
-          # 5) PRIMEIRO grava 35s de vídeo REAL em movimento na horizontal limpa (960x540 16:9, SEM bordas pretas) e sobe pro Instagram Reels!
-          echo "Gravando trecho animado horizontal de 35s da TV CGN para o Instagram Reels..."
-          timeout 55 ffmpeg -y -hide_banner -loglevel warning \
-            -use_wallclock_as_timestamps 1 -thread_queue_size 128 -f x11grab -draw_mouse 0 -video_size 960x540 -framerate 20 -i :99.0 \
-            -use_wallclock_as_timestamps 1 -thread_queue_size 64 -f pulse -i cgn_sink.monitor \
-            -t 35 \
+          # 5) PRIMEIRO grava 60s completos na horizontal HD limpa (1280x720, SEM bordas pretas) e sobe pro Instagram Reels!
+          echo "Gravando 60s completos da TV CGN (1280x720 horizontal) para o Instagram Reels..."
+          timeout 85 ffmpeg -y -hide_banner -loglevel warning \
+            -thread_queue_size 256 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 24 -i :99.0 \
+            -thread_queue_size 128 -f pulse -i cgn_sink.monitor \
+            -t 60 \
             -af "aresample=async=1:first_pts=0" \
-            -fps_mode cfr \
-            -c:v libx264 -preset ultrafast -b:v 1400k -maxrate 1700k -bufsize 2800k -pix_fmt yuv420p \
+            -c:v libx264 -preset ultrafast -b:v 1800k -maxrate 2000k -bufsize 3600k -pix_fmt yuv420p \
             -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
             /tmp/tv_cgn_live_reel.mp4 || true
 
           ( python3 .github/scripts/cgn_live_helper.py reel || true ) &
 
-          # 6) AGORA inicia a transmissão ao vivo no YouTube com 100% da CPU exclusiva (ZERO travamentos, áudio 100% sincronizado!)
+          # 6) AGORA inicia a transmissão ao vivo no YouTube em 1280x720 HD oficial (100% CPU exclusiva, ZERO travamentos!)
           TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
           timeout "${DUR_SEC}" ffmpeg -hide_banner -loglevel warning \
-            -fflags +nobuffer \
-            -use_wallclock_as_timestamps 1 -thread_queue_size 128 -f x11grab -draw_mouse 0 -video_size 960x540 -framerate 20 -i :99.0 \
-            -use_wallclock_as_timestamps 1 -thread_queue_size 64 -f pulse -i cgn_sink.monitor \
+            -thread_queue_size 512 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 24 -i :99.0 \
+            -thread_queue_size 128 -f pulse -i cgn_sink.monitor \
             -af "aresample=async=1:first_pts=0" \
-            -fps_mode cfr \
             -c:v libx264 -preset ultrafast -tune zerolatency \
-            -b:v 1500k -maxrate 1800k -bufsize 3600k \
-            -pix_fmt yuv420p -g 40 -keyint_min 40 \
+            -b:v 2500k -maxrate 2500k -bufsize 5000k \
+            -pix_fmt yuv420p -g 48 -keyint_min 48 \
             -c:a aac -b:a 128k -ar 44100 -ac 2 \
             -f tee -map 0:v -map 1:a \
             "${TEE_TARGETS}" || true
