@@ -40,11 +40,11 @@ jobs:
           echo "Nenhuma chave de transmissão ativa no CGN Studio App."
           exit 0
 
-      - name: Instalar Xvfb, PulseAudio, FFmpeg e xdotool
+      - name: Instalar Xvfb, PulseAudio, FFmpeg e Firefox
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb pulseaudio ffmpeg dbus-x11 xdotool
-          which google-chrome || which chromium-browser || sudo apt-get install -y -qq chromium-browser
+          sudo apt-get install -y -qq xvfb pulseaudio ffmpeg dbus-x11
+          which firefox || sudo apt-get install -y -qq firefox
 
       - name: Anunciar Live no Instagram e WhatsApp (Card 1080x1350)
         continue-on-error: true
@@ -57,9 +57,7 @@ jobs:
         run: |
           set -e
           DUR_SEC=$(( DUR_MIN * 60 ))
-          CHROME_BIN="$(which google-chrome || which chromium-browser)"
-          echo "Usando navegador: ${CHROME_BIN}"
-          echo "Transmitindo TV CGN para: ${{ steps.cfg.outputs.plataformas }} por ${DUR_MIN} minutos (${DUR_SEC}s)..."
+          echo "Transmitindo TV CGN (Firefox Kiosk — ZERO Google Translate) para: ${{ steps.cfg.outputs.plataformas }} por ${DUR_MIN} minutos (${DUR_SEC}s)..."
 
           # 1) Placa de áudio virtual (PulseAudio)
           pulseaudio --start --exit-idle-time=-1 || true
@@ -71,32 +69,31 @@ jobs:
           XVFB_PID=$!
           sleep 2
 
-          # 3) Política oficial do Chrome + perfil limpo (BLOQUEIO TOTAL do Google Translate!)
-          sudo mkdir -p /etc/opt/chrome/policies/managed /etc/chromium/policies/managed
-          echo '{"TranslateEnabled": false, "AutoplayAllowed": true}' | sudo tee /etc/opt/chrome/policies/managed/cgn_notranslate.json /etc/chromium/policies/managed/cgn_notranslate.json >/dev/null
-          mkdir -p /tmp/cgn-chrome-prof/Default
-          echo '{"translate":{"enabled":false},"intl":{"accept_languages":"pt-BR,pt"}}' > /tmp/cgn-chrome-prof/Default/Preferences
+          # 3) Perfil limpo do Firefox (som autoplay 100% liberado + ZERO tradução/popups!)
+          mkdir -p /tmp/cgn-ff-prof
+          cat <<'EOF' > /tmp/cgn-ff-prof/user.js
+          user_pref("media.autoplay.default", 0);
+          user_pref("media.autoplay.blocking_policy", 0);
+          user_pref("media.autoplay.allow-muted", true);
+          user_pref("browser.translations.automaticallyPopup", false);
+          user_pref("browser.translations.enable", false);
+          user_pref("browser.shell.checkDefaultBrowser", false);
+          user_pref("browser.startup.homepage_override.mstone", "ignore");
+          user_pref("datareporting.policy.firstRunURL", "");
+          user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
+          user_pref("browser.aboutwelcome.enabled", false);
+          user_pref("browser.rights.3.shown", true);
+          EOF
 
-          # 4) Navegador em Modo Aplicativo puro (--app = ZERO bolha do Google Translate!) + Kiosk 960x540
-          LANG=pt_BR.UTF-8 DISPLAY=:99 PULSE_SINK=cgn_sink "${CHROME_BIN}" \
-            --user-data-dir=/tmp/cgn-chrome-prof \
-            --no-sandbox \
-            --disable-gpu \
-            --disable-dev-shm-usage \
-            --app="${LIVE_URL}" \
+          # 4) Firefox em modo Kiosk 960x540 (impossível aparecer Google Translate!)
+          MOZ_DISABLE_CONTENT_SANDBOX=1 DISPLAY=:99 PULSE_SINK=cgn_sink firefox \
+            --profile /tmp/cgn-ff-prof \
             --kiosk \
-            --window-size=960,540 \
-            --window-position=0,0 \
-            --autoplay-policy=no-user-gesture-required \
-            --disable-infobars \
-            --disable-features=Translate,TranslateUI,LanguageDetection \
-            --lang=pt-BR \
-            --no-first-run \
-            --no-default-browser-check &
+            --width 960 \
+            --height 540 \
+            "${LIVE_URL}" &
           CHROME_PID=$!
-          sleep 8
-          DISPLAY=:99 xdotool key Escape || true
-          sleep 1
+          sleep 10
 
           # 5) PRIMEIRO grava 35s de vídeo REAL em movimento (720x1280) com 100% da CPU livre, e sobe pro Instagram Reels em background!
           echo "Gravando trecho animado de 35s da TV CGN para o Instagram Reels..."
