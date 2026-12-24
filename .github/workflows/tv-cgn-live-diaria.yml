@@ -40,11 +40,12 @@ jobs:
           echo "Nenhuma chave de transmissão ativa no CGN Studio App."
           exit 0
 
-      - name: Instalar Xvfb, PulseAudio, FFmpeg e Firefox
+      - name: Instalar Xvfb, Openbox, PulseAudio, FFmpeg e Chromium limpo
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb pulseaudio ffmpeg dbus-x11
-          which firefox || sudo apt-get install -y -qq firefox
+          sudo apt-get install -y -qq xvfb openbox pulseaudio ffmpeg dbus-x11
+          python3 -m pip install -q playwright
+          python3 -m playwright install chromium
 
       - name: Anunciar Live no Instagram e WhatsApp (Card 1080x1350)
         continue-on-error: true
@@ -57,43 +58,32 @@ jobs:
         run: |
           set -e
           DUR_SEC=$(( DUR_MIN * 60 ))
-          echo "Transmitindo TV CGN (Firefox Kiosk — ZERO Google Translate) para: ${{ steps.cfg.outputs.plataformas }} por ${DUR_MIN} minutos (${DUR_SEC}s)..."
+          echo "Transmitindo TV CGN (Chromium puro + Openbox — ZERO barras, ZERO Google Translate) para: ${{ steps.cfg.outputs.plataformas }} por ${DUR_MIN} minutos (${DUR_SEC}s)..."
 
           # 1) Placa de áudio virtual (PulseAudio)
           pulseaudio --start --exit-idle-time=-1 || true
           pactl load-module module-null-sink sink_name=cgn_sink sink_properties=device.description=CGN_TV_Audio || true
           pactl set-default-sink cgn_sink || true
 
-          # 2) Tela virtual 960x540 SEM cursor do mouse (-nocursor)
+          # 2) Tela virtual 960x540 SEM cursor do mouse (-nocursor) + Openbox (fullscreen real sem bordas!)
           Xvfb :99 -screen 0 960x540x24 -ac -nocursor +extension GLX +render -noreset &
           XVFB_PID=$!
           sleep 2
+          DISPLAY=:99 openbox &
+          OB_PID=$!
+          sleep 1
 
-          # 3) Perfil limpo do Firefox (som autoplay 100% liberado + ZERO tradução/popups!)
-          mkdir -p /tmp/cgn-ff-prof
-          cat <<'EOF' > /tmp/cgn-ff-prof/user.js
-          user_pref("media.autoplay.default", 0);
-          user_pref("media.autoplay.blocking_policy", 0);
-          user_pref("media.autoplay.allow-muted", true);
-          user_pref("browser.translations.automaticallyPopup", false);
-          user_pref("browser.translations.enable", false);
-          user_pref("browser.shell.checkDefaultBrowser", false);
-          user_pref("browser.startup.homepage_override.mstone", "ignore");
-          user_pref("datareporting.policy.firstRunURL", "");
-          user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);
-          user_pref("browser.aboutwelcome.enabled", false);
-          user_pref("browser.rights.3.shown", true);
-          EOF
-
-          # 4) Firefox em modo Kiosk 960x540 (impossível aparecer Google Translate!)
-          MOZ_DISABLE_CONTENT_SANDBOX=1 DISPLAY=:99 PULSE_SINK=cgn_sink firefox \
-            --profile /tmp/cgn-ff-prof \
-            --kiosk \
-            --width 960 \
-            --height 540 \
-            "${LIVE_URL}" &
+          # 3) Chromium puro via Playwright (ZERO Google Translate, ZERO barra de endereço, ZERO avisos!)
+          rm -f /tmp/cgn_browser_ready
+          DISPLAY=:99 PULSE_SINK=cgn_sink LIVE_URL="${LIVE_URL}" python3 .github/scripts/run_browser_clean.py &
           CHROME_PID=$!
-          sleep 10
+
+          # Aguarda o estúdio TV CGN terminar de carregar a manchete real antes de gravar 1 único frame!
+          for i in $(seq 1 35); do
+            [ -f /tmp/cgn_browser_ready ] && break
+            sleep 1
+          done
+          sleep 2
 
           # 5) PRIMEIRO grava 35s de vídeo REAL em movimento (720x1280) com 100% da CPU livre, e sobe pro Instagram Reels em background!
           echo "Gravando trecho animado de 35s da TV CGN para o Instagram Reels..."
