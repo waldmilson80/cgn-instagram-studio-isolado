@@ -2,15 +2,19 @@ name: TV CGN 24h - Live Diaria (YouTube / Facebook / Instagram)
 
 on:
   schedule:
-    # Todo dia automaticamente (horário de Brasília = UTC-3):
-    # 07:00 BRT (Edição da Manhã), 12:00 BRT (Almoço), 18:30 BRT (Noite)
-    - cron: '0 10 * * *'
-    - cron: '0 15 * * *'
-    - cron: '30 21 * * *'
+    # Todo dia automaticamente (horário de Brasília = UTC-3), fora do minuto :00 para não sofrer fila do GitHub:
+    # 07:02 BRT (Edição da Manhã), 12:02 BRT (Edição do Almoço), 18:32 BRT (Edição da Noite)
+    - cron: '2 10 * * *'
+    - cron: '2 15 * * *'
+    - cron: '32 21 * * *'
+  push:
+    branches: ['main']
+    paths:
+      - '.github/trigger-live.txt'
   workflow_dispatch:
     inputs:
       duracao_minutos:
-        description: 'Duração da transmissão em minutos (ex: 60, 120, 300)'
+        description: 'Duração da transmissão em minutos (ex: 60, 90, 120)'
         required: false
         default: '90'
 
@@ -23,66 +27,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
+      - name: Baixar scripts da transmissão
+        uses: actions/checkout@v4
+
       - name: Buscar chaves de transmissão salvas no CGN Studio App
         id: cfg
-        run: |
-          python3 - <<'PY'
-          import urllib.request, json, os
-
-          url = "https://gentle-darkness-0c27.centralgoiano.workers.dev/"
-          req = urllib.request.Request(
-              url,
-              data=json.dumps({"action": "tv_cgn_live_config_get", "incluirChaves": True}).encode("utf-8"),
-              headers={"Content-Type": "application/json", "User-Agent": "CGN-Cloud-Live/1.0"}
-          )
-          cfg = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
-          live_url = cfg.get("liveUrlLimpa") or (url + "tv-cgn?live=1")
-          dests = []
-          nomes = []
-          for plat in ("youtube", "youtube2", "facebook", "instagram"):
-              p = cfg.get(plat) or {}
-              if p.get("ativo") and p.get("key"):
-                  rtmp = p["rtmp"].rstrip("/") + "/" + p["key"].lstrip("/")
-                  print(f"::add-mask::{p['key']}")
-                  print(f"::add-mask::{rtmp}")
-                  dests.append(f"[f=flv:onfail=ignore]{rtmp}")
-                  nomes.append(plat.upper())
-
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write(f"live_url={live_url}\n")
-              out.write(f"ativo={'true' if dests else 'false'}\n")
-              out.write(f"plataformas={','.join(nomes)}\n")
-          with open("/tmp/cgn_tee_targets.txt", "w") as f:
-              f.write("|".join(dests))
-          print("Plataformas ativas:", ", ".join(nomes) if nomes else "NENHUMA (ative no CGN Studio App)")
-          PY
+        run: python3 .github/scripts/cgn_live_helper.py cfg
 
       - name: Encerrar se nenhuma chave estiver ativa no CGN Studio
         if: steps.cfg.outputs.ativo != 'true'
         run: |
-          echo "Nenhuma chave de transmissão (YouTube/Facebook/Instagram) está ativa no CGN Studio App."
-          echo "Abra o CGN Studio App -> TV CGN 24h -> Ponte de Transmissão Ao Vivo, cole sua chave, marque Ativo e salve."
+          echo "Nenhuma chave de transmissão ativa no CGN Studio App."
           exit 0
 
       - name: Instalar Xvfb, PulseAudio e FFmpeg
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb pulseaudio ffmpeg dbus-x11
+          which google-chrome || which chromium-browser || sudo apt-get install -y -qq chromium-browser
 
       - name: Anunciar Live no Instagram e WhatsApp (Card 1080x1350)
         continue-on-error: true
-        run: |
-          python3 - <<'PY'
-          import urllib.request, json
-          url = "https://gentle-darkness-0c27.centralgoiano.workers.dev/"
-          req = urllib.request.Request(
-              url,
-              data=json.dumps({"action": "anunciar_live_tv_cgn"}).encode("utf-8"),
-              headers={"Content-Type": "application/json", "User-Agent": "CGN-Cloud-Live/1.0"}
-          )
-          res = json.loads(urllib.request.urlopen(req, timeout=45).read().decode("utf-8"))
-          print("Anúncio Live (Instagram + WhatsApp):", json.dumps(res, ensure_ascii=False))
-          PY
+        run: python3 .github/scripts/cgn_live_helper.py announce
 
       - name: Iniciar TV CGN (Tela Limpa + Áudio Real) e transmitir ao vivo
         env:
@@ -91,6 +57,8 @@ jobs:
         run: |
           set -e
           DUR_SEC=$(( DUR_MIN * 60 ))
+          CHROME_BIN="$(which google-chrome || which chromium-browser)"
+          echo "Usando navegador: ${CHROME_BIN}"
           echo "Transmitindo TV CGN para: ${{ steps.cfg.outputs.plataformas }} por ${DUR_MIN} minutos (${DUR_SEC}s)..."
 
           # 1) Placa de áudio virtual (PulseAudio)
@@ -103,8 +71,8 @@ jobs:
           XVFB_PID=$!
           sleep 2
 
-          # 3) Google Chrome em modo Kiosk (som liberado automaticamente!)
-          DISPLAY=:99 PULSE_SINK=cgn_sink google-chrome \
+          # 3) Navegador em modo Kiosk (som liberado automaticamente!)
+          DISPLAY=:99 PULSE_SINK=cgn_sink "${CHROME_BIN}" \
             --no-sandbox \
             --disable-gpu \
             --disable-dev-shm-usage \
@@ -133,30 +101,7 @@ jobs:
               -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
               /tmp/tv_cgn_live_reel.mp4 || true
 
-            if [ -s /tmp/tv_cgn_live_reel.mp4 ]; then
-              python3 - <<'PY'
-              import urllib.request, json
-              base = "https://gentle-darkness-0c27.centralgoiano.workers.dev"
-              with open("/tmp/tv_cgn_live_reel.mp4", "rb") as f:
-                  data = f.read()
-              print(f"Subindo Reels da Live ({len(data)} bytes) para o Worker...")
-              req_up = urllib.request.Request(
-                  base + "/upload-live-reel",
-                  data=data,
-                  headers={"Content-Type": "video/mp4", "User-Agent": "CGN-Cloud-Live/1.0"}
-              )
-              up = json.loads(urllib.request.urlopen(req_up, timeout=90).read().decode("utf-8"))
-              print("Upload Reels:", up)
-              if up.get("sucesso") and up.get("videoUrl"):
-                  req_pub = urllib.request.Request(
-                      base + "/",
-                      data=json.dumps({"action": "publicar_reel_live_cgn", "videoUrl": up["videoUrl"]}).encode("utf-8"),
-                      headers={"Content-Type": "application/json", "User-Agent": "CGN-Cloud-Live/1.0"}
-                  )
-                  pub = json.loads(urllib.request.urlopen(req_pub, timeout=180).read().decode("utf-8"))
-                  print("Publicação Reels Live no Instagram:", json.dumps(pub, ensure_ascii=False))
-              PY
-            fi
+            python3 .github/scripts/cgn_live_helper.py reel || true
           ) &
 
           # 5) Transmissão ao vivo FFmpeg (Vídeo HD 720p30 + Áudio real da TV CGN -> YouTube/Facebook/Instagram)
