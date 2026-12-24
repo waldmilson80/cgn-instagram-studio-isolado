@@ -96,14 +96,14 @@ jobs:
           CHROME_PID=$!
           sleep 8
 
-          # 4) Em paralelo, grava 45s da live em formato Reels vertical ultra-leve (720x1280) e publica automaticamente no Instagram!
+          # 5) Em paralelo, grava 45s da live em formato Reels vertical ultra-leve (720x1280) e publica automaticamente no Instagram!
           (
             sleep 10
             echo "Gravando trecho de 45s da TV CGN para publicar automaticamente no Instagram Reels..."
-            ffmpeg -y -hide_banner -loglevel warning \
-              -t 45 \
+            timeout 75 ffmpeg -y -hide_banner -loglevel warning \
               -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 20 -i :99.0 \
               -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
+              -t 45 \
               -vf "scale=720:-2,pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=#0b1120" \
               -c:v libx264 -preset ultrafast -b:v 1200k -maxrate 1500k -bufsize 2400k -pix_fmt yuv420p \
               -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
