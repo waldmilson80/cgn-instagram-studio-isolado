@@ -69,6 +69,21 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb pulseaudio ffmpeg dbus-x11
 
+      - name: Anunciar Live no Instagram e WhatsApp (Card 1080x1350)
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json
+          url = "https://gentle-darkness-0c27.centralgoiano.workers.dev/"
+          req = urllib.request.Request(
+              url,
+              data=json.dumps({"action": "anunciar_live_tv_cgn"}).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": "CGN-Cloud-Live/1.0"}
+          )
+          res = json.loads(urllib.request.urlopen(req, timeout=45).read().decode("utf-8"))
+          print("Anúncio Live (Instagram + WhatsApp):", json.dumps(res, ensure_ascii=False))
+          PY
+
       - name: Iniciar TV CGN (Tela Limpa + Áudio Real) e transmitir ao vivo
         env:
           LIVE_URL: ${{ steps.cfg.outputs.live_url }}
