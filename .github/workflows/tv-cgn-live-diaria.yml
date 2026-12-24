@@ -48,6 +48,7 @@ jobs:
           python3 -m playwright install chromium
 
       - name: Anunciar Live no Instagram e WhatsApp (Card 1080x1350)
+        if: ${{ !startsWith(github.event.head_commit.message, 'ONLY_YT') }}
         continue-on-error: true
         run: python3 .github/scripts/cgn_live_helper.py announce
 
@@ -86,16 +87,20 @@ jobs:
           sleep 2
 
           # 5) PRIMEIRO grava 120s (2 minutos completos!) na horizontal HD limpa (1280x720, SEM bordas pretas) e sobe pro Instagram Reels!
-          echo "Gravando 120s completos da TV CGN (1280x720 horizontal) para o Instagram Reels..."
-          timeout 150 ffmpeg -y -hide_banner -loglevel warning \
-            -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 24 -i :99.0 \
-            -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
-            -t 120 \
-            -c:v libx264 -preset ultrafast -b:v 950k -maxrate 1100k -bufsize 2200k -pix_fmt yuv420p \
-            -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
-            /tmp/tv_cgn_live_reel.mp4 || true
+          if [[ "${{ github.event.head_commit.message }}" != ONLY_YT* ]]; then
+            echo "Gravando 120s completos da TV CGN (1280x720 horizontal) para o Instagram Reels..."
+            timeout 150 ffmpeg -y -hide_banner -loglevel warning \
+              -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 24 -i :99.0 \
+              -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
+              -t 120 \
+              -c:v libx264 -preset ultrafast -b:v 950k -maxrate 1100k -bufsize 2200k -pix_fmt yuv420p \
+              -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart \
+              /tmp/tv_cgn_live_reel.mp4 || true
 
-          ( python3 .github/scripts/cgn_live_helper.py reel || true ) &
+            ( python3 .github/scripts/cgn_live_helper.py reel || true ) &
+          else
+            echo "Modo ONLY_YT: pulando anúncio e Reels (já publicados) e conectando direto ao YouTube Live..."
+          fi
 
           # 6) AGORA inicia a transmissão ao vivo no YouTube em 1280x720 30fps HD oficial (100% CPU exclusiva!)
           # E 6s após engatar o RTMP, reinicia a TV CGN na 1ª manchete (avatar + voz principal do apresentador) para o YouTube também abrir do começo!
