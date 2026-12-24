@@ -71,7 +71,7 @@ jobs:
           XVFB_PID=$!
           sleep 2
 
-          # 3) Navegador em modo Kiosk (som liberado automaticamente!)
+          # 3) Navegador em modo Kiosk (som liberado automaticamente e SEM popup do Google Translate!)
           DISPLAY=:99 PULSE_SINK=cgn_sink "${CHROME_BIN}" \
             --no-sandbox \
             --disable-gpu \
@@ -81,6 +81,9 @@ jobs:
             --window-position=0,0 \
             --autoplay-policy=no-user-gesture-required \
             --disable-infobars \
+            --disable-translate \
+            --disable-features=Translate,TranslateUI \
+            --lang=pt-BR \
             --no-first-run \
             --no-default-browser-check \
             "${LIVE_URL}" &
@@ -93,7 +96,7 @@ jobs:
             echo "Gravando trecho de 60s da TV CGN para publicar automaticamente no Instagram Reels..."
             ffmpeg -y -hide_banner -loglevel error \
               -t 60 \
-              -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 24 -i :99.0 \
+              -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 24 -i :99.0 \
               -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
               -filter_complex "[0:v]split=2[bg][fg];[bg]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=18:6,eq=brightness=-0.18[b];[fg]scale=720:-2[f];[b][f]overlay=(W-w)/2:(H-h)/2[v]" \
               -map "[v]" -map 1:a \
@@ -107,7 +110,7 @@ jobs:
           # 5) Transmissão ao vivo FFmpeg (Vídeo HD 720p30 + Áudio real da TV CGN -> YouTube/Facebook/Instagram)
           TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
           timeout "${DUR_SEC}" ffmpeg -hide_banner -loglevel warning \
-            -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 30 -i :99.0 \
+            -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 30 -i :99.0 \
             -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
             -c:v libx264 -preset veryfast -tune zerolatency \
             -b:v 3000k -maxrate 3000k -bufsize 6000k \
