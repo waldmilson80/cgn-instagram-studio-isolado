@@ -98,6 +98,9 @@ jobs:
           ( python3 .github/scripts/cgn_live_helper.py reel || true ) &
 
           # 6) AGORA inicia a transmissão ao vivo no YouTube em 1280x720 30fps HD oficial (100% CPU exclusiva!)
+          # E 6s após engatar o RTMP, reinicia a TV CGN na 1ª manchete (avatar + voz principal do apresentador) para o YouTube também abrir do começo!
+          rm -f /tmp/cgn_restart_opening
+          ( sleep 6; touch /tmp/cgn_restart_opening ) &
           TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
           timeout "${DUR_SEC}" ffmpeg -hide_banner -loglevel warning \
             -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 30 -i :99.0 \

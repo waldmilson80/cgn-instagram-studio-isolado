@@ -55,13 +55,24 @@ with sync_playwright() as p:
         f.write("ready\n")
     print("TV CGN 100% carregada em TELA CHEIA REAL (0 barras, 0 Translate, 0 cursor)!", flush=True)
 
+    RESTART_FILE = "/tmp/cgn_restart_opening"
+
+    def restart_opening(label):
+        try:
+            page.evaluate("try { if (window.tvAudioEl) tvAudioEl.pause(); tvIdx = 0; if (typeof lerNoticiaAtualTv === 'function') lerNoticiaAtualTv(); } catch (_) {}")
+            print(f"Abertura da 1a noticia (avatar + voz principal) reiniciada para: {label}!", flush=True)
+        except Exception as e:
+            print(f"Aviso restart abertura ({label}):", e, flush=True)
+
     # Aguarda o FFmpeg engatar a gravação do Reels e reinicia a abertura do dia exatamente do segundo 0 (sem tela branca!)
     time.sleep(2.5)
-    try:
-        page.evaluate("try { tvIdx = 0; if (typeof lerNoticiaAtualTv === 'function') lerNoticiaAtualTv(); } catch (_) {}")
-        print("Abertura da 1a noticia reiniciada no segundo 0 do Reels!", flush=True)
-    except Exception as e:
-        print("Aviso restart abertura:", e, flush=True)
+    restart_opening("Reels")
 
     while True:
-        time.sleep(10)
+        if os.path.exists(RESTART_FILE):
+            try:
+                os.remove(RESTART_FILE)
+            except Exception:
+                pass
+            restart_opening("YouTube Live")
+        time.sleep(0.5)
