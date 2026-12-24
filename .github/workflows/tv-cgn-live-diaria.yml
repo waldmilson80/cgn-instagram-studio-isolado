@@ -1,0 +1,120 @@
+name: TV CGN 24h - Live Diaria (YouTube / Facebook / Instagram)
+
+on:
+  schedule:
+    # Todo dia automaticamente (horário de Brasília = UTC-3):
+    # 07:00 BRT (Edição da Manhã), 12:00 BRT (Almoço), 18:30 BRT (Noite)
+    - cron: '0 10 * * *'
+    - cron: '0 15 * * *'
+    - cron: '30 21 * * *'
+  workflow_dispatch:
+    inputs:
+      duracao_minutos:
+        description: 'Duração da transmissão em minutos (ex: 60, 120, 300)'
+        required: false
+        default: '90'
+
+concurrency:
+  group: tv-cgn-live-broadcast
+  cancel-in-progress: true
+
+jobs:
+  transmitir-tv-cgn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Buscar chaves de transmissão salvas no CGN Studio App
+        id: cfg
+        run: |
+          python3 - <<'PY'
+          import urllib.request, json, os
+
+          url = "https://gentle-darkness-0c27.centralgoiano.workers.dev/"
+          req = urllib.request.Request(
+              url,
+              data=json.dumps({"action": "tv_cgn_live_config_get", "incluirChaves": True}).encode("utf-8"),
+              headers={"Content-Type": "application/json", "User-Agent": "CGN-Cloud-Live/1.0"}
+          )
+          cfg = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8"))
+          live_url = cfg.get("liveUrlLimpa") or (url + "tv-cgn?live=1")
+          dests = []
+          nomes = []
+          for plat in ("youtube", "facebook", "instagram"):
+              p = cfg.get(plat) or {}
+              if p.get("ativo") and p.get("key"):
+                  rtmp = p["rtmp"].rstrip("/") + "/" + p["key"].lstrip("/")
+                  print(f"::add-mask::{p['key']}")
+                  print(f"::add-mask::{rtmp}")
+                  dests.append(f"[f=flv:onfail=ignore]{rtmp}")
+                  nomes.append(plat.upper())
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"live_url={live_url}\n")
+              out.write(f"ativo={'true' if dests else 'false'}\n")
+              out.write(f"plataformas={','.join(nomes)}\n")
+          with open("/tmp/cgn_tee_targets.txt", "w") as f:
+              f.write("|".join(dests))
+          print("Plataformas ativas:", ", ".join(nomes) if nomes else "NENHUMA (ative no CGN Studio App)")
+          PY
+
+      - name: Encerrar se nenhuma chave estiver ativa no CGN Studio
+        if: steps.cfg.outputs.ativo != 'true'
+        run: |
+          echo "Nenhuma chave de transmissão (YouTube/Facebook/Instagram) está ativa no CGN Studio App."
+          echo "Abra o CGN Studio App -> TV CGN 24h -> Ponte de Transmissão Ao Vivo, cole sua chave, marque Ativo e salve."
+          exit 0
+
+      - name: Instalar Xvfb, PulseAudio e FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb pulseaudio ffmpeg dbus-x11
+
+      - name: Iniciar TV CGN (Tela Limpa + Áudio Real) e transmitir ao vivo
+        env:
+          LIVE_URL: ${{ steps.cfg.outputs.live_url }}
+          DUR_MIN: ${{ github.event.inputs.duracao_minutos || '90' }}
+        run: |
+          set -e
+          DUR_SEC=$(( DUR_MIN * 60 ))
+          echo "Transmitindo TV CGN para: ${{ steps.cfg.outputs.plataformas }} por ${DUR_MIN} minutos (${DUR_SEC}s)..."
+
+          # 1) Placa de áudio virtual (PulseAudio)
+          pulseaudio --start --exit-idle-time=-1 || true
+          pactl load-module module-null-sink sink_name=cgn_sink sink_properties=device.description=CGN_TV_Audio || true
+          pactl set-default-sink cgn_sink || true
+
+          # 2) Tela virtual 1280x720 HD (Xvfb)
+          Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset &
+          XVFB_PID=$!
+          sleep 2
+
+          # 3) Google Chrome em modo Kiosk (som liberado automaticamente!)
+          DISPLAY=:99 PULSE_SINK=cgn_sink google-chrome \
+            --no-sandbox \
+            --disable-gpu \
+            --disable-dev-shm-usage \
+            --kiosk \
+            --window-size=1280,720 \
+            --window-position=0,0 \
+            --autoplay-policy=no-user-gesture-required \
+            --disable-infobars \
+            --no-first-run \
+            --no-default-browser-check \
+            "${LIVE_URL}" &
+          CHROME_PID=$!
+          sleep 8
+
+          # 4) Transmissão ao vivo FFmpeg (Vídeo HD 720p30 + Áudio real da TV CGN -> YouTube/Facebook/Instagram)
+          TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
+          timeout "${DUR_SEC}" ffmpeg -hide_banner -loglevel warning \
+            -thread_queue_size 1024 -f x11grab -video_size 1280x720 -framerate 30 -i :99.0 \
+            -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
+            -c:v libx264 -preset veryfast -tune zerolatency \
+            -b:v 3000k -maxrate 3000k -bufsize 6000k \
+            -pix_fmt yuv420p -g 60 -keyint_min 60 \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 \
+            -f tee -map 0:v -map 1:a \
+            "${TEE_TARGETS}" || true
+
+          kill $CHROME_PID $XVFB_PID 2>/dev/null || true
+          echo "Transmissão encerrada com sucesso."
