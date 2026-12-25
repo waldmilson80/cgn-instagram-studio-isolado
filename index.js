@@ -16,6 +16,57 @@ let isProcessingQueue = false;
 // Jobs temporários dos Reels; não interferem na fila antiga de cards.
 const reelJobs = new Map();
 
+// ==================== CONTROLE DE VERSÃO REVERSÍVEL (25/12/2026) ====================
+const MODO_VERSAO_FILE = '/tmp/cgn-modo-versao.json';
+let modoLegado25122026 = false;
+try {
+  if (fs.existsSync(MODO_VERSAO_FILE)) {
+    const saved = JSON.parse(fs.readFileSync(MODO_VERSAO_FILE, 'utf8'));
+    if (typeof saved.modoLegado25122026 === 'boolean') {
+      modoLegado25122026 = saved.modoLegado25122026;
+    }
+  }
+} catch (e) {}
+
+function salvarModoVersao(valor) {
+  modoLegado25122026 = Boolean(valor);
+  try {
+    fs.writeFileSync(MODO_VERSAO_FILE, JSON.stringify({
+      modoLegado25122026,
+      atualizadoEm: new Date().toISOString()
+    }));
+  } catch (e) {}
+  return modoLegado25122026;
+}
+
+function detectarEditoriaNoticia(titulo, texto, categoriaManual) {
+  if (categoriaManual && String(categoriaManual).trim()) {
+    return String(categoriaManual).trim().toUpperCase().slice(0, 26);
+  }
+  const base = `${titulo || ''} ${(texto || '').substring(0, 900)}`
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const regras = [
+    { nome: 'POLICIAL', regex: /\b(policia|policial|pm|pmgo|pcgo|preso|prisao|homicidio|assassinato|acidente|br-050|br 050|go-330|roubo|furto|trafico|drogas|operacao policial|delegacia|bombeiros|ocorrencia|suspeito|flagrante|crime|tiroteio|colisao|capotamento|atropelamento|violencia|foragido|mandado|batalhao|cpe|bope|arma|esfaqueado|baleado)\b/ },
+    { nome: 'POLÍTICA', regex: /\b(politica|politico|prefeito|prefeitura|vereador|vereadores|camara municipal|governador|caiado|deputado|senador|presidente|lula|bolsonaro|eleicao|eleicoes|partido|projeto de lei|plenario|mandato|secretario|ministerio|stf|congresso|assembleia|alego|governo estadual|governo federal|oposicao|base aliada|cassacao|impeachment|tse|tre)\b/ },
+    { nome: 'CURIOSIDADES', regex: /\b(curiosidade|curiosidades|voce sabia|misterio|bizarro|impressionante|raro|recorde|descoberta|inusitado|surpreende|fenomeno|astronomico|viraliza|viralizou|chamou atencao|historia curiosa|espaco|planeta|animal raro|incriveis|incrivel)\b/ },
+    { nome: 'UTILIDADE PÚBLICA', regex: /\b(falta de agua|saneago|equatorial|queda de energia|vaga de emprego|vagas de emprego|concurso publico|inscricoes|vacinacao|mutirao|alerta laranja|alerta amarelo|previsao do tempo|interdicao|transito|iptu|ipva|inss|bolsa familia|pis|auxilio|cadastro unico|calendario de pagamento|servicos publicos|sine)\b/ },
+    { nome: 'ESPORTES', regex: /\b(crac|futebol|brasileirao|goianao|campeonato|selecao brasileira|atleta|esporte|esportes|estadio|tecnico|jogador|libertadores|copa do brasil|vila nova|goias ec|atletico goianiense|gol|vitoria em campo|classificacao)\b/ },
+    { nome: 'ECONOMIA', regex: /\b(economia|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|agronegocio|safra|mineracao|comercio|investimento|soja|milho|juros|selic|mercado financeiro|receita federal|imposto de renda|industria)\b/ },
+    { nome: 'SAÚDE', regex: /\b(saude|hospital|upa|santa casa|sus|medico|dengue|doenca|remedio|tratamento|cirurgia|clinica|unidade de saude|vigilancia sanitaria|epidemia|vacina)\b/ },
+    { nome: 'EDUCAÇÃO', regex: /\b(educacao|escola|ufcat|ufg|faculdade|universidade|enem|vestibular|professor|professores|alunos|estudantes|ensino|bolsa de estudos|sisu|prouni)\b/ },
+    { nome: 'CATALÃO', regex: /\b(catalao|catalano|ouvidor|tres ranchos|ipameri|goiandira|cumari|nova aurora|anhanguera|davinopolis|campo alegre|sudeste goiano)\b/ },
+    { nome: 'GOIÁS', regex: /\b(goias|goiania|aparecida de goiania|anapolis|goiano|goiana)\b/ }
+  ];
+
+  for (const regra of regras) {
+    if (regra.regex.test(base)) return regra.nome;
+  }
+  return 'NOTÍCIAS';
+}
+
 async function processQueue() {
   if (isProcessingQueue || queue.length === 0) return;
   isProcessingQueue = true;
@@ -67,11 +118,18 @@ function extrairApenasLegenda(textoBruto) {
   return limpo;
 }
 
-async function gerarLegendaGeminiOficial(tituloLimpo, textoCompletoMateria, apiKeyGemini) {
+async function gerarLegendaGeminiOficial(tituloLimpo, textoCompletoMateria, apiKeyGemini, opcoes = {}) {
   if (!apiKeyGemini) {
     console.error("⚠️ ERRO: GEMINI_API_KEY não configurada no Render!");
     return "";
   }
+
+  const usarModoLegado = Boolean(opcoes.usarModoLegado);
+  const editoria = opcoes.editoria || 'NOTÍCIAS';
+  const hashtagEditoria = '#' + editoria
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]/g, '');
 
   let modelos = ['gemini-1.5-flash', 'gemini-1.5-pro'];
   try {
@@ -90,7 +148,7 @@ async function gerarLegendaGeminiOficial(tituloLimpo, textoCompletoMateria, apiK
     }
   } catch (e) {}
 
-  const prompt = `Escreva uma legenda em Português do Brasil com base estrita na matéria abaixo, sem inventar fatos.
+  const promptLegado = `Escreva uma legenda em Português do Brasil com base estrita na matéria abaixo, sem inventar fatos.
 
 DIRETRIZES DE ESTILO E ESTRUTURA:
 1. Tom estritamente jornalístico, formal, sóbrio e informativo.
@@ -111,6 +169,34 @@ Coloque o texto final da legenda ESTRITAMENTE dentro das tags <legenda> e </lege
 Título da Matéria: ${tituloLimpo}
 Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4000)}`;
 
+  const promptCrescimento = `Escreva uma legenda forte, curta e jornalística em Português do Brasil para o Instagram do Central Goiano com base estrita na matéria abaixo, sem inventar fatos.
+
+DIRETRIZES DE ESTILO E CRESCIMENTO:
+1. Tom jornalístico sério, direto e envolvente — sem gírias forçadas e SEM emojis.
+2. Seja objetivo e impactante: máximo de 2 a 3 parágrafos curtos (entre 45 e 95 palavras no corpo principal), destacando logo na primeira frase o ponto mais forte da notícia para prender quem está rolando o feed.
+3. Ao final do texto principal, inclua UMA pergunta curta, respeitosa e direta relacionada ao tema para estimular comentários reais dos seguidores (ex.: "Qual a sua opinião sobre isso? Comente aqui." ou uma pergunta específica do assunto).
+4. Adicione exatamente 2 hashtags específicas do tema da matéria ao final da linha de hashtags.
+
+ESTRUTURA OBRIGATÓRIA DO RODAPÉ (coloque exatamente este bloco ao final):
+Siga @centralgoiano para acompanhar o que acontece em Catalão e região.
+Leia a matéria completa em: www.centralgoiano.com.br
+
+Tem uma informação, denúncia ou vídeo exclusivo? Envie pelo WhatsApp (64) 9 8179-1016.
+
+#CentralGoiano #Catalao #CatalaoGO #SudesteGoiano ${hashtagEditoria} [hashtag1] [hashtag2]
+
+REGRA OBRIGATÓRIA DE SAÍDA:
+Coloque o texto final da legenda ESTRITAMENTE dentro das tags <legenda> e </legenda>. Não escreva nada fora delas.
+
+Editoria: ${editoria}
+Título da Matéria: ${tituloLimpo}
+Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4000)}`;
+
+  const prompt = usarModoLegado ? promptLegado : promptCrescimento;
+  const sysText = usarModoLegado
+    ? "Você é um jornalista e editor do portal Central Goiano. Sua escrita é jornalística, dividida em parágrafos menores, sem emojis. Sua única saída deve ser a legenda contida estritamente entre <legenda> e </legenda>."
+    : "Você é um editor-chefe digital do portal Central Goiano. Sua escrita é jornalística, curta, impactante, sem emojis, focada em retenção e comentários no Instagram. Sua única saída deve ser a legenda contida estritamente entre <legenda> e </legenda>.";
+
   for (const modelo of modelos) {
     try {
       const URL_API = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKeyGemini}`;
@@ -121,14 +207,14 @@ Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4000)}`;
         body: JSON.stringify({
           system_instruction: {
             parts: [{
-              text: "Você é um jornalista e editor do portal Central Goiano. Sua escrita é jornalística, dividida em parágrafos menores, sem emojis. Sua única saída deve ser a legenda contida estritamente entre <legenda> e </legenda>."
+              text: sysText
             }]
           },
           contents: [{
             parts: [{ text: prompt }]
           }],
           generationConfig: {
-            temperature: 0.1,
+            temperature: usarModoLegado ? 0.1 : 0.25,
             maxOutputTokens: 2048
           }
         })
@@ -140,7 +226,7 @@ Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4000)}`;
         let textoBruto = data.candidates[0].content.parts[0].text;
         let resultado = extrairApenasLegenda(textoBruto);
         if (resultado && resultado.length > 20) {
-          console.log(`✅ Legenda gerada com sucesso via Gemini (${modelo})!`);
+          console.log(`✅ Legenda gerada com sucesso via Gemini (${modelo}) [${usarModoLegado ? 'LEGADO 25/12/2026' : 'CRESCIMENTO'}]!`);
           return resultado;
         }
       }
@@ -179,13 +265,23 @@ function resolverContaInstagram(contaInput) {
 }
 
 async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
-  const { titulo, subtitulo, imagemUrl, textoMateria, conta, templateConfig, imagemProntaUrl } = reqBody;
+  const { titulo, subtitulo, imagemUrl, textoMateria, conta, templateConfig, imagemProntaUrl, categoria } = reqBody;
 
   const tituloLimpo = limparTextoLixo(titulo).replace(/^["“'«]|["”'»]$/g, '');
   const imagemFinalCard = imagemUrl;
   let subtituloBruto = subtitulo || textoMateria || "";
   let subtituloLimpo = formatarSubtituloInteligente(subtituloBruto, 130);
   let textoBaseMateria = limparTextoLixo(textoMateria || subtitulo || tituloLimpo);
+
+  const usarModoLegado = (typeof reqBody.modoLegado25122026 === 'boolean')
+    ? reqBody.modoLegado25122026
+    : (templateConfig && typeof templateConfig.modoLegado25122026 === 'boolean'
+      ? templateConfig.modoLegado25122026
+      : modoLegado25122026);
+
+  const categoriaManual = categoria || (templateConfig && templateConfig.categoria) || "";
+  const editoriaFinal = detectarEditoriaNoticia(tituloLimpo, textoBaseMateria, categoriaManual);
+  const editoriaEscapada = editoriaFinal.replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   const API_KEY_GEMINI = process.env.GEMINI_API_KEY;
   const igCreds = resolverContaInstagram(conta);
@@ -194,7 +290,7 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
 
   let browser = null;
   try {
-    console.log(`🚀 [Fila] Iniciando processamento (${igCreds.nome}) para: "${tituloLimpo}"`);
+    console.log(`🚀 [Fila] Iniciando processamento (${igCreds.nome} | ${usarModoLegado ? 'LEGADO 25/12/2026' : editoriaFinal}) para: "${tituloLimpo}"`);
     let publicImageUrl = "";
 
     if (imagemProntaUrl && /^https?:\/\//i.test(String(imagemProntaUrl))) {
@@ -225,6 +321,14 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
         ? `<img class="cgn-final-logo-img" crossorigin="anonymous" src="https://blogger.googleusercontent.com/img/a/AVvXsEi4E2jKp6G8IUFdI5IlJdn0NQr1A_DlfyUe0r3RrlfS2AGJ73-6WGm65u81BwsXKg7bGVvGrysbpuTd6uiAppXhzWoPgCP89xanRbdSjUtttLCALl4PEzqbTrIxhe8c9tDwquZYMQj-pjK9ew7zRUF5qEaHoAIwgFW8Nn7mbhmuffn9JEbpqDtbqlugZIYy" />`
         : (badgeText ? `<div style="background:${accentColor};color:#fff;font-weight:900;font-size:32px;padding:12px 24px;border-radius:12px;letter-spacing:0.5px;box-shadow:0 4px 14px rgba(0,0,0,0.4)">${badgeText}</div>` : "");
 
+      const seloEditoriaHtml = usarModoLegado
+        ? ""
+        : `<div class="cgn-final-category-row"><span class="cgn-final-category-pill"><span class="cgn-final-category-dot"></span>${editoriaEscapada}</span></div>`;
+
+      const linkChamadaCard = usarModoLegado
+        ? `materia completa em: ${domainText}`
+        : `Leia mais em ${domainText}`;
+
       const htmlContent = `
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -237,10 +341,13 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           #cgn-card { position: relative; width: 1080px; height: 1350px; background-color: #1a1a1a; overflow: hidden; }
           .cgn-final-bg-wrapper { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; overflow: hidden; z-index: 1; background-color: #111111; }
           .cgn-final-bg-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
-          .cgn-final-gradient-overlay { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; background: radial-gradient(circle at 12% 12%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 40%), linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 65%, rgba(0,0,0,0.8) 83%, rgba(0,0,0,0.95) 100%); z-index: 2; }
+          .cgn-final-gradient-overlay { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; background: radial-gradient(circle at 12% 12%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 40%), linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.82) 82%, rgba(0,0,0,0.96) 100%); z-index: 2; }
           .cgn-final-logo-wrapper { position: absolute; top: 55px; left: 75px; z-index: 10; }
           .cgn-final-logo-img { width: 230px; height: auto; display: block; filter: drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.4)); }
           .cgn-final-content-box { position: absolute; bottom: 0; left: 0; width: 1080px; padding: 0 75px 40px 75px; z-index: 5; display: flex; flex-direction: column; }
+          .cgn-final-category-row { display: flex; justify-content: ${textAlign === 'center' ? 'center' : 'flex-start'}; margin-bottom: 14px; }
+          .cgn-final-category-pill { display: inline-flex; align-items: center; gap: 10px; background-color: ${accentColor}; color: #ffffff; font-size: 20px; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; padding: 8px 18px; border-radius: 6px; box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.55); line-height: 1; }
+          .cgn-final-category-dot { width: 8px; height: 8px; border-radius: 50%; background-color: #ffffff; display: inline-block; flex-shrink: 0; }
           .cgn-final-title { font-size: 42px; font-weight: 900; color: ${textColor}; line-height: 1.18; margin: 0 0 16px 0; letter-spacing: -0.2px; text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.8); text-align: ${textAlign}; }
           .cgn-final-subtitle { font-size: 26px; font-style: italic; font-weight: 800; color: ${textColor}; line-height: 1.25; margin: 0 0 24px 0; letter-spacing: -0.2px; text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.8); text-align: ${textAlign}; }
           .cgn-final-subtitle-link { color: ${accentColor}; font-style: italic; font-weight: 800; }
@@ -258,8 +365,9 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           <div class="cgn-final-gradient-overlay"></div>
           <div class="cgn-final-logo-wrapper">${logoHtml}</div>
           <div class="cgn-final-content-box">
+            ${seloEditoriaHtml}
             <h1 class="cgn-final-title">${tituloLimpo}</h1>
-            <div class="cgn-final-subtitle">${subtituloLimpo} <span class="cgn-final-subtitle-link">materia completa em: ${domainText}</span></div>
+            <div class="cgn-final-subtitle">${subtituloLimpo} <span class="cgn-final-subtitle-link">${linkChamadaCard}</span></div>
             <div class="cgn-final-social-row">
               <div class="cgn-final-line"></div>
               <div class="cgn-final-icons-group">
@@ -296,10 +404,15 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
     }
 
     console.log("🤖 Gerando legenda com Gemini Oficial...");
-    let legendaFinal = await gerarLegendaGeminiOficial(tituloLimpo, textoBaseMateria, API_KEY_GEMINI);
+    let legendaFinal = await gerarLegendaGeminiOficial(tituloLimpo, textoBaseMateria, API_KEY_GEMINI, {
+      usarModoLegado,
+      editoria: editoriaFinal
+    });
 
     if (!legendaFinal || legendaFinal.length < 20) {
-      legendaFinal = `${tituloLimpo}\n\n${textoBaseMateria.substring(0, 300)}...\n\nPara mais informações, acesse: www.centralgoiano.com.br\n\nTem uma informação ou vídeo exclusivo? Envie para o Central Goiano pelo WhatsApp (64) 9 8179-1016.\n\n#CentralGoiano #Noticias`;
+      legendaFinal = usarModoLegado
+        ? `${tituloLimpo}\n\n${textoBaseMateria.substring(0, 300)}...\n\nPara mais informações, acesse: www.centralgoiano.com.br\n\nTem uma informação ou vídeo exclusivo? Envie para o Central Goiano pelo WhatsApp (64) 9 8179-1016.\n\n#CentralGoiano #Noticias`
+        : `${tituloLimpo}\n\n${textoBaseMateria.substring(0, 240)}...\n\nO que você acha disso? Deixe sua opinião nos comentários.\n\nSiga @centralgoiano para acompanhar o que acontece em Catalão e região.\nLeia a matéria completa em: www.centralgoiano.com.br\n\nTem uma informação, denúncia ou vídeo exclusivo? Envie pelo WhatsApp (64) 9 8179-1016.\n\n#CentralGoiano #Catalao #CatalaoGO #SudesteGoiano`;
     }
 
     if (IG_ACCESS_TOKEN && IG_USER_ID) {
@@ -554,6 +667,34 @@ app.post('/tts-neural', async (req, res) => {
     try { tts.close(); } catch (e) {}
     res.status(500).json({ sucesso: false, error: err.message });
   }
+});
+
+// Rotas de controle de versão reversível (Backup 25/12/2026)
+app.options('/modo-versao', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.status(204).end();
+});
+
+app.get('/modo-versao', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.json({
+    sucesso: true,
+    modoLegado25122026,
+    versao: modoLegado25122026 ? '25/12/2026 (Original)' : 'Crescimento + Selo Editorial'
+  });
+});
+
+app.post('/modo-versao', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const novoValor = Boolean(req.body && req.body.modoLegado25122026);
+  salvarModoVersao(novoValor);
+  res.json({
+    sucesso: true,
+    modoLegado25122026,
+    versao: modoLegado25122026 ? '25/12/2026 (Original)' : 'Crescimento + Selo Editorial'
+  });
 });
 
 // Apenas a rota GET adicionada para o UptimeRobot manter o Render acordado
