@@ -3471,10 +3471,11 @@ async function executarRenderMotion(job) {
       if (pct >= ultimoReport + 12) {
         ultimoReport = pct;
         job.progresso = pct;
+        job.etapa = `Renderizando quadros (${f}/${totalFrames})...`;
         notificarWorkerStatus(workerUrl, jobId, {
           status: 'renderizando',
           progresso: pct,
-          etapa: `Renderizando quadros (${f}/${totalFrames})...`
+          etapa: job.etapa
         }).catch(() => {});
       }
     }
@@ -3485,17 +3486,29 @@ async function executarRenderMotion(job) {
     browser = null;
 
     job.progresso = 92;
-    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 92, etapa: 'Salvando vídeo final na nuvem...' });
+    job.etapa = 'Salvando vídeo final na nuvem...';
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 92, etapa: job.etapa });
 
-    const up = await subirMp4ParaWorker(workerUrl, jobId, mp4Path);
-    if (!up || !up.sucesso || !up.videoUrl) {
-      throw new Error((up && up.error) || 'Não foi possível salvar o MP4 final no Cloudflare.');
+    // Tenta subir para o Cloudflare KV; se o KV atingir o limite diário (1000/dia), usa o próprio Render /temp (ILIMITADO!)
+    let finalVideoUrl = '';
+    try {
+      const up = await subirMp4ParaWorker(workerUrl, jobId, mp4Path);
+      if (up && up.sucesso && up.videoUrl) finalVideoUrl = up.videoUrl;
+    } catch (_) {}
+    if (!finalVideoUrl && fs.existsSync(mp4Path)) {
+      const baseName = path.basename(mp4Path);
+      finalVideoUrl = `https://cgn-instagram-studio-isolado.onrender.com/temp/${encodeURIComponent(baseName)}`;
+    }
+    if (!finalVideoUrl) {
+      throw new Error('Não foi possível gerar o arquivo MP4 final.');
     }
 
     job.status = 'done';
     job.progresso = 100;
-    job.videoUrl = up.videoUrl;
+    job.etapa = 'Vídeo pronto!';
+    job.videoUrl = finalVideoUrl;
     job.mp4Path = mp4Path;
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'done', progresso: 100, etapa: 'Vídeo pronto!', videoUrl: finalVideoUrl }).catch(() => {});
     try { fs.unlinkSync(audioPath); } catch (_) {}
   } catch (err) {
     console.error('❌ Erro CGN Motion Render:', err);
@@ -3518,6 +3531,7 @@ function registrarRotasCgnMotion(app) {
       jobId,
       status: 'queued',
       progresso: 5,
+      etapa: 'Iniciando estúdio na nuvem...',
       createdAt: Date.now(),
       payload: body,
       workerUrl
@@ -3535,6 +3549,7 @@ function registrarRotasCgnMotion(app) {
       jobId: job.jobId,
       status: job.status,
       progresso: job.progresso,
+      etapa: job.etapa || '',
       videoUrl: job.videoUrl || '',
       error: job.error || ''
     });
