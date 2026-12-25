@@ -1162,6 +1162,82 @@ function desenharCenarioCgn(tipo, t) {
       + '<line x1="30" y1="96" x2="58" y2="' + (76 + wave * 0.6).toFixed(1) + '" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>'
       + '</g></svg>';
   }
+  if (tipo === 'variedades-pop') {
+    return '<svg viewBox="0 0 260 190" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(130,' + (92 + bob).toFixed(1) + ')">'
+      + '<circle cx="0" cy="0" r="54" fill="#FFF"/>'
+      + '<polygon points="-38,-36 -48,-68 -16,-48" fill="#FFF"/><polygon points="38,-36 48,-68 16,-48" fill="#FFF"/>'
+      + '<circle cx="0" cy="2" r="46" fill="#E2E8F0" stroke="#111" stroke-width="3"/>'
+      + '<polygon points="-32,-32 -40,-58 -14,-42" fill="#94A3B8" stroke="#111" stroke-width="2.5"/><polygon points="32,-32 40,-58 14,-42" fill="#94A3B8" stroke="#111" stroke-width="2.5"/>'
+      + '<ellipse cx="-15" cy="-4" rx="5" ry="' + (blink + 1) + '" fill="#111"/><ellipse cx="15" cy="-4" rx="5" ry="' + (blink + 1) + '" fill="#111"/>'
+      + '<polygon points="-6,10 6,10 0,17" fill="#F43F5E"/>'
+      + '<ellipse cx="0" cy="24" rx="8" ry="' + (mouthH * 0.7).toFixed(1) + '" fill="#111"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'acumulo-frase') {
+    return '<svg viewBox="0 0 240 160" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(120,' + (24 + bob * 0.6).toFixed(1) + ')">'
+      + '<rect x="-42" y="42" width="84" height="68" rx="4" fill="#FFF" stroke="#1E293B" stroke-width="4"/>'
+      + '<polygon points="-54,44 0,0 54,44" fill="#EF4444" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>'
+      + '<rect x="-14" y="68" width="28" height="42" fill="#3B82F6" stroke="#1E293B" stroke-width="3"/>'
+      + '<rect x="-32" y="54" width="14" height="14" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>'
+      + '<rect x="18" y="54" width="14" height="14" fill="#FDE047" stroke="#1E293B" stroke-width="2.5"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'caderno-raios') {
+    return '<svg viewBox="0 0 240 180" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(120,90)">'
+      + '<rect x="-54" y="-62" width="108" height="126" rx="8" fill="#1E293B" stroke="#E2E8F0" stroke-width="4" transform="rotate(-4)"/>'
+      + '<circle cx="0" cy="-16" r="22" fill="#FFF"/>'
+      + '<path d="M-24 -34 C-28 -52 28 -52 24 -34 Z" fill="#FFF"/>'
+      + '<path d="M-32 48 C-30 14 30 14 32 48 Z" fill="#FFF"/>'
+      + '<polygon points="0,12 10,22 0,32 -10,22" fill="#DC2626"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'micro-progresso') {
+    var pw = 60 + Math.round(((t * 35) % 90));
+    return '<svg viewBox="0 0 260 140" style="width:100%;height:100%;display:block">'
+      + '<rect x="24" y="42" width="212" height="42" rx="21" fill="#1E293B"/>'
+      + '<rect x="24" y="42" width="' + pw + '" height="42" rx="21" fill="#3B82F6"/>'
+      + '<polygon points="174,82 174,116 184,106 194,122 200,118 190,102 204,100" fill="#111" stroke="#FFF" stroke-width="2"/>'
+      + '</svg>';
+  }
+  if (tipo === 'apagao-amarelo') {
+    return '<svg viewBox="0 0 260 160" style="width:100%;height:100%;display:block">'
+      + '<rect x="26" y="34" width="88" height="74" rx="10" fill="#18181B" stroke="#FACC15" stroke-width="2.5" transform="rotate(-6 70 71)"/>'
+      + '<rect x="142" y="28" width="88" height="74" rx="10" fill="#18181B" stroke="#A855F7" stroke-width="2.5" transform="rotate(6 186 65)"/>'
+      + '<polygon points="136,14 108,82 132,82 118,144 156,68 132,68" fill="#FACC15"/>'
+      + '</svg>';
+  }
+  if (tipo === 'mecanismo-colorido') {
+    var r1 = (t * 50).toFixed(0), r2 = (-t * 50).toFixed(0);
+    return '<svg viewBox="0 0 260 160" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(92,82) rotate(' + r1 + ')"><circle cx="0" cy="0" r="38" fill="none" stroke="#F97316" stroke-width="14" stroke-dasharray="14 10"/><circle cx="0" cy="0" r="16" fill="#0F172A" stroke="#F97316" stroke-width="4"/></g>'
+      + '<g transform="translate(172,96) rotate(' + r2 + ')"><circle cx="0" cy="0" r="30" fill="none" stroke="#38BDF8" stroke-width="12" stroke-dasharray="12 8"/><circle cx="0" cy="0" r="12" fill="#0F172A" stroke="#38BDF8" stroke-width="4"/></g>'
+      + '</svg>';
+  }
+  if (tipo === 'analise-esportiva') {
+    return '<svg viewBox="0 0 260 160" style="width:100%;height:100%;display:block">'
+      + '<rect x="14" y="14" width="232" height="132" rx="8" fill="#15803D" stroke="#FFF" stroke-width="3"/>'
+      + '<line x1="130" y1="14" x2="130" y2="146" stroke="#FFF" stroke-width="2"/><circle cx="130" cy="80" r="26" fill="none" stroke="#FFF" stroke-width="2"/>'
+      + '<path d="M56 112 Q128 38 204 54" fill="none" stroke="#FACC15" stroke-width="4" stroke-dasharray="8 6"/>'
+      + '<circle cx="56" cy="112" r="10" fill="#FACC15"/><circle cx="204" cy="54" r="10" fill="#EF4444" stroke="#FFF" stroke-width="2"/>'
+      + '</svg>';
+  }
+  if (tipo === 'quadro-negro') {
+    return '<svg viewBox="0 0 260 140" style="width:100%;height:100%;display:block">'
+      + '<path d="M36 96 Q84 36 146 68 T224 42" fill="none" stroke="#FDE047" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 4"/>'
+      + '<circle cx="224" cy="42" r="10" fill="none" stroke="#F8FAFC" stroke-width="3"/>'
+      + '<path d="M56 116 L204 116" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round"/>'
+      + '</svg>';
+  }
+  if (tipo === 'planta-tecnica') {
+    return '<svg viewBox="0 0 260 150" style="width:100%;height:100%;display:block">'
+      + '<polygon points="130,22 204,58 130,94 56,58" fill="none" stroke="#FFF" stroke-width="2.5"/>'
+      + '<polygon points="56,58 130,94 130,134 56,98" fill="none" stroke="#38BDF8" stroke-width="2.5"/>'
+      + '<polygon points="204,58 130,94 130,134 204,98" fill="none" stroke="#38BDF8" stroke-width="2.5"/>'
+      + '</svg>';
+  }
   // Boneco 2D padrão (quarto-lilas, boneco-2d-versatil, aula-animada, historinha-boneco, cabecas-cinzas, variedades-pop)
   var shirt = (tipo === 'quarto-lilas-redondo') ? '#7C3AED' : (tipo === 'aula-animada') ? '#FACC15' : (tipo === 'historinha-boneco') ? '#F97316' : (tipo === 'cabecas-cinzas-cama') ? '#64748B' : '#2563EB';
   var skin = (tipo === 'cabecas-cinzas-cama') ? '#CBD5E1' : '#FDBA74';
@@ -3192,6 +3268,11 @@ window.__renderAt = function(t) {
         \${cena.apoio ? \`<div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:21px;color:#E2E8F0;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
       </div>
     \`;
+  }
+
+  const _EXTRA_SVG_TPLS = ['variedades-pop','acumulo-frase','caderno-raios','micro-progresso','apagao-amarelo','mecanismo-colorido','analise-esportiva','quadro-negro','planta-tecnica','esferografica','pao-editorial'];
+  if (_EXTRA_SVG_TPLS.includes(tpl)) {
+    txt.innerHTML += \`<div style="position:absolute;left:50%;bottom:215px;width:460px;height:310px;transform:translateX(-50%);pointer-events:none;z-index:2;opacity:\${enterP}">\${desenharCenarioCgn(tpl, t)}</div>\`;
   }
 
   renderCaptions(t);
