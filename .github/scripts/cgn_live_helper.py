@@ -77,6 +77,11 @@ def cmd_upload_and_publish_reel():
         print("Publicação Reels Live no Instagram:", json.dumps(pub, ensure_ascii=False), flush=True)
 
 
+def cmd_update_yt_titles():
+    res = post_json({"action": "yt_atualizar_titulo_live"}, timeout=45)
+    print("Atualização de Títulos Diários YouTube:", json.dumps(res, ensure_ascii=False), flush=True)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "cfg":
@@ -85,6 +90,8 @@ if __name__ == "__main__":
         cmd_announce_live()
     elif cmd == "reel":
         cmd_upload_and_publish_reel()
+    elif cmd == "title":
+        cmd_update_yt_titles()
     else:
-        print("Uso: cgn_live_helper.py [cfg|announce|reel]")
+        print("Uso: cgn_live_helper.py [cfg|announce|reel|title]")
         sys.exit(1)
