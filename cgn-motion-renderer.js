@@ -284,7 +284,7 @@ function construirHtmlRenderer(config) {
   </div>
 
   <div class="source-bar" id="sourceBar">
-    <span id="sourceLeft">FONTE: CENTRAL GOIANO</span>
+    <span id="sourceLeft">CENTRAL GOIANO</span>
     <span id="sourceRight">@CENTRALGOIANO</span>
   </div>
 
@@ -544,7 +544,7 @@ window.__renderAt = function(t) {
   sourceBar.style.color = T.sourceColor;
   document.getElementById('sourceLeft').textContent = T.criativo
     ? (CFG.palavraDirect ? ('COMENTE: ' + CFG.palavraDirect.toUpperCase()) : (CFG.editoria || 'ESTÚDIO CRIADOR'))
-    : ('FONTE: ' + (cena.fonte || CFG.fonte || 'CENTRAL GOIANO').toUpperCase());
+    : (CFG.editoria || 'CENTRAL GOIANO');
   document.getElementById('sourceRight').textContent = CFG.perfilHandle || '@CENTRALGOIANO';
 
   renderBackground(t, cena, localT);
@@ -643,7 +643,7 @@ window.__renderAt = function(t) {
           </div>
           <div style="margin-top:10px;display:flex;justify-content:space-between;font-family:'Courier Prime',monospace;font-size:16px;color:#44403c;font-weight:700">
             <span>PROVA \${cena.idx + 1} DE \${cena.total}</span>
-            <span>\${esc(cena.fonte).toUpperCase()}</span>
+            <span>CENTRAL GOIANO</span>
           </div>
         </div>
       </div>
