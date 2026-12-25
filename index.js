@@ -643,8 +643,16 @@ const VOZES_NEURAIS_PTBR = new Set([
   'pt-BR-YaraNeural'
 ]);
 
+app.options('/tts-neural', (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.status(204).end();
+});
+
 app.post('/tts-neural', async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   const texto = String((req.body && req.body.texto) || '').replace(/[*_#`<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 500);
   if (!texto) return res.status(400).json({ sucesso: false, error: 'Texto vazio.' });
   const vozReq = String((req.body && req.body.voz) || 'paulo-jovem').trim();
