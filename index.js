@@ -6,9 +6,12 @@ const path = require('path');
 const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch(...args));
 const crypto = require('crypto');
 
+const { registrarRotasCgnMotion } = require('./cgn-motion-renderer');
+
 const app = express();
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '25mb' }));
 app.use('/temp', express.static('/tmp'));
+registrarRotasCgnMotion(app);
 
 // ==================== FILA DE PROCESSAMENTO SEQUENCIAL ====================
 const queue = [];

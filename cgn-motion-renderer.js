@@ -1,0 +1,955 @@
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const puppeteer = require('puppeteer-core');
+const chromium = require('@sparticuz/chromium');
+const ffmpegPath = require('ffmpeg-static');
+const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
+
+const WIDTH = 720;
+const HEIGHT = 1280;
+const FPS = 20;
+
+const motionJobs = new Map();
+
+function limparJobsAntigos() {
+  const agora = Date.now();
+  for (const [id, job] of motionJobs.entries()) {
+    if (agora - (job.createdAt || 0) > 60 * 60 * 1000) {
+      if (job.mp4Path && fs.existsSync(job.mp4Path)) {
+        try { fs.unlinkSync(job.mp4Path); } catch (_) {}
+      }
+      motionJobs.delete(id);
+    }
+  }
+}
+
+async function baixarImagemDataUri(url) {
+  if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) return '';
+  try {
+    const resp = await fetch(url.trim(), {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+        'Accept': 'image/*,*/*'
+      },
+      redirect: 'follow',
+      timeout: 12000
+    });
+    if (!resp.ok) return '';
+    const ct = (resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+    if (!ct.startsWith('image/')) return '';
+    const buf = Buffer.from(await resp.arrayBuffer());
+    if (buf.length < 500 || buf.length > 8 * 1024 * 1024) return '';
+    return `data:${ct};base64,${buf.toString('base64')}`;
+  } catch (_) {
+    return '';
+  }
+}
+
+function medirDuracaoAudioSec(audioPath) {
+  return new Promise((resolve) => {
+    const proc = spawn(ffmpegPath, ['-i', audioPath, '-f', 'null', '-']);
+    let stderr = '';
+    proc.stderr.on('data', (d) => { stderr += d.toString(); });
+    proc.on('close', () => {
+      const m = stderr.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+      if (m) {
+        const sec = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+        if (Number.isFinite(sec) && sec > 1) return resolve(sec);
+      }
+      resolve(22);
+    });
+    proc.on('error', () => resolve(22));
+  });
+}
+
+function extrairPalavrasDeAlignment(alignment, textoFallback, duracaoSec) {
+  // ElevenLabs /with-timestamps format: { characters: [], character_start_times_seconds: [], character_end_times_seconds: [] }
+  if (
+    alignment &&
+    Array.isArray(alignment.characters) &&
+    Array.isArray(alignment.character_start_times_seconds) &&
+    Array.isArray(alignment.character_end_times_seconds) &&
+    alignment.characters.length > 0
+  ) {
+    const chars = alignment.characters;
+    const starts = alignment.character_start_times_seconds;
+    const ends = alignment.character_end_times_seconds;
+    const words = [];
+    let cur = '';
+    let wStart = null;
+    let wEnd = null;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (/\s/.test(ch)) {
+        if (cur.trim()) {
+          words.push({ text: cur.trim(), start: wStart ?? 0, end: wEnd ?? (wStart ?? 0) + 0.25 });
+        }
+        cur = '';
+        wStart = null;
+        wEnd = null;
+      } else {
+        if (wStart === null) wStart = Number(starts[i] || 0);
+        wEnd = Number(ends[i] || wStart + 0.1);
+        cur += ch;
+      }
+    }
+    if (cur.trim()) {
+      words.push({ text: cur.trim(), start: wStart ?? 0, end: wEnd ?? (wStart ?? 0) + 0.25 });
+    }
+    if (words.length > 0) return words;
+  }
+
+  // Proportional fallback
+  const tokens = String(textoFallback || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (!tokens.length) return [];
+  const totalChars = tokens.reduce((acc, t) => acc + Math.max(2, t.length), 0);
+  const words = [];
+  let cursor = 0.15;
+  const usable = Math.max(2, duracaoSec - 0.5);
+  for (const tk of tokens) {
+    const wDur = (Math.max(2, tk.length) / totalChars) * usable;
+    words.push({ text: tk, start: cursor, end: cursor + wDur });
+    cursor += wDur;
+  }
+  return words;
+}
+
+function montarCenasComTempos(cenasRaw, duracaoSec, payload) {
+  const lista = Array.isArray(cenasRaw) && cenasRaw.length >= 2 ? cenasRaw : [
+    {
+      tipo: 'gancho',
+      rotulo: payload.editoria || 'PLANTÃO CGN',
+      titulo: payload.titulo || 'Notícia em destaque',
+      palavraChave: (payload.titulo || 'URGENTE').split(/\s+/).slice(0, 3).join(' '),
+      apoio: payload.subtitulo || '',
+      fala: payload.roteiro || payload.titulo || ''
+    }
+  ];
+
+  const pesos = lista.map((c) => Math.max(15, String(c.fala || c.titulo || '').length));
+  const somaPesos = pesos.reduce((a, b) => a + b, 0) || 1;
+  let cursor = 0;
+  return lista.map((c, idx) => {
+    const dur = idx === lista.length - 1
+      ? Math.max(2.2, duracaoSec - cursor)
+      : Math.max(2.0, (pesos[idx] / somaPesos) * duracaoSec);
+    const start = cursor;
+    const end = idx === lista.length - 1 ? duracaoSec : Math.min(duracaoSec, cursor + dur);
+    cursor = end;
+    return {
+      idx,
+      total: lista.length,
+      start,
+      end,
+      tipo: String(c.tipo || (idx === 0 ? 'gancho' : idx === lista.length - 1 ? 'fecho' : 'fato')),
+      rotulo: String(c.rotulo || payload.editoria || 'CENTRAL GOIANO').toUpperCase().slice(0, 34),
+      titulo: String(c.titulo || payload.titulo || '').slice(0, 110),
+      palavraChave: String(c.palavraChave || '').toUpperCase().slice(0, 36),
+      apoio: String(c.apoio || '').slice(0, 130),
+      numero: String(c.numero || '').slice(0, 24),
+      numeroLabel: String(c.numeroLabel || '').slice(0, 48),
+      carimbo: String(c.carimbo || (idx === lista.length - 1 ? 'PLANTÃO CGN' : '')).toUpperCase().slice(0, 24),
+      barras: Array.isArray(c.barras) ? c.barras.slice(0, 3) : [],
+      campos: Array.isArray(c.campos) ? c.campos.slice(0, 3) : [],
+      fonte: String(c.fonte || payload.fonte || 'Central Goiano').slice(0, 50)
+    };
+  });
+}
+
+function construirHtmlRenderer(config) {
+  const safeJson = JSON.stringify(config).replace(/<\/script/gi, '<\\/script');
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@700&family=Courier+Prime:wght@700&family=Inter:wght@600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: ${WIDTH}px;
+    height: ${HEIGHT}px;
+    overflow: hidden;
+    background: #111;
+    font-family: 'Inter', -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: ${WIDTH}px;
+    height: ${HEIGHT}px;
+    overflow: hidden;
+  }
+  .layer { position: absolute; inset: 0; }
+  /* Film grain overlay */
+  .grain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 90;
+    opacity: 0.06;
+    background-image: radial-gradient(rgba(0,0,0,0.6) 1px, transparent 0);
+    background-size: 4px 4px;
+  }
+  .vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 80;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.42) 100%);
+  }
+  /* Top CGN Brand Header */
+  .brand-bar {
+    position: absolute; top: 44px; left: 42px; right: 42px; z-index: 70;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px; border-radius: 6px;
+    font-family: 'Inter', sans-serif; font-weight: 900; font-size: 18px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
+    box-shadow: 0 0 10px #ef4444;
+  }
+  .scene-counter {
+    font-family: 'Courier Prime', monospace; font-weight: 700; font-size: 20px;
+    padding: 6px 14px; border-radius: 6px;
+    letter-spacing: 0.06em;
+  }
+  /* Progress bar */
+  .progress-wrap {
+    position: absolute; top: 0; left: 0; right: 0; height: 7px; z-index: 95;
+    background: rgba(255,255,255,0.14);
+  }
+  .progress-fill { height: 100%; width: 0%; background: #dc2626; }
+
+  /* Synchronized Captions (safe zone y ~ 980-1140) */
+  .caption-zone {
+    position: absolute; left: 44px; right: 44px; bottom: 138px; z-index: 85;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 92px; text-align: center;
+  }
+  .caption-box {
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px;
+    padding: 12px 22px; border-radius: 14px;
+    max-width: 632px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.34);
+  }
+  .cap-word {
+    font-family: 'Inter', sans-serif; font-weight: 900; font-size: 30px;
+    line-height: 1.18; letter-spacing: -0.01em;
+    padding: 2px 6px; border-radius: 7px;
+    transition: none;
+  }
+  /* Footer source bar */
+  .source-bar {
+    position: absolute; left: 42px; right: 42px; bottom: 56px; z-index: 85;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Courier Prime', monospace; font-size: 16px; font-weight: 700;
+    opacity: 0.88;
+  }
+
+  /* Torn paper clip-path */
+  .torn-paper {
+    clip-path: polygon(
+      0% 4%, 4% 1%, 9% 5%, 15% 1%, 22% 4%, 28% 0%, 35% 4%, 42% 1%, 49% 5%, 56% 1%, 63% 4%, 70% 0%, 77% 4%, 84% 1%, 91% 5%, 96% 1%, 100% 4%,
+      100% 96%, 95% 99%, 89% 95%, 82% 99%, 75% 96%, 68% 100%, 61% 96%, 54% 99%, 47% 95%, 40% 99%, 33% 96%, 26% 100%, 19% 96%, 12% 99%, 6% 95%, 0% 98%
+    );
+  }
+
+  /* Tape piece */
+  .tape {
+    position: absolute; width: 126px; height: 34px;
+    background: rgba(242, 231, 185, 0.76);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    z-index: 25;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+  <div id="bgLayer" class="layer"></div>
+  <div id="heroLayer" class="layer"></div>
+  <div id="svgLayer" class="layer" style="z-index:55;pointer-events:none"></div>
+  <div id="textLayer" class="layer" style="z-index:60;pointer-events:none"></div>
+
+  <div class="brand-bar" id="brandBar">
+    <div class="brand-pill" id="brandPill"><span class="brand-dot" id="brandDot"></span><span id="brandText">CENTRAL GOIANO</span></div>
+    <div class="scene-counter" id="sceneCounter">01 / 04</div>
+  </div>
+
+  <div class="caption-zone">
+    <div class="caption-box" id="captionBox"></div>
+  </div>
+
+  <div class="source-bar" id="sourceBar">
+    <span id="sourceLeft">FONTE: CENTRAL GOIANO</span>
+    <span id="sourceRight">@CENTRALGOIANO</span>
+  </div>
+
+  <div class="vignette" id="vignette"></div>
+  <div class="grain"></div>
+</div>
+
+<script>
+const CFG = ${safeJson};
+
+const THEMES = {
+  'jornal-anotado': {
+    bg: '#8C7A68', paper: '#F3EBDC', ink: '#181818', accent: '#1D4ED8', accentText: '#FFFFFF',
+    badgeBg: '#181818', badgeText: '#F3EBDC', capBg: 'rgba(20, 20, 20, 0.88)', capText: '#F8FAFC',
+    capActiveBg: '#1D4ED8', capActiveText: '#FFFFFF', sourceColor: '#F3EBDC', photoFilter: 'sepia(0.28) contrast(1.08) brightness(0.95)',
+    dark: false
+  },
+  'arquivo-escuro': {
+    bg: '#16171B', paper: '#23252C', ink: '#F4EDE0', accent: '#E11D48', accentText: '#FFFFFF',
+    badgeBg: '#E11D48', badgeText: '#FFFFFF', capBg: 'rgba(10, 10, 14, 0.90)', capText: '#F1F5F9',
+    capActiveBg: '#E11D48', capActiveText: '#FFFFFF', sourceColor: '#CBD5E1', photoFilter: 'contrast(1.18) brightness(0.84) saturate(0.75)',
+    dark: true
+  },
+  'dossie': {
+    bg: '#DFD5C0', paper: '#FAF5E8', ink: '#1A1714', accent: '#B91C1C', accentText: '#FFFFFF',
+    badgeBg: '#B91C1C', badgeText: '#FFFFFF', capBg: 'rgba(24, 20, 16, 0.90)', capText: '#FAF5E8',
+    capActiveBg: '#DC2626', capActiveText: '#FFFFFF', sourceColor: '#292524', photoFilter: 'sepia(0.18) contrast(1.06)',
+    dark: false
+  },
+  'em-numeros': {
+    bg: '#EFECE3', paper: '#FFFFFF', ink: '#141414', accent: '#DC2626', accentText: '#FFFFFF',
+    badgeBg: '#141414', badgeText: '#FFFFFF', capBg: 'rgba(18, 18, 18, 0.90)', capText: '#FFFFFF',
+    capActiveBg: '#DC2626', capActiveText: '#FFFFFF', sourceColor: '#334155', photoFilter: 'grayscale(0.2) contrast(1.08)',
+    dark: false
+  },
+  'caderno': {
+    bg: '#F7F3E6', paper: '#FFFDF7', ink: '#1E293B', accent: '#DC2626', accentText: '#FFFFFF',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(15, 23, 42, 0.92)', capText: '#F8FAFC',
+    capActiveBg: '#FACC15', capActiveText: '#111827', sourceColor: '#334155', photoFilter: 'contrast(1.06)',
+    dark: false
+  },
+  'editorial': {
+    bg: '#F2EFE7', paper: '#FFFFFF', ink: '#151515', accent: '#DC2626', accentText: '#FFFFFF',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(17, 17, 17, 0.90)', capText: '#FFFFFF',
+    capActiveBg: '#DC2626', capActiveText: '#FFFFFF', sourceColor: '#334155', photoFilter: 'contrast(1.05) saturate(1.08)',
+    dark: false
+  }
+};
+
+const T = THEMES[CFG.template] || THEMES['jornal-anotado'];
+
+function clamp(v, min = 0, max = 1) { return Math.max(min, Math.min(max, v)); }
+function easeOutCubic(x) { return 1 - Math.pow(1 - clamp(x), 3); }
+function easeOutBack(x) {
+  const c1 = 1.70158, c3 = c1 + 1, t = clamp(x);
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Group words into 3-4 word subtitle chunks
+const CAP_CHUNKS = [];
+(function buildChunks() {
+  const words = CFG.words || [];
+  let i = 0;
+  while (i < words.length) {
+    const group = [];
+    let chars = 0;
+    while (i < words.length && group.length < 4 && (chars + words[i].text.length <= 24 || group.length === 0)) {
+      group.push(words[i]);
+      chars += words[i].text.length + 1;
+      i++;
+    }
+    CAP_CHUNKS.push({
+      start: group[0].start,
+      end: group[group.length - 1].end,
+      words: group
+    });
+  }
+})();
+
+function renderCaptions(t) {
+  const box = document.getElementById('captionBox');
+  if (!CAP_CHUNKS.length) { box.style.display = 'none'; return; }
+  let active = CAP_CHUNKS.find(c => t >= c.start - 0.08 && t <= c.end + 0.25);
+  if (!active && t < CAP_CHUNKS[0].start) active = CAP_CHUNKS[0];
+  if (!active) {
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = 'inline-flex';
+  box.style.background = T.capBg;
+  box.innerHTML = active.words.map((w) => {
+    const isNow = t >= w.start - 0.05 && t <= w.end + 0.08;
+    const style = isNow
+      ? \`background:\${T.capActiveBg};color:\${T.capActiveText};transform:scale(1.06)\`
+      : \`color:\${T.capText};opacity:0.88\`;
+    return \`<span class="cap-word" style="\${style}">\${esc(w.text)}</span>\`;
+  }).join('');
+}
+
+function getSceneAt(t) {
+  const cenas = CFG.cenas || [];
+  for (let i = 0; i < cenas.length; i++) {
+    if (t >= cenas[i].start && t < cenas[i].end) return cenas[i];
+  }
+  return cenas[cenas.length - 1];
+}
+
+function parseNumeric(str) {
+  const s = String(str || '').trim();
+  const m = s.match(/^([^0-9-]*)(-?\d+(?:[.,]\d+)?)(.*)$/);
+  if (!m) return null;
+  const raw = m[2];
+  const hasComma = raw.includes(',');
+  const num = parseFloat(raw.replace(/\./g, '').replace(',', '.'));
+  if (!Number.isFinite(num)) return null;
+  return { prefix: m[1], value: num, suffix: m[3], decimals: hasComma ? (raw.split(',')[1] || '').length : 0, hasComma };
+}
+
+function formatNumeric(parsed, progress) {
+  const cur = parsed.value * easeOutCubic(progress);
+  let txt = parsed.decimals > 0 ? cur.toFixed(parsed.decimals) : String(Math.round(cur));
+  if (parsed.hasComma) txt = txt.replace('.', ',');
+  return parsed.prefix + txt + parsed.suffix;
+}
+
+function renderBackground(t, cena, localT) {
+  const bg = document.getElementById('bgLayer');
+  const tpl = CFG.template;
+  if (tpl === 'caderno') {
+    const panY = -localT * 12;
+    bg.style.background = T.bg;
+    bg.innerHTML = \`
+      <div style="position:absolute;inset:-40px;transform:translateY(\${panY}px);
+        background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 46px, rgba(59,130,246,0.22) 46px, rgba(59,130,246,0.22) 48px);
+      "></div>
+      <div style="position:absolute;top:0;bottom:0;left:72px;width:3px;background:rgba(220,38,38,0.42)"></div>
+    \`;
+  } else if (tpl === 'dossie') {
+    bg.style.background = \`radial-gradient(circle at 50% 35%, #EFE7D4 0%, #D5C7AE 100%)\`;
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,0.06) 1px,transparent 0);background-size:18px 18px"></div>\`;
+  } else if (tpl === 'arquivo-escuro') {
+    bg.style.background = \`radial-gradient(circle at 50% 30%, #262934 0%, #111216 100%)\`;
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:48px 48px"></div>\`;
+  } else if (tpl === 'em-numeros') {
+    bg.style.background = '#F4F1EA';
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(20,20,20,0.07) 1.2px,transparent 0);background-size:24px 24px"></div>\`;
+  } else if (tpl === 'editorial') {
+    bg.style.background = '#F2EFE7';
+    bg.innerHTML = \`<div style="position:absolute;top:0;left:0;right:0;height:14px;background:#DC2626"></div>\`;
+  } else {
+    // jornal-anotado
+    bg.style.background = \`radial-gradient(circle at 50% 40%, #9E8C79 0%, #6D5D4E 100%)\`;
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,0.08) 1px,transparent 0);background-size:14px 14px"></div>\`;
+  }
+}
+
+window.__renderAt = function(t) {
+  const dur = CFG.duration || 20;
+  document.getElementById('progressFill').style.width = (clamp(t / dur) * 100).toFixed(2) + '%';
+  document.getElementById('progressFill').style.background = T.accent;
+
+  const cena = getSceneAt(t);
+  const localT = Math.max(0, t - cena.start);
+  const sceneDur = Math.max(1, cena.end - cena.start);
+  const localP = clamp(localT / sceneDur);
+
+  // Header & Footer styling
+  const brandPill = document.getElementById('brandPill');
+  brandPill.style.background = T.badgeBg;
+  brandPill.style.color = T.badgeText;
+  document.getElementById('brandText').textContent = cena.rotulo || CFG.editoria || 'CENTRAL GOIANO';
+
+  const counter = document.getElementById('sceneCounter');
+  counter.textContent = String(cena.idx + 1).padStart(2, '0') + ' / ' + String(cena.total).padStart(2, '0');
+  counter.style.background = T.dark ? 'rgba(255,255,255,0.12)' : 'rgba(24,24,24,0.10)';
+  counter.style.color = T.dark ? '#F8FAFC' : '#181818';
+
+  const sourceBar = document.getElementById('sourceBar');
+  sourceBar.style.color = T.sourceColor;
+  document.getElementById('sourceLeft').textContent = 'FONTE: ' + (cena.fonte || CFG.fonte || 'CENTRAL GOIANO').toUpperCase();
+
+  renderBackground(t, cena, localT);
+
+  const hero = document.getElementById('heroLayer');
+  const svg = document.getElementById('svgLayer');
+  const txt = document.getElementById('textLayer');
+  hero.innerHTML = '';
+  svg.innerHTML = '';
+  txt.innerHTML = '';
+
+  const imgUri = CFG.imageDataUri || '';
+  const tpl = CFG.template;
+  const enterP = easeOutCubic(localT / 0.45);
+  const popP = easeOutBack(localT / 0.50);
+
+  // Subtle camera shake on stamp impact in final scene
+  let shakeX = 0, shakeY = 0;
+  if (cena.carimbo && localT >= 0.42 && localT <= 0.68) {
+    const s = (1 - (localT - 0.42) / 0.26) * 7;
+    shakeX = Math.sin(localT * 120) * s;
+    shakeY = Math.cos(localT * 95) * s;
+  }
+  document.getElementById('stage').style.transform = \`translate(\${shakeX.toFixed(1)}px,\${shakeY.toFixed(1)}px)\`;
+
+  // ===================== TEMPLATE 1 & 2: JORNAL ANOTADO & ARQUIVO ESCURO =====================
+  if (tpl === 'jornal-anotado' || tpl === 'arquivo-escuro') {
+    // Step-zoom cinematográfico na foto real (1.0 -> 1.16 -> 1.30)
+    const step1 = easeOutCubic((localT - 0.1) / 0.35);
+    const step2 = easeOutCubic((localT - sceneDur * 0.48) / 0.32);
+    const zoom = 1.02 + step1 * 0.11 + step2 * 0.12 + localP * 0.04;
+    const panX = (cena.idx % 2 === 0 ? -1 : 1) * (step2 * 18);
+    const cardY = 128 + (1 - enterP) * 40;
+
+    if (imgUri) {
+      hero.innerHTML = \`
+        <div style="position:absolute;left:36px;right:36px;top:\${cardY}px;height:520px;border-radius:8px;overflow:hidden;
+          box-shadow:0 22px 48px rgba(0,0,0,0.42);border:6px solid \${T.paper};background:#111;opacity:\${enterP}">
+          <img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter};
+            transform:scale(\${zoom.toFixed(3)}) translateX(\${panX.toFixed(1)}px);transform-origin:center center;" />
+          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 45%)"></div>
+          <div style="position:absolute;bottom:14px;left:18px;right:18px;color:#fff;font-family:'Courier Prime',monospace;font-size:15px;opacity:0.9">
+            REGISTRO • \${esc(cena.rotulo)}
+          </div>
+        </div>
+      \`;
+    }
+
+    // Hand-drawn SVG circle + arrow pointing to photo
+    const drawP = easeOutCubic((localT - 0.32) / 0.55);
+    const dashLen = 680;
+    const arrowLen = 220;
+    const strokeCol = T.accent;
+    svg.innerHTML = \`
+      <svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">
+        <ellipse cx="360" cy="370" rx="145" ry="92" fill="none" stroke="\${strokeCol}" stroke-width="6"
+          stroke-linecap="round" stroke-dasharray="\${dashLen}" stroke-dashoffset="\${(dashLen * (1 - drawP)).toFixed(1)}"
+          transform="rotate(-5 360 370)" opacity="0.92" />
+        <path d="M 190 675 Q 230 560 285 465" fill="none" stroke="\${strokeCol}" stroke-width="5.5"
+          stroke-linecap="round" stroke-dasharray="\${arrowLen}" stroke-dashoffset="\${(arrowLen * (1 - easeOutCubic((localT - 0.52)/0.4))).toFixed(1)}" />
+        <path d="M 262 475 L 288 462 L 292 490" fill="none" stroke="\${strokeCol}" stroke-width="5.5"
+          stroke-linecap="round" stroke-linejoin="round" opacity="\${easeOutCubic((localT - 0.78)/0.18)}" />
+      </svg>
+    \`;
+
+    // Torn paper banner with headline & keyword
+    const bannerY = 665 + (1 - enterP) * 55;
+    txt.innerHTML = \`
+      <div class="torn-paper" style="position:absolute;left:34px;right:34px;top:\${bannerY}px;padding:30px 28px 34px;
+        background:\${T.paper};color:\${T.ink};box-shadow:0 18px 40px rgba(0,0,0,0.34);opacity:\${enterP}">
+        \${cena.palavraChave ? \`
+          <div style="display:inline-block;background:\${T.accent};color:\${T.accentText};
+            font-family:'Anton',sans-serif;font-size:38px;letter-spacing:0.03em;
+            padding:4px 16px;margin-bottom:12px;transform:scale(\${(0.92 + popP * 0.08).toFixed(3)})">
+            \${esc(cena.palavraChave)}
+          </div>\` : ''}
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:34px;line-height:1.18;color:\${T.ink}">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:10px;font-family:'Inter',sans-serif;font-weight:700;font-size:21px;line-height:1.3;opacity:0.84">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  // ===================== TEMPLATE 3: DOSSIÊ INVESTIGATIVO =====================
+  else if (tpl === 'dossie') {
+    const tilt = cena.idx % 2 === 0 ? -1.8 : 1.8;
+    const photoScale = 1.0 + localP * 0.12;
+    hero.innerHTML = \`
+      <div style="position:absolute;left:46px;right:46px;top:\${132 + (1 - enterP) * 45}px;transform:rotate(\${tilt}deg);opacity:\${enterP}">
+        <div class="tape" style="top:-16px;left:46px;transform:rotate(-8deg)"></div>
+        <div class="tape" style="top:-16px;right:46px;transform:rotate(7deg)"></div>
+        <div style="background:#FFFDF8;padding:14px 14px 38px;box-shadow:0 20px 44px rgba(0,0,0,0.26);border:1px solid rgba(0,0,0,0.12)">
+          <div style="height:410px;overflow:hidden;background:#1c1917">
+            \${imgUri ? \`<img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter};transform:scale(\${photoScale.toFixed(3)})" />\` : ''}
+          </div>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;font-family:'Courier Prime',monospace;font-size:16px;color:#44403c;font-weight:700">
+            <span>PROVA \${cena.idx + 1} DE \${cena.total}</span>
+            <span>\${esc(cena.fonte).toUpperCase()}</span>
+          </div>
+        </div>
+      </div>
+    \`;
+
+    // Red investigation thread SVG
+    const threadP = easeOutCubic((localT - 0.25) / 0.5);
+    svg.innerHTML = \`
+      <svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">
+        <circle cx="92" cy="146" r="10" fill="#B91C1C" stroke="#FFF" stroke-width="3" />
+        <circle cx="628" cy="642" r="10" fill="#B91C1C" stroke="#FFF" stroke-width="3" />
+        <path d="M 92 146 C 240 280, 480 460, 628 642" fill="none" stroke="#B91C1C" stroke-width="4"
+          stroke-dasharray="850" stroke-dashoffset="\${(850 * (1 - threadP)).toFixed(1)}" opacity="0.82" />
+      </svg>
+    \`;
+
+    // Typewriter evidence card
+    const cardTop = 628 + (1 - enterP) * 50;
+    const camposHtml = (cena.campos && cena.campos.length)
+      ? cena.campos.map((cp, ci) => {
+          const cpP = easeOutCubic((localT - (0.25 + ci * 0.25)) / 0.3);
+          return \`<div style="margin-top:8px;opacity:\${cpP};transform:translateX(\${((1-cpP)*-18).toFixed(1)}px);
+            font-family:'Courier Prime',monospace;font-size:20px;display:flex;gap:8px">
+            <span style="color:#B91C1C;font-weight:700">▸ \${esc(cp.rotulo || '')}:</span>
+            <span style="color:#181818;font-weight:700">\${esc(cp.valor || '')}</span>
+          </div>\`;
+        }).join('')
+      : (cena.apoio ? \`<div style="margin-top:10px;font-family:'Courier Prime',monospace;font-size:21px;line-height:1.35;color:#292524">\${esc(cena.apoio)}</div>\` : '');
+
+    const stampP = cena.carimbo ? easeOutBack((localT - 0.42) / 0.24) : 0;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:\${cardTop}px;background:#FAF5E8;
+        border:2px solid #1C1917;border-top:8px solid #B91C1C;padding:24px 26px;
+        box-shadow:0 16px 36px rgba(0,0,0,0.22);opacity:\${enterP}">
+        <div style="font-family:'Anton',sans-serif;font-size:40px;line-height:1.06;color:#181818;text-transform:uppercase">
+          \${esc(cena.palavraChave || cena.titulo)}
+        </div>
+        \${cena.palavraChave && cena.titulo ? \`<div style="margin-top:8px;font-family:'Inter',sans-serif;font-weight:800;font-size:24px;line-height:1.25;color:#292524">\${esc(cena.titulo)}</div>\` : ''}
+        \${camposHtml}
+      </div>
+      \${cena.carimbo && localT >= 0.40 ? \`
+        <div style="position:absolute;right:54px;top:520px;z-index:75;
+          border:7px solid #B91C1C;color:#B91C1C;padding:8px 20px;border-radius:8px;
+          font-family:'Anton',sans-serif;font-size:40px;letter-spacing:0.08em;
+          background:rgba(250,245,232,0.92);
+          transform:rotate(-11deg) scale(\${(1.5 - 0.5 * clamp(stampP, 0, 1.15)).toFixed(3)});opacity:\${clamp(stampP)}">
+          \${esc(cena.carimbo)}
+        </div>\` : ''}
+    \`;
+  }
+
+  // ===================== TEMPLATE 4: NOTÍCIA EM NÚMEROS =====================
+  else if (tpl === 'em-numeros') {
+    const parsedNum = parseNumeric(cena.numero);
+    const numDisplay = parsedNum ? formatNumeric(parsedNum, (localT - 0.1) / 0.85) : (cena.numero || String(cena.idx + 1));
+    const hasBars = cena.barras && cena.barras.length >= 2;
+    const maxVal = hasBars ? Math.max(...cena.barras.map(b => Number(b.valor) || 1), 1) : 1;
+
+    hero.innerHTML = imgUri ? \`
+      <div style="position:absolute;left:42px;right:42px;top:124px;height:300px;border-radius:16px;overflow:hidden;
+        box-shadow:0 16px 34px rgba(0,0,0,0.18);opacity:\${enterP}">
+        <img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter};transform:scale(\${(1 + localP*0.1).toFixed(3)})" />
+        <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.6), transparent 60%)"></div>
+      </div>
+    \` : '';
+
+    const topBox = imgUri ? 448 : 220;
+    const barsHtml = hasBars ? \`
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:14px">
+        \${cena.barras.map((b, bi) => {
+          const bp = easeOutCubic((localT - (0.3 + bi * 0.18)) / 0.55);
+          const pct = clamp((Number(b.valor) || 0) / maxVal) * 100 * bp;
+          const col = bi === 0 ? '#DC2626' : '#1E293B';
+          return \`<div>
+            <div style="display:flex;justify-content:space-between;font-size:19px;font-weight:800;margin-bottom:5px;color:#181818">
+              <span>\${esc(b.rotulo || '')}</span>
+              <span style="color:\${col}">\${esc(b.texto || b.valor || '')}</span>
+            </div>
+            <div style="height:22px;background:#E2E8F0;border-radius:8px;overflow:hidden">
+              <div style="height:100%;width:\${pct.toFixed(1)}%;background:\${col};border-radius:8px"></div>
+            </div>
+          </div>\`;
+        }).join('')}
+      </div>
+    \` : '';
+
+    txt.innerHTML = \`
+      <div style="position:absolute;left:42px;right:42px;top:\${topBox + (1 - enterP) * 35}px;
+        background:#FFFFFF;border-radius:20px;padding:28px 28px 30px;
+        border:2px solid #E2E8F0;border-left:10px solid #DC2626;
+        box-shadow:0 18px 40px rgba(0,0,0,0.12);opacity:\${enterP}">
+        \${cena.numero ? \`
+          <div style="font-family:'Anton',sans-serif;font-size:92px;line-height:0.95;color:#DC2626;letter-spacing:-0.01em">
+            \${esc(numDisplay)}
+          </div>
+          \${cena.numeroLabel ? \`<div style="font-family:'Courier Prime',monospace;font-size:19px;font-weight:700;color:#475569;text-transform:uppercase;margin:6px 0 12px">\${esc(cena.numeroLabel)}</div>\` : ''}
+        \` : ''}
+        <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:30px;line-height:1.18;color:#0F172A">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:8px;font-size:21px;font-weight:600;color:#334155;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+        \${barsHtml}
+      </div>
+    \`;
+  }
+
+  // ===================== TEMPLATE 5: CADERNO CORRIGIDO =====================
+  else if (tpl === 'caderno') {
+    const hiP = easeOutCubic((localT - 0.30) / 0.55);
+    const stampP = cena.carimbo ? easeOutBack((localT - 0.45) / 0.25) : 0;
+
+    if (imgUri) {
+      hero.innerHTML = \`
+        <div style="position:absolute;left:88px;right:44px;top:\${132 + (1 - enterP) * 35}px;transform:rotate(-1.2deg);opacity:\${enterP}">
+          <div class="tape" style="top:-14px;left:38%;transform:rotate(3deg)"></div>
+          <div style="background:#FFF;padding:12px;border:2px solid #CBD5E1;box-shadow:0 14px 32px rgba(0,0,0,0.18)">
+            <div style="height:375px;overflow:hidden">
+              <img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;transform:scale(\${(1 + localP*0.1).toFixed(3)})" />
+            </div>
+          </div>
+        </div>
+      \`;
+    }
+
+    const lineLen = 520;
+    const penP = easeOutCubic((localT - 0.42) / 0.45);
+    svg.innerHTML = \`
+      <svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">
+        <path d="M 92 720 Q 340 710 640 722" fill="none" stroke="#DC2626" stroke-width="5"
+          stroke-linecap="round" stroke-dasharray="\${lineLen}" stroke-dashoffset="\${(lineLen * (1 - penP)).toFixed(1)}" />
+      </svg>
+    \`;
+
+    txt.innerHTML = \`
+      <div style="position:absolute;left:90px;right:42px;top:\${560 + (1 - enterP) * 35}px;opacity:\${enterP}">
+        \${cena.palavraChave ? \`
+          <div style="position:relative;display:inline-block;margin-bottom:14px">
+            <div style="position:absolute;inset:6px -6px 2px -6px;background:#FDE047;width:\${(hiP * 105).toFixed(1)}%;z-index:-1;transform:rotate(-1deg)"></div>
+            <span style="font-family:'Anton',sans-serif;font-size:44px;color:#0F172A;letter-spacing:0.02em">\${esc(cena.palavraChave)}</span>
+          </div>
+        \` : ''}
+        <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:31px;line-height:1.22;color:#0F172A">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-family:'Caveat',cursive;font-weight:700;font-size:34px;line-height:1.15;color:#B91C1C">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+      \${cena.carimbo && localT >= 0.42 ? \`
+        <div style="position:absolute;right:46px;top:460px;border:6px solid #DC2626;color:#DC2626;
+          padding:6px 18px;border-radius:8px;font-family:'Anton',sans-serif;font-size:36px;
+          background:rgba(255,253,247,0.92);transform:rotate(8deg) scale(\${(1.4 - 0.4 * clamp(stampP, 0, 1.1)).toFixed(3)});opacity:\${clamp(stampP)}">
+          \${esc(cena.carimbo)}
+        </div>\` : ''}
+    \`;
+  }
+
+  // ===================== TEMPLATE 6: REPORTAGEM EDITORIAL (CGN PRIME) =====================
+  else {
+    const zoom = 1.03 + localP * 0.14;
+    if (imgUri) {
+      hero.innerHTML = \`
+        <div style="position:absolute;left:0;right:0;top:116px;height:560px;overflow:hidden;opacity:\${enterP}">
+          <img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter};transform:scale(\${zoom.toFixed(3)})" />
+          <div style="position:absolute;inset:0;background:linear-gradient(to top, #F2EFE7 0%, rgba(242,239,231,0.18) 38%, transparent 100%)"></div>
+        </div>
+      \`;
+    }
+    txt.innerHTML = \`
+      <div style="position:absolute;left:42px;right:42px;top:\${605 + (1 - enterP) * 42}px;opacity:\${enterP}">
+        <div style="display:inline-block;background:#DC2626;color:#FFF;padding:6px 16px;border-radius:4px;
+          font-family:'Inter',sans-serif;font-weight:900;font-size:18px;letter-spacing:0.08em;margin-bottom:14px">
+          \${esc(cena.palavraChave || cena.rotulo)}
+        </div>
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:40px;line-height:1.12;color:#111111">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:12px;font-family:'Inter',sans-serif;font-weight:700;font-size:22px;line-height:1.32;color:#334155">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  renderCaptions(t);
+};
+</script>
+</body>
+</html>`;
+}
+
+async function notificarWorkerStatus(workerUrl, jobId, payload) {
+  if (!workerUrl) return;
+  try {
+    await fetch(workerUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': 'CGN-Motion-Cloud/1.0' },
+      body: JSON.stringify({ action: 'cgn_motion_atualizar_status', jobId, ...payload }),
+      timeout: 15000
+    });
+  } catch (_) {}
+}
+
+async function subirMp4ParaWorker(workerUrl, jobId, mp4Path) {
+  if (!workerUrl || !fs.existsSync(mp4Path)) return null;
+  const buf = fs.readFileSync(mp4Path);
+  const base = workerUrl.replace(/\/+$/, '');
+  const r = await fetch(`${base}/upload-cgn-motion/${encodeURIComponent(jobId)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'video/mp4', 'User-Agent': 'CGN-Motion-Cloud/1.0' },
+    body: buf,
+    timeout: 90000
+  });
+  return r.json().catch(() => null);
+}
+
+async function executarRenderMotion(job) {
+  const { jobId, payload, workerUrl } = job;
+  const tmpPrefix = path.join('/tmp', `cgn-motion-${jobId}-${crypto.randomBytes(3).toString('hex')}`);
+  const audioPath = `${tmpPrefix}.mp3`;
+  const mp4Path = `${tmpPrefix}.mp4`;
+  let browser = null;
+
+  try {
+    job.status = 'preparando';
+    job.progresso = 12;
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 15, etapa: 'Preparando áudio e imagens...' });
+
+    if (!payload.audioBase64) {
+      throw new Error('Áudio da narração não foi recebido pelo motor de vídeo.');
+    }
+    fs.writeFileSync(audioPath, Buffer.from(payload.audioBase64, 'base64'));
+
+    const audioDur = await medirDuracaoAudioSec(audioPath);
+    const totalDuration = Math.min(58, Math.max(8, audioDur + 0.7));
+    const totalFrames = Math.ceil(totalDuration * FPS);
+
+    const imageDataUri = await baixarImagemDataUri(payload.imagemUrl);
+    const words = extrairPalavrasDeAlignment(payload.alignment, payload.roteiro, audioDur);
+    const cenas = montarCenasComTempos(payload.cenas, totalDuration, payload);
+
+    const html = construirHtmlRenderer({
+      template: payload.template || 'jornal-anotado',
+      editoria: payload.editoria || 'CENTRAL GOIANO',
+      fonte: payload.fonte || 'Central Goiano',
+      duration: totalDuration,
+      imageDataUri,
+      words,
+      cenas
+    });
+
+    job.progresso = 25;
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 25, etapa: 'Abrindo estúdio gráfico na nuvem...' });
+
+    browser = await puppeteer.launch({
+      args: [
+        ...chromium.args,
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--font-render-hinting=none'
+      ],
+      defaultViewport: { width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 },
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless
+    });
+
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle0', timeout: 30000 }).catch(() => {});
+    await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve()).catch(() => {});
+
+    // Spawn FFmpeg receiving raw JPEG frames + audio MP3
+    const ffArgs = [
+      '-y',
+      '-hide_banner',
+      '-loglevel', 'error',
+      '-f', 'image2pipe',
+      '-vcodec', 'mjpeg',
+      '-framerate', String(FPS),
+      '-i', '-',
+      '-i', audioPath,
+      '-map', '0:v:0',
+      '-map', '1:a:0',
+      '-c:v', 'libx264',
+      '-preset', 'veryfast',
+      '-crf', '22',
+      '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      '-ar', '44100',
+      '-af', 'dynaudnorm=f=150:g=15',
+      '-movflags', '+faststart',
+      '-shortest',
+      mp4Path
+    ];
+
+    const ff = spawn(ffmpegPath, ffArgs);
+    let ffErr = '';
+    ff.stderr.on('data', (d) => { ffErr += d.toString(); });
+    const ffDone = new Promise((resolve, reject) => {
+      ff.on('close', (code) => {
+        if (code === 0) resolve();
+        else reject(new Error(`FFmpeg falhou (código ${code}): ${ffErr.slice(0, 300)}`));
+      });
+      ff.on('error', reject);
+    });
+
+    let ultimoReport = 25;
+    for (let f = 0; f < totalFrames; f++) {
+      const tSec = f / FPS;
+      await page.evaluate((ts) => window.__renderAt(ts), tSec);
+      const jpegBuf = await page.screenshot({ type: 'jpeg', quality: 86 });
+      if (!ff.stdin.write(jpegBuf)) {
+        await new Promise((r) => ff.stdin.once('drain', r));
+      }
+      const pct = 25 + Math.round((f / totalFrames) * 62);
+      if (pct >= ultimoReport + 12) {
+        ultimoReport = pct;
+        job.progresso = pct;
+        notificarWorkerStatus(workerUrl, jobId, {
+          status: 'renderizando',
+          progresso: pct,
+          etapa: `Renderizando quadros (${f}/${totalFrames})...`
+        }).catch(() => {});
+      }
+    }
+
+    ff.stdin.end();
+    await ffDone;
+    await browser.close();
+    browser = null;
+
+    job.progresso = 92;
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 92, etapa: 'Salvando vídeo final na nuvem...' });
+
+    const up = await subirMp4ParaWorker(workerUrl, jobId, mp4Path);
+    if (!up || !up.sucesso || !up.videoUrl) {
+      throw new Error((up && up.error) || 'Não foi possível salvar o MP4 final no Cloudflare.');
+    }
+
+    job.status = 'done';
+    job.progresso = 100;
+    job.videoUrl = up.videoUrl;
+    job.mp4Path = mp4Path;
+    try { fs.unlinkSync(audioPath); } catch (_) {}
+  } catch (err) {
+    console.error('❌ Erro CGN Motion Render:', err);
+    job.status = 'error';
+    job.error = err && err.message ? err.message : 'Erro desconhecido ao renderizar vídeo.';
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'error', error: job.error });
+    try { if (browser) await browser.close(); } catch (_) {}
+    try { if (fs.existsSync(audioPath)) fs.unlinkSync(audioPath); } catch (_) {}
+    try { if (fs.existsSync(mp4Path)) fs.unlinkSync(mp4Path); } catch (_) {}
+  }
+}
+
+function registrarRotasCgnMotion(app) {
+  app.post('/render-cgn-motion', (req, res) => {
+    limparJobsAntigos();
+    const body = req.body || {};
+    const jobId = String(body.jobId || `vid_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`);
+    const workerUrl = String(body.workerUrl || 'https://gentle-darkness-0c27.centralgoiano.workers.dev/').trim();
+    const job = {
+      jobId,
+      status: 'queued',
+      progresso: 5,
+      createdAt: Date.now(),
+      payload: body,
+      workerUrl
+    };
+    motionJobs.set(jobId, job);
+    res.status(202).json({ sucesso: true, jobId, status: 'queued' });
+    setImmediate(() => executarRenderMotion(job));
+  });
+
+  app.get('/status-cgn-motion/:jobId', (req, res) => {
+    const job = motionJobs.get(String(req.params.jobId || ''));
+    if (!job) return res.status(404).json({ sucesso: false, error: 'Job não encontrado no Render.' });
+    res.json({
+      sucesso: true,
+      jobId: job.jobId,
+      status: job.status,
+      progresso: job.progresso,
+      videoUrl: job.videoUrl || '',
+      error: job.error || ''
+    });
+  });
+}
+
+module.exports = { registrarRotasCgnMotion };
