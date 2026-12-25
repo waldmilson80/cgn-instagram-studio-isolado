@@ -685,6 +685,188 @@ const THEMES = {
     badgeBg: '#3B82F6', badgeText: '#FFFFFF', capBg: 'rgba(3,5,10,0.92)', capText: '#FFFFFF',
     capActiveBg: '#60A5FA', capActiveText: '#03050A', sourceColor: '#93C5FD', photoFilter: 'contrast(1.12)',
     dark: true, criativo: true
+  },
+  // === +5 ESTILOS DE JORNAL ===
+  'jornalismo-visual': {
+    bg: '#F7F3EA', paper: '#FFFFFF', ink: '#141414', accent: '#DC2626', accentText: '#FFFFFF',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(20,20,20,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#FACC15', capActiveText: '#141414', sourceColor: '#44403C', photoFilter: 'contrast(1.06)',
+    dark: false, criativo: false
+  },
+  'papel-impressao': {
+    bg: '#EAE2D0', paper: '#F5EFE0', ink: '#171512', accent: '#171512', accentText: '#F5EFE0',
+    badgeBg: '#171512', badgeText: '#F5EFE0', capBg: 'rgba(23,21,18,0.94)', capText: '#F5EFE0',
+    capActiveBg: '#B91C1C', capActiveText: '#FFFFFF', sourceColor: '#44403C', photoFilter: 'grayscale(0.75) contrast(1.2)',
+    dark: false, criativo: false
+  },
+  'documentario-dividido': {
+    bg: '#0B0F17', paper: '#111827', ink: '#FFFFFF', accent: '#EAB308', accentText: '#111827',
+    badgeBg: '#EAB308', badgeText: '#111827', capBg: 'rgba(11,15,23,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#EAB308', capActiveText: '#111827', sourceColor: '#94A3B8', photoFilter: 'contrast(1.12) saturate(0.85)',
+    dark: true, criativo: false
+  },
+  'editorial-claro': {
+    bg: '#FFFFFF', paper: '#F8FAFC', ink: '#0F172A', accent: '#E11D48', accentText: '#FFFFFF',
+    badgeBg: '#E11D48', badgeText: '#FFFFFF', capBg: 'rgba(15,23,42,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#E11D48', capActiveText: '#FFFFFF', sourceColor: '#475569', photoFilter: 'contrast(1.05)',
+    dark: false, criativo: false
+  },
+  'anotacao-visual': {
+    bg: '#FAF9F5', paper: '#FFFFFF', ink: '#111827', accent: '#FDE047', accentText: '#111827',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(17,24,39,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#FDE047', capActiveText: '#111827', sourceColor: '#374151', photoFilter: 'contrast(1.06)',
+    dark: false, criativo: false
+  },
+  // === +25 ESTILOS CRIATIVOS ICÔNICOS ===
+  'quadro-negro': {
+    bg: '#163022', paper: '#1D3B2B', ink: '#F8FAFC', accent: '#FDE047', accentText: '#163022',
+    badgeBg: '#FDE047', badgeText: '#163022', capBg: 'rgba(12,26,18,0.92)', capText: '#F8FAFC',
+    capActiveBg: '#FDE047', capActiveText: '#163022', sourceColor: '#CBD5E1', photoFilter: 'contrast(1.05)',
+    dark: true, criativo: true
+  },
+  'planta-tecnica': {
+    bg: '#0B3D91', paper: '#1049A8', ink: '#FFFFFF', accent: '#38BDF8', accentText: '#082F49',
+    badgeBg: '#FFFFFF', badgeText: '#0B3D91', capBg: 'rgba(7,34,82,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#38BDF8', capActiveText: '#082F49', sourceColor: '#BAE6FD', photoFilter: 'contrast(1.1)',
+    dark: true, criativo: true
+  },
+  'camera-termica': {
+    bg: '#1A0536', paper: '#2D0A4E', ink: '#FFFFFF', accent: '#FACC15', accentText: '#1A0536',
+    badgeBg: '#EF4444', badgeText: '#FFFFFF', capBg: 'rgba(20,4,42,0.92)', capText: '#FDE047',
+    capActiveBg: '#F97316', capActiveText: '#FFFFFF', sourceColor: '#FDE047', photoFilter: 'hue-rotate(180deg) saturate(2.5) contrast(1.3)',
+    dark: true, criativo: true
+  },
+  'holograma-scifi': {
+    bg: '#020B14', paper: '#051A2E', ink: '#67E8F9', accent: '#22D3EE', accentText: '#020B14',
+    badgeBg: '#22D3EE', badgeText: '#020B14', capBg: 'rgba(2,11,20,0.92)', capText: '#CFFAFE',
+    capActiveBg: '#22D3EE', capActiveText: '#020B14', sourceColor: '#22D3EE', photoFilter: 'contrast(1.15) saturate(1.2)',
+    dark: true, criativo: true
+  },
+  'osciloscopio': {
+    bg: '#03140A', paper: '#062413', ink: '#4ADE80', accent: '#22C55E', accentText: '#03140A',
+    badgeBg: '#22C55E', badgeText: '#03140A', capBg: 'rgba(3,20,10,0.94)', capText: '#86EFAC',
+    capActiveBg: '#4ADE80', capActiveText: '#03140A', sourceColor: '#4ADE80', photoFilter: 'contrast(1.1)',
+    dark: true, criativo: true
+  },
+  'letreiro-neon': {
+    bg: '#090612', paper: '#120C24', ink: '#FFFFFF', accent: '#F43F5E', accentText: '#FFFFFF',
+    badgeBg: '#06B6D4', badgeText: '#090612', capBg: 'rgba(9,6,18,0.94)', capText: '#FFFFFF',
+    capActiveBg: '#F43F5E', capActiveText: '#FFFFFF', sourceColor: '#FDA4AF', photoFilter: 'contrast(1.15)',
+    dark: true, criativo: true
+  },
+  'por-do-sol-80s': {
+    bg: '#19082E', paper: '#2A0F4A', ink: '#FFFFFF', accent: '#F472B6', accentText: '#19082E',
+    badgeBg: '#FB923C', badgeText: '#19082E', capBg: 'rgba(25,8,46,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#F472B6', capActiveText: '#19082E', sourceColor: '#FDE047', photoFilter: 'saturate(1.25)',
+    dark: true, criativo: true
+  },
+  'vidro-aurora': {
+    bg: '#0F172A', paper: 'rgba(255,255,255,0.14)', ink: '#FFFFFF', accent: '#34D399', accentText: '#0F172A',
+    badgeBg: '#34D399', badgeText: '#0F172A', capBg: 'rgba(15,23,42,0.88)', capText: '#FFFFFF',
+    capActiveBg: '#34D399', capActiveText: '#0F172A', sourceColor: '#A7F3D0', photoFilter: 'contrast(1.06)',
+    dark: true, criativo: true
+  },
+  'fliperama-8bit': {
+    bg: '#000000', paper: '#111122', ink: '#FFFFFF', accent: '#FACC15', accentText: '#000000',
+    badgeBg: '#EF4444', badgeText: '#FFFFFF', capBg: 'rgba(0,0,0,0.95)', capText: '#FACC15',
+    capActiveBg: '#22D3EE', capActiveText: '#000000', sourceColor: '#22D3EE', photoFilter: 'contrast(1.2)',
+    dark: true, criativo: true
+  },
+  'rpg-16bit': {
+    bg: '#0C1445', paper: '#1E3A8A', ink: '#FFFFFF', accent: '#FDE047', accentText: '#0C1445',
+    badgeBg: '#FDE047', badgeText: '#0C1445', capBg: 'rgba(12,20,69,0.94)', capText: '#FFFFFF',
+    capActiveBg: '#FDE047', capActiveText: '#0C1445', sourceColor: '#93C5FD', photoFilter: 'contrast(1.1)',
+    dark: true, criativo: true
+  },
+  'raio-x-azul': {
+    bg: '#031926', paper: '#072A3E', ink: '#E0F7FA', accent: '#38BDF8', accentText: '#031926',
+    badgeBg: '#38BDF8', badgeText: '#031926', capBg: 'rgba(3,25,38,0.92)', capText: '#E0F7FA',
+    capActiveBg: '#38BDF8', capActiveText: '#031926', sourceColor: '#7DD3FC', photoFilter: 'invert(0.85) hue-rotate(180deg) contrast(1.2)',
+    dark: true, criativo: true
+  },
+  'radio-antigo': {
+    bg: '#2B1B12', paper: '#3E271A', ink: '#FEF3C7', accent: '#F59E0B', accentText: '#2B1B12',
+    badgeBg: '#F59E0B', badgeText: '#2B1B12', capBg: 'rgba(43,27,18,0.94)', capText: '#FEF3C7',
+    capActiveBg: '#F59E0B', capActiveText: '#2B1B12', sourceColor: '#FCD34D', photoFilter: 'sepia(0.45)',
+    dark: true, criativo: true
+  },
+  'adesivos-cupom': {
+    bg: '#FEF3C7', paper: '#FFFFFF', ink: '#18181B', accent: '#EA580C', accentText: '#FFFFFF',
+    badgeBg: '#EA580C', badgeText: '#FFFFFF', capBg: 'rgba(24,24,27,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#EA580C', capActiveText: '#FFFFFF', sourceColor: '#78350F', photoFilter: 'contrast(1.06)',
+    dark: false, criativo: true
+  },
+  'caderno-laboratorio': {
+    bg: '#F0FDF4', paper: '#FFFFFF', ink: '#064E3B', accent: '#059669', accentText: '#FFFFFF',
+    badgeBg: '#059669', badgeText: '#FFFFFF', capBg: 'rgba(6,78,59,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#10B981', capActiveText: '#FFFFFF', sourceColor: '#047857', photoFilter: 'contrast(1.05)',
+    dark: false, criativo: true
+  },
+  'linha-dourada': {
+    bg: '#09090B', paper: '#121215', ink: '#FAF5E8', accent: '#D4AF37', accentText: '#09090B',
+    badgeBg: '#D4AF37', badgeText: '#09090B', capBg: 'rgba(9,9,11,0.94)', capText: '#FAF5E8',
+    capActiveBg: '#D4AF37', capActiveText: '#09090B', sourceColor: '#D4AF37', photoFilter: 'contrast(1.1)',
+    dark: true, criativo: true
+  },
+  'art-deco': {
+    bg: '#0C0F14', paper: '#151A22', ink: '#F5E6C4', accent: '#C9A227', accentText: '#0C0F14',
+    badgeBg: '#C9A227', badgeText: '#0C0F14', capBg: 'rgba(12,15,20,0.94)', capText: '#F5E6C4',
+    capActiveBg: '#C9A227', capActiveText: '#0C0F14', sourceColor: '#E5C76B', photoFilter: 'contrast(1.15)',
+    dark: true, criativo: true
+  },
+  'manuscrito-medieval': {
+    bg: '#E8D5B0', paper: '#F4E7CA', ink: '#2B1810', accent: '#991B1B', accentText: '#F4E7CA',
+    badgeBg: '#991B1B', badgeText: '#F4E7CA', capBg: 'rgba(43,24,16,0.94)', capText: '#F4E7CA',
+    capActiveBg: '#B45309', capActiveText: '#FFFFFF', sourceColor: '#5C3A21', photoFilter: 'sepia(0.55)',
+    dark: false, criativo: true
+  },
+  'inventor-renascentista': {
+    bg: '#DFCFAF', paper: '#EDE1C7', ink: '#2C2117', accent: '#7C2D12', accentText: '#EDE1C7',
+    badgeBg: '#2C2117', badgeText: '#EDE1C7', capBg: 'rgba(44,33,23,0.94)', capText: '#EDE1C7',
+    capActiveBg: '#B45309', capActiveText: '#FFFFFF', sourceColor: '#574636', photoFilter: 'sepia(0.6)',
+    dark: false, criativo: true
+  },
+  'gravura-cobre': {
+    bg: '#1F120D', paper: '#2E1B14', ink: '#F3D2B3', accent: '#D97742', accentText: '#1F120D',
+    badgeBg: '#D97742', badgeText: '#1F120D', capBg: 'rgba(31,18,13,0.94)', capText: '#F3D2B3',
+    capActiveBg: '#D97742', capActiveText: '#1F120D', sourceColor: '#D97742', photoFilter: 'sepia(0.5) contrast(1.15)',
+    dark: true, criativo: true
+  },
+  'vaso-grego': {
+    bg: '#C85A28', paper: '#D96B38', ink: '#14110F', accent: '#14110F', accentText: '#F5D6B8',
+    badgeBg: '#14110F', badgeText: '#F5D6B8', capBg: 'rgba(20,17,15,0.94)', capText: '#F5D6B8',
+    capActiveBg: '#C85A28', capActiveText: '#FFFFFF', sourceColor: '#291D16', photoFilter: 'sepia(0.4) contrast(1.2)',
+    dark: false, criativo: true
+  },
+  'tumba-egipcia': {
+    bg: '#D9B978', paper: '#E8CC92', ink: '#1D2951', accent: '#1D4ED8', accentText: '#FFFFFF',
+    badgeBg: '#1D2951', badgeText: '#FDE047', capBg: 'rgba(29,41,81,0.94)', capText: '#FDE047',
+    capActiveBg: '#B45309', capActiveText: '#FFFFFF', sourceColor: '#3B2F1E', photoFilter: 'sepia(0.35)',
+    dark: false, criativo: true
+  },
+  'pop-art-warhol': {
+    bg: '#FACC15', paper: '#FFFFFF', ink: '#111111', accent: '#EC4899', accentText: '#FFFFFF',
+    badgeBg: '#EC4899', badgeText: '#FFFFFF', capBg: 'rgba(17,17,17,0.94)', capText: '#FACC15',
+    capActiveBg: '#EC4899', capActiveText: '#FFFFFF', sourceColor: '#111111', photoFilter: 'saturate(1.6) contrast(1.25)',
+    dark: false, criativo: true
+  },
+  'gibi-anos-40': {
+    bg: '#F5E4B3', paper: '#FFF8DF', ink: '#18181B', accent: '#DC2626', accentText: '#FFFFFF',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(24,24,27,0.94)', capText: '#FDE047',
+    capActiveBg: '#DC2626', capActiveText: '#FFFFFF', sourceColor: '#3F3F46', photoFilter: 'sepia(0.25) contrast(1.18)',
+    dark: false, criativo: true
+  },
+  'noite-chuvosa-pixel': {
+    bg: '#0F172A', paper: '#1E293B', ink: '#E2E8F0', accent: '#38BDF8', accentText: '#0F172A',
+    badgeBg: '#F59E0B', badgeText: '#0F172A', capBg: 'rgba(15,23,42,0.94)', capText: '#E2E8F0',
+    capActiveBg: '#38BDF8', capActiveText: '#0F172A', sourceColor: '#94A3B8', photoFilter: 'contrast(1.08)',
+    dark: true, criativo: true
+  },
+  'auditorio-duelo': {
+    bg: '#12081A', paper: '#200F2E', ink: '#FFFFFF', accent: '#F59E0B', accentText: '#12081A',
+    badgeBg: '#EF4444', badgeText: '#FFFFFF', capBg: 'rgba(18,8,26,0.94)', capText: '#FDE047',
+    capActiveBg: '#F59E0B', capActiveText: '#12081A', sourceColor: '#FDE047', photoFilter: 'contrast(1.12)',
+    dark: true, criativo: true
   }
 };
 
@@ -1933,6 +2115,323 @@ window.__renderAt = function(t) {
         \${cena.apoio ? \`<div style="margin-top:18px;font-size:24px;color:#BFDBFE;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
       </div>
       <div style="position:absolute;left:80px;right:80px;bottom:235px;height:3px;background:linear-gradient(90deg,transparent,#60A5FA,transparent)"></div>\`;
+  }
+
+  // ===================== +5 JORNALÍSTICOS EXCLUSIVOS =====================
+  else if (tpl === 'jornalismo-visual') {
+    const lineH = Math.round(easeOutCubic(localT / 0.7) * 560);
+    const foto = imgUrl ? \`<img src="\${esc(imgUrl)}" style="width:100%;height:100%;object-fit:cover">\` : \`<div style="width:100%;height:100%;background:#E5DFD2;display:flex;align-items:center;justify-content:center;font-size:48px">🗞️</div>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:56px;top:145px;width:4px;height:\${lineH}px;background:#DC2626"></div>
+      <div style="position:absolute;left:46px;top:138px;width:24px;height:24px;border-radius:999px;background:#DC2626;border:4px solid #F7F3EA"></div>
+      <div style="position:absolute;left:88px;right:42px;top:132px;opacity:\${enterP}">
+        <div style="font-size:16px;font-weight:900;color:#DC2626;letter-spacing:2px;text-transform:uppercase">\${esc(cena.rotulo)} · PARTE 0\${sceneIdx+1}</div>
+        <div style="margin-top:8px;font-family:Georgia,serif;font-weight:900;font-size:40px;color:#141414;line-height:1.12">\${esc(cena.titulo)}</div>
+        <div style="margin-top:18px;height:320px;border-radius:10px;overflow:hidden;border:2px solid #141414;box-shadow:8px 8px 0 rgba(20,20,20,0.12)">\${foto}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:22px;color:#334155;font-weight:600;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'papel-impressao') {
+    const foto = imgUrl ? \`<img src="\${esc(imgUrl)}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(0.75) contrast(1.2)">\` : \`<div style="width:100%;height:100%;background:#D6CDB8"></div>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:38px;right:38px;top:115px;border-top:5px solid #171512;border-bottom:2px solid #171512;padding:10px 0;display:flex;justify-content:space-between;font-family:Georgia,serif;font-size:16px;font-weight:900;color:#171512;letter-spacing:1.5px;opacity:\${enterP}">
+        <span>EDIÇÃO IMPRESSA</span><span>\${esc(cena.rotulo)}</span><span>PÁG. 0\${sceneIdx+1}</span>
+      </div>
+      <div style="position:absolute;left:38px;right:38px;top:185px;opacity:\${enterP}">
+        <div style="font-family:Georgia,serif;font-weight:900;font-size:46px;color:#171512;line-height:1.06;text-align:center;border-bottom:1px solid #171512;padding-bottom:14px">\${esc(cena.titulo)}</div>
+        <div style="margin-top:16px;height:340px;border:2px solid #171512;padding:6px;background:#F5EFE0">\${foto}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-family:Georgia,serif;font-size:22px;color:#292524;line-height:1.3;column-count:2;column-gap:18px">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'documentario-dividido') {
+    const foto = imgUrl ? \`<img src="\${esc(imgUrl)}" style="width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(0.85)">\` : \`<div style="width:100%;height:100%;background:#1E293B"></div>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:0;top:0;width:48%;height:100%;overflow:hidden;opacity:\${enterP}">\${foto}<div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent 65%,#0B0F17)"></div></div>
+      <div style="position:absolute;left:48%;top:120px;bottom:220px;width:4px;background:#EAB308"></div>
+      <div style="position:absolute;left:51%;right:36px;top:210px;opacity:\${enterP}">
+        <div style="font-size:16px;font-weight:900;color:#EAB308;letter-spacing:2.5px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-size:38px;font-weight:900;color:#FFF;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:21px;color:#CBD5E1;line-height:1.35">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'editorial-claro') {
+    const foto = imgUrl ? \`<img src="\${esc(imgUrl)}" style="width:100%;height:100%;object-fit:cover">\` : \`<div style="width:100%;height:100%;background:#E2E8F0"></div>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:44px;right:44px;top:120px;opacity:\${enterP}">
+        <div style="display:flex;align-items:center;gap:12px"><span style="width:36px;height:4px;background:#E11D48"></span><span style="font-size:17px;font-weight:900;color:#E11D48;letter-spacing:2px;text-transform:uppercase">\${esc(cena.rotulo)}</span></div>
+        <div style="margin-top:12px;font-family:Georgia,serif;font-weight:900;font-size:46px;color:#0F172A;line-height:1.08">\${esc(cena.titulo)}</div>
+        <div style="margin-top:20px;height:360px;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(15,23,42,0.12)">\${foto}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:22px;color:#475569;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'anotacao-visual') {
+    const hiW = Math.round(easeOutCubic((localT - 0.1) / 0.65) * 100);
+    const foto = imgUrl ? \`<img src="\${esc(imgUrl)}" style="width:100%;height:100%;object-fit:cover">\` : \`<div style="width:100%;height:100%;background:#E5E7EB"></div>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:44px;right:44px;top:135px;background:#FFF;border-radius:16px;padding:28px;box-shadow:0 14px 34px rgba(0,0,0,0.08);border:2px solid #E5E7EB;opacity:\${enterP}">
+        <div style="display:inline-block;background:#DC2626;color:#FFF;padding:5px 14px;border-radius:6px;font-size:15px;font-weight:900;letter-spacing:1.5px;margin-bottom:14px">🖍️ \${esc(cena.rotulo)}</div>
+        <div style="font-size:40px;font-weight:900;color:#111827;line-height:1.15;position:relative">
+          <span style="background:linear-gradient(90deg,#FDE047 \${hiW}%,transparent \${hiW}%);padding:2px 6px">\${esc(cena.titulo)}</span>
+        </div>
+        <div style="margin-top:18px;height:280px;border-radius:12px;overflow:hidden;border:3px solid #DC2626">\${foto}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:21px;color:#374151;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== +25 ESTILOS CRIATIVOS ICÔNICOS =====================
+  else if (tpl === 'quadro-negro') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:26px;border:16px solid #78350F;border-radius:14px;box-shadow:inset 0 0 60px rgba(0,0,0,0.45);pointer-events:none"></div>
+      <div style="position:absolute;left:64px;right:64px;top:210px;opacity:\${enterP}">
+        <div style="font-family:Georgia,serif;font-style:italic;font-size:24px;color:#FDE047;margin-bottom:14px">✏️ \${esc(cena.rotulo)}</div>
+        <div style="font-family:Georgia,serif;font-weight:900;font-size:48px;color:#F8FAFC;line-height:1.15;text-shadow:0 0 8px rgba(255,255,255,0.25)">\${esc(cena.titulo)}</div>
+        <div style="margin-top:18px;height:4px;width:\${Math.round(enterP*100)}%;background:rgba(253,224,71,0.75);border-radius:99px"></div>
+        \${cena.apoio ? \`<div style="margin-top:20px;font-size:25px;color:#E2E8F0;line-height:1.35">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'planta-tecnica') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.16) 1px,transparent 1px);background-size:44px 44px;z-index:-1"></div>
+      <div style="position:absolute;left:42px;right:42px;top:170px;border:2px dashed rgba(255,255,255,0.75);padding:30px;opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:18px;color:#38BDF8;letter-spacing:2px">SPEC // 0\${sceneIdx+1} · \${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-family:monospace;font-weight:900;font-size:42px;color:#FFF;line-height:1.15">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-family:monospace;font-size:22px;color:#BAE6FD">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'camera-termica') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#FEF08A 0%,#F97316 25%,#DC2626 48%,#581C87 76%,#1A0536 100%);opacity:0.85"></div>
+      <div style="position:absolute;left:40px;right:40px;top:115px;display:flex;justify-content:space-between;font-family:monospace;font-size:20px;font-weight:900;color:#FEF08A"><span>FLIR THERMAL</span><span>38.4°C</span></div>
+      <div style="position:absolute;left:44px;right:44px;top:300px;background:rgba(26,5,54,0.72);border:2px solid #FEF08A;border-radius:14px;padding:28px;text-align:center;opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:18px;color:#FACC15;font-weight:900">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:12px;font-size:46px;font-weight:900;color:#FFF;line-height:1.08">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:23px;color:#FEF08A">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'holograma-scifi') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(34,211,238,0.08) 0 2px,transparent 2px 6px);pointer-events:none"></div>
+      <div style="position:absolute;left:44px;right:44px;top:240px;border:2px solid #22D3EE;background:rgba(6,40,61,0.55);border-radius:16px;padding:30px;box-shadow:0 0 36px rgba(34,211,238,0.35),inset 0 0 24px rgba(34,211,238,0.2);opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:18px;color:#67E8F9;letter-spacing:3px">◈ HUD // \${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-size:44px;font-weight:900;color:#ECFEFF;line-height:1.12;text-shadow:0 0 18px #22D3EE">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#A5F3FC">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'osciloscopio') {
+    const pts = Array.from({length: 36}, (_, k) => {
+      const x = 40 + k * ((WIDTH - 80) / 35);
+      const y = 720 + Math.sin(t * 7 + k * 0.55) * 65 * Math.sin(k / 35 * Math.PI);
+      return \`\${x.toFixed(0)},\${y.toFixed(0)}\`;
+    }).join(' ');
+    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}"><polyline points="\${pts}" fill="none" stroke="#4ADE80" stroke-width="5" style="filter:drop-shadow(0 0 10px #22C55E)"/></svg>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(74,222,128,0.12) 1px,transparent 1px),linear-gradient(90deg,rgba(74,222,128,0.12) 1px,transparent 1px);background-size:48px 48px;z-index:-1"></div>
+      <div style="position:absolute;left:46px;right:46px;top:190px;opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:19px;color:#4ADE80;letter-spacing:2px">CH1 · 60Hz · \${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-family:monospace;font-weight:900;font-size:44px;color:#DCFCE7;line-height:1.15;text-shadow:0 0 14px rgba(74,222,128,0.5)">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-family:monospace;font-size:22px;color:#86EFAC">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'letreiro-neon') {
+    const flick = 0.88 + Math.sin(t * 19) * 0.12;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:44px;right:44px;top:240px;border:4px solid #06B6D4;border-radius:22px;padding:34px 26px;text-align:center;box-shadow:0 0 30px #06B6D4,inset 0 0 24px rgba(6,182,212,0.35);opacity:\${(enterP*flick).toFixed(2)}">
+        <div style="font-size:20px;font-weight:900;color:#22D3EE;letter-spacing:3px;text-shadow:0 0 12px #06B6D4">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:16px;font-size:50px;font-weight:900;color:#FFF;line-height:1.08;text-shadow:0 0 12px #F43F5E,0 0 34px #F43F5E">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:24px;color:#FDA4AF">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'por-do-sol-80s') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,#19082E 0%,#4C1D95 45%,#BE185D 68%,#0F0720 68%)"></div>
+      <div style="position:absolute;left:50%;top:280px;width:280px;height:280px;transform:translateX(-50%);border-radius:999px;background:repeating-linear-gradient(180deg,#FDE047 0 22px,#FB923C 22px 44px,#EC4899 44px 66px,transparent 66px 74px)"></div>
+      <div style="position:absolute;left:40px;right:40px;top:360px;text-align:center;opacity:\${enterP}">
+        <div style="font-size:52px;font-weight:900;font-style:italic;color:#FFF;line-height:1.05;text-shadow:0 4px 0 #EC4899,0 0 28px #F472B6">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:24px;color:#FDE047;font-weight:800">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'vidro-aurora') {
+    txt.innerHTML = \`
+      <div style="position:absolute;top:110px;left:30px;width:300px;height:300px;border-radius:999px;background:#34D399;filter:blur(70px);opacity:0.45"></div>
+      <div style="position:absolute;bottom:220px;right:20px;width:320px;height:320px;border-radius:999px;background:#818CF8;filter:blur(75px);opacity:0.5"></div>
+      <div style="position:absolute;left:44px;right:44px;top:250px;background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.32);border-radius:28px;padding:34px 28px;backdrop-filter:blur(16px);opacity:\${enterP}">
+        <div style="font-size:18px;font-weight:800;color:#6EE7B7;letter-spacing:2px;text-transform:uppercase">✨ \${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-size:44px;font-weight:900;color:#FFF;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:23px;color:#E2E8F0;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'fliperama-8bit') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:36px;right:36px;top:110px;display:flex;justify-content:space-between;font-family:monospace;font-size:20px;font-weight:900;color:#FACC15"><span>1UP 00\${(sceneIdx+1)*250}</span><span>HIGH SCORE</span></div>
+      <div style="position:absolute;left:40px;right:40px;top:240px;border:6px solid #22D3EE;background:#09091A;padding:30px;box-shadow:0 0 0 6px #FACC15;opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:19px;font-weight:900;color:#EF4444;margin-bottom:12px">▶ STAGE 0\${sceneIdx+1} · \${esc(cena.rotulo)}</div>
+        <div style="font-family:monospace;font-size:40px;font-weight:900;color:#FFF;line-height:1.15">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-family:monospace;font-size:21px;color:#FACC15">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'rpg-16bit') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:150px;background:#1E3A8A;border:6px solid #FFF;border-radius:14px;padding:24px;box-shadow:0 0 0 4px #0C1445;opacity:\${enterP}">
+        <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:18px;font-weight:900;color:#FDE047;margin-bottom:12px"><span>⚔️ LV.99 \${esc(cena.rotulo)}</span><span>HP 999/999</span></div>
+        <div style="height:10px;background:#0F172A;border-radius:4px;overflow:hidden;margin-bottom:18px"><div style="width:88%;height:100%;background:#22C55E"></div></div>
+        <div style="font-family:monospace;font-size:38px;font-weight:900;color:#FFF;line-height:1.18">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-family:monospace;font-size:21px;color:#BFDBFE">▸ \${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'raio-x-azul') {
+    const scanY = 160 + ((t * 160) % 520);
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:\${scanY.toFixed(0)}px;height:4px;background:#38BDF8;box-shadow:0 0 22px #38BDF8"></div>
+      <div style="position:absolute;left:44px;right:44px;top:240px;border:2px solid rgba(56,189,248,0.6);background:rgba(7,42,62,0.72);border-radius:16px;padding:30px;opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:18px;color:#7DD3FC;letter-spacing:2px">🩻 SCANNER RAIO-X · \${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-size:44px;font-weight:900;color:#E0F7FA;line-height:1.12;text-shadow:0 0 16px rgba(56,189,248,0.6)">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#BAE6FD">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'radio-antigo') {
+    const dialX = 15 + ((sceneIdx * 24 + localT * 10) % 70);
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:170px;background:#3E271A;border:8px solid #78350F;border-radius:22px;padding:26px;box-shadow:0 20px 44px rgba(0,0,0,0.5);opacity:\${enterP}">
+        <div style="position:relative;height:66px;background:#FEF3C7;border-radius:10px;border:3px solid #2B1B12;display:flex;align-items:center;justify-content:space-around;font-family:monospace;font-weight:900;color:#78350F;font-size:18px;margin-bottom:22px">
+          <span>88</span><span>94</span><span>98.5</span><span>104</span><span>108</span>
+          <div style="position:absolute;top:0;bottom:0;left:\${dialX.toFixed(0)}%;width:4px;background:#DC2626"></div>
+        </div>
+        <div style="font-size:18px;font-weight:900;color:#F59E0B;letter-spacing:2px">📻 \${esc(cena.rotulo)}</div>
+        <div style="margin-top:10px;font-family:Georgia,serif;font-size:42px;font-weight:900;color:#FEF3C7;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#FDE68A">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'adesivos-cupom') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:46px;right:46px;top:220px;background:#FFF;border:4px dashed #EA580C;border-radius:20px;padding:30px;transform:rotate(-1.5deg);box-shadow:0 18px 40px rgba(234,88,12,0.18);opacity:\${enterP}">
+        <div style="display:inline-block;background:#EA580C;color:#FFF;padding:6px 16px;border-radius:999px;font-size:17px;font-weight:900">🎟️ \${esc(cena.rotulo)}</div>
+        <div style="margin-top:16px;font-size:44px;font-weight:900;color:#18181B;line-height:1.1">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#52525B;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+        <div style="margin-top:20px;height:28px;background:repeating-linear-gradient(90deg,#18181B 0 4px,transparent 4px 8px,#18181B 8px 10px,transparent 10px 15px)"></div>
+      </div>\`;
+  }
+  else if (tpl === 'caderno-laboratorio') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(5,150,105,0.14) 1px,transparent 1px),linear-gradient(90deg,rgba(5,150,105,0.14) 1px,transparent 1px);background-size:32px 32px;z-index:-1"></div>
+      <div style="position:absolute;left:44px;right:44px;top:200px;background:#FFF;border-left:10px solid #059669;border-radius:12px;padding:28px;box-shadow:0 14px 30px rgba(6,78,59,0.12);opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:17px;font-weight:900;color:#059669;letter-spacing:2px">🔬 LAB NOTE #0\${sceneIdx+1} · \${esc(cena.rotulo)}</div>
+        <div style="margin-top:12px;font-size:42px;font-weight:900;color:#064E3B;line-height:1.14">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#047857;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'linha-dourada') {
+    const dp = easeOutCubic(localT / 0.75);
+    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}"><rect x="44" y="160" width="\${WIDTH-88}" height="560" rx="22" fill="none" stroke="#D4AF37" stroke-width="3" stroke-dasharray="2400" stroke-dashoffset="\${(2400*(1-dp)).toFixed(0)}"/></svg>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:76px;right:76px;top:250px;text-align:center;opacity:\${enterP}">
+        <div style="font-size:18px;font-weight:800;color:#D4AF37;letter-spacing:4px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:20px;font-family:Georgia,serif;font-weight:900;font-size:48px;color:#FAF5E8;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:20px;font-size:23px;color:#D4AF37;font-style:italic">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'art-deco') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:32px;border:4px solid #C9A227;pointer-events:none"></div>
+      <div style="position:absolute;inset:46px;border:2px solid rgba(201,162,39,0.55);pointer-events:none"></div>
+      <div style="position:absolute;left:72px;right:72px;top:240px;text-align:center;opacity:\${enterP}">
+        <div style="font-size:19px;font-weight:900;color:#C9A227;letter-spacing:5px;text-transform:uppercase">◆ \${esc(cena.rotulo)} ◆</div>
+        <div style="margin-top:20px;font-family:Georgia,serif;font-weight:900;font-size:48px;color:#F5E6C4;line-height:1.1;letter-spacing:1px">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:18px;font-size:23px;color:#E5C76B">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'manuscrito-medieval') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:34px;border:8px double #991B1B;border-radius:10px;pointer-events:none"></div>
+      <div style="position:absolute;left:64px;right:64px;top:210px;opacity:\${enterP}">
+        <div style="font-family:Georgia,serif;font-size:20px;font-weight:900;color:#991B1B;letter-spacing:2px;text-transform:uppercase">📜 \${esc(cena.rotulo)}</div>
+        <div style="margin-top:16px;font-family:Georgia,serif;font-weight:900;font-size:46px;color:#2B1810;line-height:1.14">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:18px;font-family:Georgia,serif;font-style:italic;font-size:24px;color:#5C3A21">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'inventor-renascentista') {
+    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}"><circle cx="\${WIDTH/2}" cy="460" r="220" fill="none" stroke="rgba(44,33,23,0.22)" stroke-width="2" stroke-dasharray="8 6"/><rect x="\${WIDTH/2-180}" y="280" width="360" height="360" fill="none" stroke="rgba(44,33,23,0.18)" stroke-width="2"/></svg>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:56px;right:56px;top:220px;text-align:center;opacity:\${enterP}">
+        <div style="font-family:Georgia,serif;font-style:italic;font-size:20px;color:#7C2D12;font-weight:900">CODEX · 0\${sceneIdx+1} · \${esc(cena.rotulo)}</div>
+        <div style="margin-top:16px;font-family:Georgia,serif;font-weight:900;font-size:46px;color:#2C2117;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-family:Georgia,serif;font-style:italic;font-size:23px;color:#574636">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'gravura-cobre') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(217,119,66,0.08) 0 2px,transparent 2px 8px);z-index:-1"></div>
+      <div style="position:absolute;left:48px;right:48px;top:220px;border:3px solid #D97742;background:rgba(46,27,20,0.85);padding:32px;text-align:center;opacity:\${enterP}">
+        <div style="font-family:Georgia,serif;font-size:19px;color:#D97742;letter-spacing:3px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:16px;font-family:Georgia,serif;font-weight:900;font-size:46px;color:#F3D2B3;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:23px;color:#E2B893">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'vaso-grego') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:0;right:0;top:95px;height:28px;background:repeating-linear-gradient(90deg,#14110F 0 24px,#C85A28 24px 36px)"></div>
+      <div style="position:absolute;left:0;right:0;bottom:215px;height:28px;background:repeating-linear-gradient(90deg,#14110F 0 24px,#C85A28 24px 36px)"></div>
+      <div style="position:absolute;left:48px;right:48px;top:240px;text-align:center;opacity:\${enterP}">
+        <div style="display:inline-block;background:#14110F;color:#F5D6B8;padding:8px 22px;font-family:Georgia,serif;font-size:19px;font-weight:900;letter-spacing:3px">🏺 \${esc(cena.rotulo)}</div>
+        <div style="margin-top:20px;font-family:Georgia,serif;font-weight:900;font-size:48px;color:#14110F;line-height:1.1">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:24px;color:#291D16;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'tumba-egipcia') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:0;right:0;top:96px;height:22px;background:linear-gradient(90deg,#1D4ED8,#FACC15,#B91C1C,#1D4ED8)"></div>
+      <div style="position:absolute;left:54px;right:54px;top:210px;border:6px solid #1D2951;border-radius:120px;background:#E8CC92;padding:42px 30px;text-align:center;box-shadow:0 16px 36px rgba(29,41,81,0.22);opacity:\${enterP}">
+        <div style="font-size:19px;font-weight:900;color:#1D4ED8;letter-spacing:3px">👁️ \${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-family:Georgia,serif;font-weight:900;font-size:44px;color:#1D2951;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#3B2F1E;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'pop-art-warhol') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;z-index:-1">
+        <div style="background:#FACC15"></div><div style="background:#EC4899"></div><div style="background:#06B6D4"></div><div style="background:#FB923C"></div>
+      </div>
+      <div style="position:absolute;left:42px;right:42px;top:250px;background:#FFF;border:7px solid #111;padding:28px;box-shadow:14px 14px 0 #111;transform:rotate(-2deg);opacity:\${enterP}">
+        <div style="display:inline-block;background:#EC4899;color:#FFF;padding:5px 14px;font-size:18px;font-weight:900;border:3px solid #111">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-size:46px;font-weight:900;color:#111;line-height:1.06;text-transform:uppercase">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:12px;font-size:22px;font-weight:800;color:#334155">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'gibi-anos-40') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:34px;right:34px;top:115px;border:5px solid #18181B;background:#FFF8DF;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:900;color:#18181B;opacity:\${enterP}">
+        <span style="font-size:22px">EDIÇÃO #0\${sceneIdx+1}</span><span style="background:#DC2626;color:#FDE047;padding:4px 12px;border-radius:999px;font-size:20px">10¢</span>
+      </div>
+      <div style="position:absolute;left:34px;right:34px;top:210px;border:5px solid #18181B;background:#DC2626;padding:30px;box-shadow:10px 10px 0 #18181B;opacity:\${enterP}">
+        <div style="font-size:48px;font-weight:900;color:#FDE047;line-height:1.06;text-shadow:4px 4px 0 #18181B;text-transform:uppercase">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;background:#FFF8DF;border:3px solid #18181B;padding:12px 16px;font-size:22px;font-weight:900;color:#18181B">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'noite-chuvosa-pixel') {
+    const drops = Array.from({length: 14}, (_, k) => {
+      const rx = 40 + ((k * 53) % (WIDTH - 80));
+      const ry = ((t * 360 + k * 95) % HEIGHT);
+      return \`<div style="position:absolute;left:\${rx}px;top:\${ry.toFixed(0)}px;width:4px;height:22px;background:rgba(56,189,248,0.55)"></div>\`;
+    }).join('');
+    txt.innerHTML = \`
+      \${drops}
+      <div style="position:absolute;left:46px;right:46px;top:240px;background:rgba(30,41,59,0.88);border:4px solid #38BDF8;padding:28px;box-shadow:0 18px 40px rgba(0,0,0,0.5);opacity:\${enterP}">
+        <div style="font-family:monospace;font-size:18px;color:#F59E0B;font-weight:900">🌧️ \${esc(cena.rotulo)}</div>
+        <div style="margin-top:14px;font-family:monospace;font-size:40px;font-weight:900;color:#F8FAFC;line-height:1.16">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-family:monospace;font-size:21px;color:#94A3B8">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+  else if (tpl === 'auditorio-duelo') {
+    const bulbs = Array.from({length: 10}, (_, k) => {
+      const on = ((Math.floor(t * 6) + k) % 2) === 0;
+      return \`<span style="width:22px;height:22px;border-radius:999px;background:\${on ? '#FDE047' : '#78350F'};box-shadow:\${on ? '0 0 16px #FACC15' : 'none'}"></span>\`;
+    }).join('');
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:140px;display:flex;justify-content:space-between;padding:14px 20px;background:#200F2E;border:3px solid #F59E0B;border-radius:999px">\${bulbs}</div>
+      <div style="position:absolute;left:42px;right:42px;top:250px;background:#200F2E;border:4px solid #F59E0B;border-radius:22px;padding:30px;text-align:center;box-shadow:0 0 40px rgba(245,158,11,0.3);opacity:\${enterP}">
+        <div style="display:inline-block;background:#EF4444;color:#FFF;padding:6px 18px;border-radius:999px;font-size:18px;font-weight:900;letter-spacing:2px">💡 DUELO · \${esc(cena.rotulo)}</div>
+        <div style="margin-top:18px;font-size:46px;font-weight:900;color:#FFF;line-height:1.1">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:23px;color:#FDE047;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
   }
 
   // ===================== QUIZ / PALCO HOLOFOTES =====================
