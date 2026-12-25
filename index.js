@@ -57,6 +57,9 @@ function detectarEditoriaNoticia(titulo, texto, categoriaManual) {
     { nome: 'CURIOSIDADES', regex: /\b(curiosidade|curiosidades|voce sabia|misterio|bizarro|impressionante|raro|recorde|descoberta|inusitado|surpreende|fenomeno|astronomico|viraliza|viralizou|chamou atencao|historia curiosa|espaco|planeta|animal raro|incriveis|incrivel)\b/ },
     { nome: 'UTILIDADE PÚBLICA', regex: /\b(falta de agua|saneago|equatorial|queda de energia|vaga de emprego|vagas de emprego|concurso publico|inscricoes|vacinacao|mutirao|alerta laranja|alerta amarelo|previsao do tempo|interdicao|transito|iptu|ipva|inss|bolsa familia|pis|auxilio|cadastro unico|calendario de pagamento|servicos publicos|sine)\b/ },
     { nome: 'ESPORTES', regex: /\b(crac|futebol|brasileirao|goianao|campeonato|selecao brasileira|atleta|esporte|esportes|estadio|tecnico|jogador|libertadores|copa do brasil|vila nova|goias ec|atletico goianiense|gol|vitoria em campo|classificacao)\b/ },
+    { nome: 'CINEMA & TV', regex: /\b(serie|series|filme|filmes|novela|novelas|hbo|netflix|globoplay|disney|prime video|cinema|estreia|temporada|episodio|oscar|streaming|harry potter|hollywood|elenco|personagem|trailer|ator|atriz|televisao|documentario)\b/ },
+    { nome: 'FAMOSOS', regex: /\b(famoso|famosos|celebridade|celebridades|cantor|cantora|sertanejo|influenciador|influenciadora|bbb|big brother|reality|virginia|ze felipe|gusttavo lima|anitta|neymar|apresentador|apresentadora|showbiz|artista|artistas|bastidores da fama)\b/ },
+    { nome: 'TECNOLOGIA', regex: /\b(inteligencia artificial|iphone|android|whatsapp|instagram|tiktok|aplicativo|google|apple|samsung|tecnologia|ciberseguranca|golpe digital|smartphone|computador)\b/ },
     { nome: 'ECONOMIA', regex: /\b(economia|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|agronegocio|safra|mineracao|comercio|investimento|soja|milho|juros|selic|mercado financeiro|receita federal|imposto de renda|industria)\b/ },
     { nome: 'SAÚDE', regex: /\b(saude|hospital|upa|santa casa|sus|medico|dengue|doenca|remedio|tratamento|cirurgia|clinica|unidade de saude|vigilancia sanitaria|epidemia|vacina)\b/ },
     { nome: 'EDUCAÇÃO', regex: /\b(educacao|escola|ufcat|ufg|faculdade|universidade|enem|vestibular|professor|professores|alunos|estudantes|ensino|bolsa de estudos|sisu|prouni)\b/ },
@@ -343,8 +346,12 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           body { width: 1080px; height: 1350px; background-color: #1a1a1a; font-family: '${fontFamily}', Arial, sans-serif; overflow: hidden; position: relative; -webkit-font-smoothing: antialiased; }
           #cgn-card { position: relative; width: 1080px; height: 1350px; background-color: #1a1a1a; overflow: hidden; }
           .cgn-final-bg-wrapper { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; overflow: hidden; z-index: 1; background-color: #111111; }
-          .cgn-final-bg-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
-          .cgn-final-gradient-overlay { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; background: radial-gradient(circle at 12% 12%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 40%), linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.82) 82%, rgba(0,0,0,0.96) 100%); z-index: 2; }
+          .cgn-final-bg-wrapper img.bg-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+          .cgn-final-bg-wrapper.is-wide img.bg-cover { filter: blur(28px) brightness(0.42); transform: scale(1.12); }
+          .cgn-wide-fg { display: none; position: absolute; top: 175px; left: 0; width: 1080px; height: 610px; z-index: 2; align-items: center; justify-content: center; }
+          .cgn-final-bg-wrapper.is-wide + .cgn-wide-fg { display: flex; }
+          .cgn-wide-fg img { width: 100%; height: 100%; object-fit: contain; box-shadow: 0 12px 40px rgba(0,0,0,0.65); }
+          .cgn-final-gradient-overlay { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; background: radial-gradient(circle at 12% 12%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 40%), linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.82) 82%, rgba(0,0,0,0.96) 100%); z-index: 3; }
           .cgn-final-logo-wrapper { position: absolute; top: 55px; left: 75px; z-index: 10; }
           .cgn-final-logo-img { width: 230px; height: auto; display: block; filter: drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.4)); }
           .cgn-final-content-box { position: absolute; bottom: 0; left: 0; width: 1080px; padding: 0 75px 40px 75px; z-index: 5; display: flex; flex-direction: column; }
@@ -364,7 +371,8 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
       </head>
       <body>
         <div id="cgn-card">
-          <div class="cgn-final-bg-wrapper"><img id="bg-image" src="${imagemFinalCard}" crossorigin="anonymous" /></div>
+          <div class="cgn-final-bg-wrapper" id="bg-wrap"><img class="bg-cover" id="bg-image" src="${imagemFinalCard}" crossorigin="anonymous" /></div>
+          <div class="cgn-wide-fg"><img id="fg-image" src="${imagemFinalCard}" crossorigin="anonymous" /></div>
           <div class="cgn-final-gradient-overlay"></div>
           <div class="cgn-final-logo-wrapper">${logoHtml}</div>
           <div class="cgn-final-content-box">
@@ -394,6 +402,16 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           const img = document.getElementById('bg-image');
           return img && img.complete && img.naturalWidth !== 0;
         }, { timeout: 8000 });
+        await page.evaluate(() => {
+          const img = document.getElementById('bg-image');
+          const wrap = document.getElementById('bg-wrap');
+          if (img && wrap && img.naturalWidth && img.naturalHeight) {
+            // Se a foto for horizontal larga (ex: 16:9 com 2 pessoas lado a lado), enquadra inteira com fundo desfocado!
+            if ((img.naturalWidth / img.naturalHeight) >= 1.45) {
+              wrap.classList.add('is-wide');
+            }
+          }
+        });
       } catch (e) {}
 
       await new Promise(r => setTimeout(r, 1000));
