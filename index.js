@@ -347,7 +347,7 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           body { width: 1080px; height: 1380px; background-color: #1a1a1a; font-family: '${fontFamily}', Arial, sans-serif; overflow: hidden; position: relative; -webkit-font-smoothing: antialiased; }
           #cgn-card { position: relative; width: 1080px; height: 1380px; background-color: #1a1a1a; overflow: hidden; }
           .cgn-final-bg-wrapper { position: absolute; top: 0; left: 0; width: 1080px; height: 1380px; overflow: hidden; z-index: 1; background-color: #111111; }
-          .cgn-final-bg-wrapper img.bg-cover { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.06) saturate(1.07); }
+          .cgn-final-bg-wrapper img.bg-cover { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; filter: contrast(1.06) saturate(1.07); }
           .cgn-final-bg-wrapper.is-wide img.bg-cover { filter: blur(28px) brightness(0.42) saturate(1.15); transform: scale(1.12); }
           .cgn-wide-fg { display: none; position: absolute; top: 175px; left: 0; width: 1080px; height: 640px; z-index: 2; align-items: center; justify-content: center; }
           .cgn-final-bg-wrapper.is-wide + .cgn-wide-fg { display: flex; }
@@ -407,8 +407,8 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           const img = document.getElementById('bg-image');
           const wrap = document.getElementById('bg-wrap');
           if (img && wrap && img.naturalWidth && img.naturalHeight) {
-            // Enquadra inteira com fundo desfocado se for horizontal larga (2 pessoas) OU foto pequena/baixa resolução (evita estourar pixels!)
-            if ((img.naturalWidth / img.naturalHeight) >= 1.45 || img.naturalWidth < 700) {
+            // Usa foto de fundo inteira (cover) em quase todos os casos; só usa blur se for banner ultra-largo panorâmico (>= 2.25)
+            if ((img.naturalWidth / img.naturalHeight) >= 2.25) {
               wrap.classList.add('is-wide');
             }
           }
