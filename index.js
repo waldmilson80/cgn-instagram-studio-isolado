@@ -172,28 +172,28 @@ Coloque o texto final da legenda ESTRITAMENTE dentro das tags <legenda> e </lege
 Título da Matéria: ${tituloLimpo}
 Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4000)}`;
 
-  const promptCrescimento = `Escreva uma legenda forte, curta e jornalística em Português do Brasil para o Instagram do Central Goiano com base estrita na matéria abaixo, sem inventar fatos.
+  const promptCrescimento = `Você é o editor-chefe do portal Central Goiano Notícias (CGN).
+Escreva uma legenda completa, bem redigida e elegante em Português do Brasil para o Instagram, baseada ESTRITAMENTE na matéria abaixo, sem inventar fatos.
 
-DIRETRIZES DE ESTILO E CRESCIMENTO:
-1. Tom jornalístico sério, direto e envolvente — sem gírias forçadas e SEM emojis.
-2. Seja objetivo e impactante: máximo de 2 a 3 parágrafos curtos (entre 45 e 95 palavras no corpo principal), destacando logo na primeira frase o ponto mais forte da notícia para prender quem está rolando o feed.
-3. Ao final do texto principal, inclua UMA pergunta curta, respeitosa e direta relacionada ao tema para estimular comentários reais dos seguidores (ex.: "Qual a sua opinião sobre isso? Comente aqui." ou uma pergunta específica do assunto).
-4. Adicione exatamente 2 hashtags específicas do tema da matéria ao final da linha de hashtags.
+DIRETRIZES OBRIGATÓRIAS DE QUALIDADE E FORMATO:
+1. Tom jornalístico sério, fluido, humano e bem escrito — SEM emojis, SEM gírias e SEM frases genéricas forçadas.
+2. Desenvolva bem a matéria preservando nomes, locais e detalhes relevantes: escreva de 4 a 6 parágrafos claros e equilibrados (entre 700 e 1.550 caracteres no corpo principal, mantendo o texto total sempre abaixo de 2.050 caracteres para nunca cortar no Instagram).
+3. Separe OBRIGATORIAMENTE cada parágrafo com UMA linha em branco (duas quebras de linha) para a leitura ficar limpa e bonita no Instagram.
+4. Na linha de hashtags, coloque #CentralGoiano #Noticias seguido de 3 hashtags dinâmicas e exatas correspondentes à CIDADE real da matéria (se houver) e ao TEMA específico. NUNCA coloque #Catalao se a matéria for de outra cidade.
 
-ESTRUTURA OBRIGATÓRIA DO RODAPÉ (coloque exatamente este bloco ao final):
-Siga @centralgoiano para acompanhar o que acontece em Catalão e região.
-Leia a matéria completa em: www.centralgoiano.com.br
+ESTRUTURA OBRIGATÓRIA DO RODAPÉ (deixe uma linha em branco antes e entre cada bloco):
+Para mais informações, acesse: www.centralgoiano.com.br
 
-Tem uma informação, denúncia ou vídeo exclusivo? Envie pelo WhatsApp (64) 9 8179-1016.
+Tem uma informação ou vídeo exclusivo? Envie para o Central Goiano pelo WhatsApp (64) 9 8179-1016.
 
-#CentralGoiano #Catalao #CatalaoGO #SudesteGoiano ${hashtagEditoria} [hashtag1] [hashtag2]
+#CentralGoiano #Noticias [hashtagCidadeSeHouver] [hashtagTema1] [hashtagTema2]
 
 REGRA OBRIGATÓRIA DE SAÍDA:
 Coloque o texto final da legenda ESTRITAMENTE dentro das tags <legenda> e </legenda>. Não escreva nada fora delas.
 
 Editoria: ${editoria}
 Título da Matéria: ${tituloLimpo}
-Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4000)}`;
+Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4500)}`;
 
   const prompt = usarModoLegado ? promptLegado : promptCrescimento;
   const sysText = usarModoLegado
