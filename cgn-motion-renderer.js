@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const puppeteer = require('puppeteer-core');
 const chromium = require('@sparticuz/chromium');
 const ffmpegPath = require('ffmpeg-static');
+const { gerarTrilhaJornalisticaWav } = require('./cgn-music-engine');
 const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
 
 const WIDTH = 720;
@@ -3423,8 +3424,44 @@ async function executarRenderMotion(job) {
     await page.setContent(html, { waitUntil: 'networkidle0', timeout: 30000 }).catch(() => {});
     await page.evaluate(() => document.fonts ? document.fonts.ready : Promise.resolve()).catch(() => {});
 
-    // Spawn FFmpeg receiving raw JPEG frames + audio MP3
-    const ffArgs = [
+    // Gera trilha sonora jornalística de fundo (respeitando a narração com EQ de bolso vocal + volume suave)
+    const musicaFundo = String(payload.musicaFundo || 'auto').trim();
+    const bgmPath = path.join(tempDir, `${jobId}_bgm.wav`);
+    let temBgm = false;
+    if (musicaFundo !== 'none' && musicaFundo !== 'sem') {
+      try {
+        gerarTrilhaJornalisticaWav(musicaFundo, totalDuration + 1.5, bgmPath, payload.editoria, payload.template);
+        if (fs.existsSync(bgmPath)) temBgm = true;
+      } catch (eBgm) {
+        console.warn('⚠️ Falha ao gerar trilha de fundo:', eBgm.message);
+      }
+    }
+
+    // Spawn FFmpeg receiving raw JPEG frames + audio MP3 (+ trilha sonora opcional)
+    const ffArgs = temBgm ? [
+      '-y',
+      '-hide_banner',
+      '-loglevel', 'error',
+      '-f', 'image2pipe',
+      '-vcodec', 'mjpeg',
+      '-framerate', String(FPS),
+      '-i', '-',
+      '-i', audioPath,
+      '-i', bgmPath,
+      '-filter_complex', '[1:a]dynaudnorm=f=150:g=15,volume=1.08[vox];[2:a]equalizer=f=2200:t=q:w=1.2:g=-7,volume=0.17[bgm];[vox][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]',
+      '-map', '0:v:0',
+      '-map', '[aout]',
+      '-c:v', 'libx264',
+      '-preset', 'ultrafast',
+      '-crf', '22',
+      '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      '-ar', '44100',
+      '-movflags', '+faststart',
+      '-shortest',
+      mp4Path
+    ] : [
       '-y',
       '-hide_banner',
       '-loglevel', 'error',
@@ -3512,6 +3549,7 @@ async function executarRenderMotion(job) {
     job.mp4Path = mp4Path;
     await notificarWorkerStatus(workerUrl, jobId, { status: 'done', progresso: 100, etapa: 'Vídeo pronto!', videoUrl: finalVideoUrl }).catch(() => {});
     try { fs.unlinkSync(audioPath); } catch (_) {}
+    try { if (fs.existsSync(bgmPath)) fs.unlinkSync(bgmPath); } catch (_) {}
   } catch (err) {
     console.error('❌ Erro CGN Motion Render:', err);
     job.status = 'error';
