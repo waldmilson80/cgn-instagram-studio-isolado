@@ -10,7 +10,14 @@ const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fet
 const WIDTH = 720;
 const HEIGHT = 1280;
 const FPS = 20;
-const TV_CGN_AVATAR_URL = 'https://gentle-darkness-0c27.centralgoiano.workers.dev/img/tv-cgn-ancora-catalao.jpg';
+const TV_CGN_ORIGIN = 'https://gentle-darkness-0c27.centralgoiano.workers.dev';
+const TV_CGN_CAMADAS = {
+  corpo: TV_CGN_ORIGIN + '/img/tv-cgn-corpo.png',
+  cabeca: TV_CGN_ORIGIN + '/img/tv-cgn-cabeca.png',
+  bocaMeio: TV_CGN_ORIGIN + '/img/tv-cgn-boca-meio.png',
+  bocaFalando: TV_CGN_ORIGIN + '/img/tv-cgn-boca-falando.png',
+  olhos: TV_CGN_ORIGIN + '/img/tv-cgn-olhos-piscando.png'
+};
 
 const motionJobs = new Map();
 
@@ -245,9 +252,9 @@ function construirHtmlRenderer(config) {
   /* Footer source bar */
   .source-bar {
     position: absolute; left: 42px; right: 42px; bottom: 56px; z-index: 85;
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: 'Courier Prime', monospace; font-size: 16px; font-weight: 700;
-    opacity: 0.88;
+    display: flex; justify-content: center; align-items: center; gap: 18px;
+    font-family: 'Courier Prime', monospace; font-size: 17px; font-weight: 700;
+    text-align: center; opacity: 0.9;
   }
 
   /* Torn paper clip-path */
@@ -423,6 +430,67 @@ const THEMES = {
     badgeBg: '#7C3AED', badgeText: '#FFFFFF', capBg: 'rgba(12, 8, 30, 0.94)', capText: '#FAF5FF',
     capActiveBg: '#22C55E', capActiveText: '#052E16', sourceColor: '#DDD6FE', photoFilter: 'contrast(1.08)',
     dark: true, criativo: true
+  },
+  // 10 NOVOS ESTILOS LEVES ARTESANAIS DA GALERIA
+  'telejornal': {
+    bg: '#0A192F', paper: '#0F2544', ink: '#FFFFFF', accent: '#DC2626', accentText: '#FFFFFF',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(10, 25, 47, 0.94)', capText: '#FFFFFF',
+    capActiveBg: '#DC2626', capActiveText: '#FFFFFF', sourceColor: '#93C5FD', photoFilter: 'contrast(1.06)',
+    dark: true
+  },
+  'cinejornal-20': {
+    bg: '#1A1612', paper: '#241F1A', ink: '#EFE5D1', accent: '#C8A96E', accentText: '#1A1612',
+    badgeBg: '#C8A96E', badgeText: '#1A1612', capBg: 'rgba(20, 16, 12, 0.94)', capText: '#EFE5D1',
+    capActiveBg: '#C8A96E', capActiveText: '#1A1612', sourceColor: '#D6C5A5', photoFilter: 'grayscale(1) sepia(0.35) contrast(1.25)',
+    dark: true
+  },
+  'noticia-legendada': {
+    bg: '#09090B', paper: '#18181B', ink: '#FFFFFF', accent: '#FACC15', accentText: '#111111',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(0, 0, 0, 0.86)', capText: '#FFFFFF',
+    capActiveBg: '#FACC15', capActiveText: '#111111', sourceColor: '#E4E4E7', photoFilter: 'contrast(1.08)',
+    dark: true
+  },
+  'quadro-branco': {
+    bg: '#FAFAFA', paper: '#FFFFFF', ink: '#18181B', accent: '#2563EB', accentText: '#FFFFFF',
+    badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(24, 24, 27, 0.92)', capText: '#FFFFFF',
+    capActiveBg: '#2563EB', capActiveText: '#FFFFFF', sourceColor: '#3F3F46', photoFilter: 'contrast(1.05)',
+    dark: false, criativo: true
+  },
+  'app-notas': {
+    bg: '#12101A', paper: '#1C1929', ink: '#F3F0FF', accent: '#8B5CF6', accentText: '#FFFFFF',
+    badgeBg: '#7C3AED', badgeText: '#FFFFFF', capBg: 'rgba(18, 16, 26, 0.94)', capText: '#F3F0FF',
+    capActiveBg: '#A78BFA', capActiveText: '#12101A', sourceColor: '#C4B5FD', photoFilter: 'contrast(1.06)',
+    dark: true, criativo: true
+  },
+  'janelinhas-pixel': {
+    bg: '#F4EDE0', paper: '#FFFDF8', ink: '#18181B', accent: '#2563EB', accentText: '#FFFFFF',
+    badgeBg: '#18181B', badgeText: '#F4EDE0', capBg: 'rgba(24, 24, 27, 0.94)', capText: '#FFFDF8',
+    capActiveBg: '#38BDF8', capActiveText: '#18181B', sourceColor: '#27272A', photoFilter: 'contrast(1.12)',
+    dark: false, criativo: true
+  },
+  'gibi-pop': {
+    bg: '#FEF08A', paper: '#FFFFFF', ink: '#111111', accent: '#EF4444', accentText: '#FFFFFF',
+    badgeBg: '#EF4444', badgeText: '#FFFFFF', capBg: 'rgba(17, 17, 17, 0.95)', capText: '#FFFFFF',
+    capActiveBg: '#FACC15', capActiveText: '#111111', sourceColor: '#111111', photoFilter: 'contrast(1.22) saturate(1.25)',
+    dark: false, criativo: true
+  },
+  'trilha-pontilhada': {
+    bg: '#F8F7F4', paper: '#FFFFFF', ink: '#1E293B', accent: '#6366F1', accentText: '#FFFFFF',
+    badgeBg: '#4F46E5', badgeText: '#FFFFFF', capBg: 'rgba(15, 23, 42, 0.92)', capText: '#FFFFFF',
+    capActiveBg: '#818CF8', capActiveText: '#FFFFFF', sourceColor: '#475569', photoFilter: 'contrast(1.05)',
+    dark: false, criativo: true
+  },
+  'celular-painel': {
+    bg: '#062019', paper: '#0A2E24', ink: '#ECFDF5', accent: '#10B981', accentText: '#022C22',
+    badgeBg: '#10B981', badgeText: '#022C22', capBg: 'rgba(4, 24, 18, 0.94)', capText: '#ECFDF5',
+    capActiveBg: '#34D399', capActiveText: '#022C22', sourceColor: '#6EE7B7', photoFilter: 'contrast(1.08)',
+    dark: true, criativo: true
+  },
+  'brutalista-mono': {
+    bg: '#FFFFFF', paper: '#FFFFFF', ink: '#000000', accent: '#000000', accentText: '#FFFFFF',
+    badgeBg: '#000000', badgeText: '#FFFFFF', capBg: '#000000', capText: '#FFFFFF',
+    capActiveBg: '#FFFFFF', capActiveText: '#000000', sourceColor: '#000000', photoFilter: 'grayscale(1) contrast(1.35)',
+    dark: false, criativo: true
   }
 };
 
@@ -599,8 +667,40 @@ window.__renderAt = function(t) {
 
   const imgs = CFG.imageDataUris || [];
   const imgUri = imgs.length ? imgs[cena.idx % imgs.length] : (CFG.imageDataUri || '');
-  const avatarUri = CFG.avatarDataUri || '';
+  const av = CFG.avatarCamadas || null;
   const tpl = CFG.template;
+
+  function renderAncoraRecortado(tNow, rightPx, bottomPx, scalePx) {
+    if (!av || !av.corpo || !av.cabeca) return '';
+    const pausa = Math.sin(tNow * 1.35) > -0.58 ? 1 : 0;
+    const silaba = Math.max(0, Math.sin(tNow * 7.2) * 0.55 + Math.sin(tNow * 4.1 + 1.2) * 0.45);
+    const boca = pausa * clamp(silaba * 1.15, 0, 1);
+    const opMeio = boca > 0.12 ? clamp((boca - 0.12) * 2.2, 0, 1) * (1 - clamp((boca - 0.58) * 2.4, 0, 1)) : 0;
+    const opAberta = boca > 0.48 ? clamp((boca - 0.48) * 2.2, 0, 1) : 0;
+    const blinkCycle = tNow % 3.6;
+    const opOlhos = (blinkCycle > 3.38 && blinkCycle < 3.55) ? Math.sin(((blinkCycle - 3.38) / 0.17) * Math.PI) : 0;
+    const rotDeg = (Math.sin(tNow * 0.85) * 2.1 + Math.sin(tNow * 1.65) * 0.8).toFixed(2);
+    const tx = (Math.sin(tNow * 0.72) * 2.4).toFixed(1);
+    const ty = (Math.sin(tNow * 1.15) * 1.8).toFixed(1);
+    // As camadas PNG da TV CGN têm o apresentador posicionado na direita (x ~ 54%..96%, pivô do pescoço em 74.2%, 57.5%)
+    const wFull = Math.round(scalePx * 2.15);
+    const hFull = Math.round(wFull * 0.5625);
+    const cropLeft = Math.round(-wFull * 0.53);
+    const boxW = Math.round(wFull * 0.46);
+    const boxH = Math.round(hFull * 0.96);
+    const imgStyle = 'position:absolute;left:' + cropLeft + 'px;top:0;width:' + wFull + 'px;height:' + hFull + 'px;max-width:none;pointer-events:none;';
+    const headTransform = 'transform-origin:' + (wFull * 0.742 + cropLeft).toFixed(1) + 'px ' + (hFull * 0.575).toFixed(1) + 'px;transform:translate(' + tx + 'px,' + ty + 'px) rotate(' + rotDeg + 'deg);';
+    return \`
+      <div style="position:absolute;right:\${rightPx}px;bottom:\${bottomPx}px;width:\${boxW}px;height:\${boxH}px;overflow:hidden;z-index:68;pointer-events:none;filter:drop-shadow(0 12px 22px rgba(0,0,0,0.45))">
+        <img src="\${av.corpo}" style="\${imgStyle}" />
+        <div style="position:absolute;inset:0;\${headTransform}">
+          <img src="\${av.cabeca}" style="\${imgStyle}" />
+          \${av.bocaMeio && opMeio > 0.02 ? \`<img src="\${av.bocaMeio}" style="\${imgStyle}opacity:\${opMeio.toFixed(2)}" />\` : ''}
+          \${av.bocaFalando && opAberta > 0.02 ? \`<img src="\${av.bocaFalando}" style="\${imgStyle}opacity:\${opAberta.toFixed(2)}" />\` : ''}
+          \${av.olhos && opOlhos > 0.02 ? \`<img src="\${av.olhos}" style="\${imgStyle}opacity:\${opOlhos.toFixed(2)}" />\` : ''}
+        </div>
+      </div>\`;
+  }
   const enterP = easeOutCubic(localT / 0.45);
   const popP = easeOutBack(localT / 0.50);
 
@@ -867,36 +967,22 @@ window.__renderAt = function(t) {
     \`;
   }
 
-  // ===================== CRIATIVO 1 & ÂNCORA TV CGN: SEU AVATAR REAL NO CANTO =====================
+  // ===================== CRIATIVO 1 & ÂNCORA TV CGN: SEU AVATAR RECORTADO (CORPO + CABEÇA + BOCA) =====================
   else if (tpl === 'apresentador-2d' || tpl === 'apresentador-cgn') {
-    const pulse = 1 + Math.abs(Math.sin(t * 11)) * 0.04;
-    const b1 = 8 + Math.abs(Math.sin(t * 14)) * 20;
-    const b2 = 8 + Math.abs(Math.sin(t * 19 + 1)) * 24;
-    const b3 = 8 + Math.abs(Math.sin(t * 16 + 2)) * 18;
-    const boardY = 128 + (1 - enterP) * 35;
-
+    const boardY = 124 + (1 - enterP) * 35;
     hero.innerHTML = \`
-      <div style="position:absolute;left:36px;right:36px;top:\${boardY}px;background:\${T.paper};border:3px solid \${T.accent};
-        border-radius:22px;padding:24px;box-shadow:0 22px 48px rgba(0,0,0,0.45);opacity:\${enterP}">
-        \${imgUri ? \`<div style="height:330px;border-radius:14px;overflow:hidden;margin-bottom:18px"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;transform:scale(\${(1+localP*0.1).toFixed(3)})" /></div>\` : ''}
-        <div style="display:inline-block;background:\${T.accent};color:\${T.accentText};font-family:'Anton',sans-serif;font-size:34px;padding:4px 16px;border-radius:8px;margin-bottom:12px">
+      <div style="position:absolute;left:34px;right:34px;top:\${boardY}px;background:\${T.paper};border:3px solid \${T.accent};
+        border-radius:22px;padding:22px;box-shadow:0 22px 48px rgba(0,0,0,0.45);opacity:\${enterP}">
+        \${imgUri ? \`<div style="height:325px;border-radius:14px;overflow:hidden;margin-bottom:16px"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;transform:scale(\${(1+localP*0.1).toFixed(3)})" /></div>\` : ''}
+        <div style="display:inline-block;background:\${T.accent};color:\${T.accentText};font-family:'Anton',sans-serif;font-size:34px;padding:4px 16px;border-radius:8px;margin-bottom:10px">
           \${esc(cena.palavraChave || cena.rotulo)}
         </div>
-        <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:34px;line-height:1.18;color:#F8FAFC">
+        <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:33px;line-height:1.18;color:#F8FAFC;max-width:74%">
           \${esc(cena.titulo)}
         </div>
-        \${cena.apoio ? \`<div style="margin-top:10px;font-size:22px;font-weight:600;color:#CBD5E1;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+        \${cena.apoio ? \`<div style="margin-top:10px;font-size:21px;font-weight:600;color:#CBD5E1;line-height:1.3;max-width:72%">\${esc(cena.apoio)}</div>\` : ''}
       </div>
-      \${avatarUri ? \`
-        <div style="position:absolute;right:24px;bottom:225px;width:196px;height:196px;border-radius:50%;border:5px solid \${T.accent};overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,0.55);z-index:68;transform:scale(\${pulse.toFixed(3)})">
-          <img src="\${avatarUri}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%" />
-        </div>
-        <div style="position:absolute;right:94px;bottom:213px;z-index:69;background:\${T.accent};padding:4px 10px;border-radius:999px;display:flex;align-items:flex-end;gap:4px;height:28px">
-          <span style="width:4px;height:\${(b1*0.65).toFixed(0)}px;background:#fff;border-radius:3px"></span>
-          <span style="width:4px;height:\${(b2*0.65).toFixed(0)}px;background:#fff;border-radius:3px"></span>
-          <span style="width:4px;height:\${(b3*0.65).toFixed(0)}px;background:#fff;border-radius:3px"></span>
-        </div>
-      \` : ''}
+      \${renderAncoraRecortado(t, -10, 198, 330)}
     \`;
   }
 
@@ -958,21 +1044,25 @@ window.__renderAt = function(t) {
     \`;
   }
 
-  // ===================== 2 PESSOAS / PODCAST =====================
+  // ===================== 2 PESSOAS / PODCAST (COM FOTO PESSOA 1 E FOTO PESSOA 2) =====================
   else if (tpl === 'dialogo-dupla') {
     const vezA = cena.idx % 2 === 0;
-    const pA = vezA ? (1 + Math.abs(Math.sin(t * 11)) * 0.05) : 0.92;
-    const pB = !vezA ? (1 + Math.abs(Math.sin(t * 11)) * 0.05) : 0.92;
+    const pA = vezA ? (1 + Math.abs(Math.sin(t * 11)) * 0.04) : 0.93;
+    const pB = !vezA ? (1 + Math.abs(Math.sin(t * 11)) * 0.04) : 0.93;
+    const f1 = CFG.fotoPessoa1Uri || '';
+    const f2 = CFG.fotoPessoa2Uri || '';
     txt.innerHTML = \`
       <div style="position:absolute;left:38px;right:38px;top:138px;display:flex;justify-content:space-around;align-items:center;gap:20px">
         <div style="text-align:center;transform:scale(\${pA.toFixed(3)});opacity:\${vezA ? 1 : 0.55}">
-          <div style="width:210px;height:210px;border-radius:50%;border:6px solid \${vezA ? '#A855F7' : '#475569'};overflow:hidden;background:#1e293b">
-            \${avatarUri ? \`<img src="\${avatarUri}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%" />\` : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:80px">🎙️</div>'}
+          <div style="width:215px;height:215px;border-radius:50%;border:6px solid \${vezA ? '#A855F7' : '#475569'};overflow:hidden;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:78px;box-shadow:0 16px 34px rgba(0,0,0,0.45)">
+            \${f1 ? \`<img src="\${f1}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%" />\` : '🎙️'}
           </div>
           <div style="margin-top:10px;font-weight:900;font-size:20px;color:#fff">\${vezA ? '🔊 FALANDO' : 'OUVINDO'}</div>
         </div>
         <div style="text-align:center;transform:scale(\${pB.toFixed(3)});opacity:\${!vezA ? 1 : 0.55}">
-          <div style="width:210px;height:210px;border-radius:50%;border:6px solid \${!vezA ? '#38BDF8' : '#475569'};background:linear-gradient(135deg,#0284C7,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:84px">🗣️</div>
+          <div style="width:215px;height:215px;border-radius:50%;border:6px solid \${!vezA ? '#38BDF8' : '#475569'};overflow:hidden;background:linear-gradient(135deg,#0284C7,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:78px;box-shadow:0 16px 34px rgba(0,0,0,0.45)">
+            \${f2 ? \`<img src="\${f2}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%" />\` : '🗣️'}
+          </div>
           <div style="margin-top:10px;font-weight:900;font-size:20px;color:#fff">\${!vezA ? '🔊 RESPONDENDO' : 'CONVIDADO'}</div>
         </div>
       </div>
@@ -1003,6 +1093,162 @@ window.__renderAt = function(t) {
         </div>
       </div>
     \`;
+  }
+
+  // ===================== TELEJORNAL BROADCAST =====================
+  else if (tpl === 'telejornal') {
+    const tickX = -((t * 140) % 900);
+    hero.innerHTML = imgUri ? \`
+      <div style="position:absolute;inset:0;overflow:hidden"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;transform:scale(\${(1.03+localP*0.12).toFixed(3)})" />
+      <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(10,25,47,0.95) 26%,rgba(10,25,47,0.22) 60%,rgba(10,25,47,0.5) 100%)"></div></div>\` : '';
+    txt.innerHTML = \`
+      <div style="position:absolute;left:34px;right:34px;bottom:250px;opacity:\${enterP};transform:translateY(\${((1-enterP)*30).toFixed(1)}px)">
+        <div style="display:inline-flex;align-items:center;gap:10px;background:#DC2626;color:#FFF;padding:6px 18px;font-family:'Anton',sans-serif;font-size:26px;letter-spacing:0.06em">
+          ● AO VIVO · \${esc(cena.rotulo)}
+        </div>
+        <div style="background:rgba(10,25,47,0.94);border-left:10px solid #DC2626;padding:24px;color:#FFF;box-shadow:0 16px 36px rgba(0,0,0,0.5)">
+          <div style="font-weight:900;font-size:38px;line-height:1.14">\${esc(cena.titulo)}</div>
+          \${cena.apoio ? \`<div style="margin-top:10px;font-size:22px;color:#93C5FD;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+        </div>
+        <div style="background:#1E3A8A;color:#FFF;padding:8px 0;overflow:hidden;white-space:nowrap;font-family:'Courier Prime',monospace;font-size:18px;font-weight:700">
+          <div style="display:inline-block;transform:translateX(\${tickX.toFixed(0)}px)">PLANTÃO DE NOTÍCIAS • ACOMPANHE AS ATUALIZAÇÕES EM TEMPO REAL • \${esc(CFG.perfilHandle || '@CENTRALGOIANO')} • PLANTÃO DE NOTÍCIAS •</div>
+        </div>
+      </div>\`;
+  }
+
+  // ===================== CINEJORNAL ANOS 20 =====================
+  else if (tpl === 'cinejornal-20') {
+    const flick = 0.92 + Math.sin(t * 47) * 0.08;
+    hero.innerHTML = imgUri ? \`
+      <div style="position:absolute;left:54px;right:54px;top:150px;height:430px;border:6px double #C8A96E;overflow:hidden;opacity:\${(enterP*flick).toFixed(2)}">
+        <img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(1) sepia(0.38) contrast(1.28);transform:scale(\${(1.02+localP*0.1).toFixed(3)})" />
+      </div>\` : '';
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:24px;border:4px double #C8A96E;pointer-events:none;opacity:0.7"></div>
+      <div style="position:absolute;left:56px;right:56px;top:\${imgUri ? 615 : 320}px;text-align:center;color:#EFE5D1;opacity:\${(enterP*flick).toFixed(2)}">
+        <div style="font-family:'Playfair Display',serif;font-size:24px;letter-spacing:0.22em;color:#C8A96E;margin-bottom:14px">✦ \${esc(cena.palavraChave || 'EDIÇÃO HISTÓRICA')} ✦</div>
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:40px;line-height:1.15">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-family:'Playfair Display',serif;font-style:italic;font-size:24px;color:#D6C5A5">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== NOTÍCIA TELA CHEIA LEGENDADA =====================
+  else if (tpl === 'noticia-legendada') {
+    hero.innerHTML = imgUri ? \`
+      <div style="position:absolute;inset:0;overflow:hidden"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;transform:scale(\${(1.04+localP*0.15).toFixed(3)})" />
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0.75) 0%,rgba(0,0,0,0.12) 40%,rgba(0,0,0,0.82) 100%)"></div></div>\` : '';
+    txt.innerHTML = \`
+      <div style="position:absolute;left:36px;right:36px;top:142px;text-align:center;opacity:\${enterP};transform:scale(\${(0.95+enterP*0.05).toFixed(3)})">
+        <div style="display:inline-block;background:#FACC15;color:#111;font-family:'Anton',sans-serif;font-size:32px;padding:4px 18px;border-radius:6px;margin-bottom:12px">\${esc(cena.palavraChave || cena.rotulo)}</div>
+        <div style="font-family:'Anton',sans-serif;font-size:48px;line-height:1.06;color:#FFF;text-shadow:0 6px 24px rgba(0,0,0,0.95);text-transform:uppercase">\${esc(cena.titulo)}</div>
+      </div>\`;
+  }
+
+  // ===================== QUADRO BRANCO (CANETA) =====================
+  else if (tpl === 'quadro-branco') {
+    const dp = easeOutCubic((localT - 0.2) / 0.65);
+    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">
+      <rect x="24" y="96" width="672" height="920" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="6" />
+      <path d="M 70 430 Q 360 416 650 434" fill="none" stroke="#2563EB" stroke-width="6" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="\${(600*(1-dp)).toFixed(1)}" />
+      <circle cx="96" cy="510" r="24" fill="none" stroke="#DC2626" stroke-width="5" stroke-dasharray="160" stroke-dashoffset="\${(160*(1-dp)).toFixed(1)}" />
+    </svg>\`;
+    txt.innerHTML = \`
+      \${imgUri ? \`<div style="position:absolute;left:80px;right:80px;top:132px;height:260px;border-radius:10px;overflow:hidden;border:3px solid #2563EB;opacity:\${enterP}"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover" /></div>\` : ''}
+      <div style="position:absolute;left:70px;right:70px;top:\${imgUri ? 460 : 260}px;opacity:\${enterP}">
+        <div style="font-family:'Caveat',cursive;font-weight:700;font-size:54px;color:#DC2626;line-height:1.05;margin-bottom:14px">\${esc(cena.palavraChave || ('PASSO ' + (cena.idx+1)))}</div>
+        <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:36px;color:#18181B;line-height:1.18">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-family:'Caveat',cursive;font-size:38px;color:#2563EB;line-height:1.15">→ \${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== APP DE NOTAS VIOLETA =====================
+  else if (tpl === 'app-notas') {
+    const chkP = localP > 0.35;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:36px;right:36px;top:134px;bottom:245px;background:#1C1929;border:2px solid rgba(139,92,246,0.55);
+        border-radius:22px;padding:26px;box-shadow:0 0 60px rgba(139,92,246,0.22);opacity:\${enterP}">
+        <div style="display:flex;gap:8px;margin-bottom:20px"><span style="width:14px;height:14px;border-radius:50%;background:#EF4444"></span><span style="width:14px;height:14px;border-radius:50%;background:#F59E0B"></span><span style="width:14px;height:14px;border-radius:50%;background:#22C55E"></span><span style="margin-left:auto;font-family:'Courier Prime',monospace;font-size:16px;color:#A78BFA">notas.md</span></div>
+        <div style="font-weight:900;font-size:40px;color:#C4B5FD;line-height:1.12;margin-bottom:18px"># \${esc(cena.palavraChave || cena.rotulo)}</div>
+        <div style="display:flex;align-items:flex-start;gap:14px;background:rgba(139,92,246,0.14);border-left:5px solid #8B5CF6;padding:20px;border-radius:12px;margin-bottom:18px">
+          <div style="width:32px;height:32px;border-radius:8px;background:\${chkP ? '#8B5CF6' : 'transparent'};border:3px solid #A78BFA;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;flex-shrink:0">\${chkP ? '✓' : ''}</div>
+          <div style="font-size:30px;font-weight:800;color:#F3F0FF;line-height:1.2">\${esc(cena.titulo)}</div>
+        </div>
+        \${cena.apoio ? \`<div style="font-size:24px;color:#DDD6FE;line-height:1.35;padding:0 6px">• \${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== JANELINHAS PIXEL RETRÔ =====================
+  else if (tpl === 'janelinhas-pixel') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:\${150 + (1-enterP)*30}px;background:#FFFDF8;border:4px solid #18181B;box-shadow:12px 12px 0px #18181B;opacity:\${enterP}">
+        <div style="background:#2563EB;color:#FFF;padding:10px 16px;border-bottom:4px solid #18181B;display:flex;justify-content:space-between;align-items:center;font-family:'Courier Prime',monospace;font-weight:700;font-size:20px">
+          <span>■ \${esc(cena.rotulo)}.EXE</span><span>[ _ ] [ □ ] [ X ]</span>
+        </div>
+        <div style="padding:26px">
+          \${imgUri ? \`<div style="height:310px;border:3px solid #18181B;margin-bottom:18px;overflow:hidden"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover" /></div>\` : ''}
+          <div style="display:inline-block;background:#FDE047;border:3px solid #18181B;padding:4px 14px;font-family:'Courier Prime',monospace;font-weight:700;font-size:26px;color:#18181B;margin-bottom:12px">\${esc(cena.palavraChave || 'ALERTA')}</div>
+          <div style="font-family:'Courier Prime',monospace;font-weight:700;font-size:32px;line-height:1.18;color:#18181B">\${esc(cena.titulo)}</div>
+          \${cena.apoio ? \`<div style="margin-top:12px;font-family:'Inter',sans-serif;font-weight:700;font-size:22px;color:#3F3F46">\${esc(cena.apoio)}</div>\` : ''}
+        </div>
+      </div>\`;
+  }
+
+  // ===================== GIBI POP / RETÍCULA =====================
+  else if (tpl === 'gibi-pop') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(239,68,68,0.22) 2.5px,transparent 0);background-size:16px 16px;pointer-events:none"></div>
+      <div style="position:absolute;left:36px;right:36px;top:145px;background:#FFF;border:6px solid #111;box-shadow:14px 14px 0 #111;padding:26px;transform:rotate(\${cena.idx%2===0?-1.5:1.5}deg);opacity:\${enterP}">
+        <div style="display:inline-block;background:#EF4444;color:#FFF;border:4px solid #111;padding:6px 18px;font-family:'Anton',sans-serif;font-size:38px;transform:rotate(-3deg);margin-bottom:14px">\${esc(cena.palavraChave || 'POW!')}</div>
+        \${imgUri ? \`<div style="height:310px;border:5px solid #111;margin-bottom:16px;overflow:hidden"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:contrast(1.2) saturate(1.3)" /></div>\` : ''}
+        <div style="font-family:'Anton',sans-serif;font-size:44px;line-height:1.06;color:#111;text-transform:uppercase">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;background:#FEF08A;border:3px solid #111;border-radius:18px;padding:12px 16px;font-weight:900;font-size:22px;color:#111">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== TRILHA DE PASSOS PONTILHADA =====================
+  else if (tpl === 'trilha-pontilhada') {
+    const stepsHtml = [0, 1, 2, 3].map(si => {
+      const done = si < cena.idx;
+      const cur = si === cena.idx;
+      return \`<div style="display:flex;align-items:center;gap:16px;opacity:\${cur ? 1 : (done ? 0.72 : 0.35)}">
+        <div style="width:52px;height:52px;border-radius:50%;background:\${cur ? '#4F46E5' : (done ? '#10B981' : '#E2E8F0')};color:\${cur||done?'#FFF':'#475569'};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;flex-shrink:0">\${done ? '✓' : (si + 1)}</div>
+        <div style="font-weight:800;font-size:24px;color:#1E293B">\${cur ? esc(cena.palavraChave || ('ETAPA ' + (si+1))) : (done ? 'Concluído' : 'Próximo passo')}</div>
+      </div>\`;
+    }).join('');
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(99,102,241,0.22) 1.5px,transparent 0);background-size:22px 22px"></div>
+      <div style="position:absolute;left:42px;right:42px;top:145px;display:flex;flex-direction:column;gap:16px;background:#FFF;padding:24px;border-radius:20px;border:2px solid #E2E8F0;box-shadow:0 12px 28px rgba(0,0,0,0.08)">\${stepsHtml}</div>
+      <div style="position:absolute;left:42px;right:42px;top:\${520+(1-enterP)*30}px;background:#4F46E5;color:#FFF;padding:28px;border-radius:20px;box-shadow:0 18px 36px rgba(79,70,229,0.3);opacity:\${enterP}">
+        <div style="font-weight:900;font-size:36px;line-height:1.15">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:12px;font-size:23px;color:#E0E7FF;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== PAINEL + MEDIDOR VERDE =====================
+  else if (tpl === 'celular-painel') {
+    const ang = -75 + easeOutCubic(localT / 0.8) * 140;
+    svg.innerHTML = \`<svg width="320" height="190" viewBox="0 0 320 190" style="position:absolute;left:200px;top:145px">
+      <path d="M 30 165 A 130 130 0 0 1 290 165" fill="none" stroke="#134E4A" stroke-width="24" stroke-linecap="round" />
+      <path d="M 30 165 A 130 130 0 0 1 290 165" fill="none" stroke="#10B981" stroke-width="24" stroke-linecap="round" stroke-dasharray="410" stroke-dashoffset="\${(410*(1-easeOutCubic(localT/0.8)*0.82)).toFixed(1)}" />
+      <g transform="rotate(\${ang.toFixed(1)} 160 165)"><line x1="160" y1="165" x2="160" y2="56" stroke="#FACC15" stroke-width="8" stroke-linecap="round" /><circle cx="160" cy="165" r="14" fill="#FACC15" /></g>
+    </svg>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:350px;background:#0A2E24;border:3px solid #10B981;border-radius:22px;padding:28px;color:#ECFDF5;opacity:\${enterP}">
+        <div style="font-family:'Courier Prime',monospace;font-size:24px;color:#34D399;font-weight:700;margin-bottom:8px">▲ \${esc(cena.numero || cena.palavraChave || 'INDICADOR')}</div>
+        <div style="font-weight:900;font-size:38px;line-height:1.15">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:12px;font-size:23px;color:#A7F3D0">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== BRUTALISTA MONO =====================
+  else if (tpl === 'brutalista-mono') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:36px;right:36px;top:150px;border:5px solid #000;padding:28px;background:#FFF;opacity:\${enterP}">
+        <div style="font-family:'Courier Prime',monospace;font-size:22px;font-weight:700;border-bottom:4px solid #000;padding-bottom:10px;margin-bottom:18px">0\${cena.idx+1} // \${esc(cena.rotulo)}</div>
+        <div style="background:#000;color:#FFF;display:inline-block;padding:6px 16px;font-family:'Courier Prime',monospace;font-size:34px;font-weight:700;margin-bottom:18px">\${esc(cena.palavraChave || 'DIRETO')}</div>
+        <div style="font-family:'Anton',sans-serif;font-size:56px;line-height:1.02;color:#000;text-transform:uppercase">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:18px;font-family:'Courier Prime',monospace;font-size:23px;color:#000;font-weight:700;border-top:3px solid #000;padding-top:14px">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
   }
 
   // ===================== QUIZ / PALCO HOLOFOTES =====================
@@ -1264,8 +1510,20 @@ async function executarRenderMotion(job) {
       const uri = await baixarImagemDataUri(u);
       if (uri) imageDataUris.push(uri);
     }
-    const precisaAvatar = ['apresentador-cgn', 'apresentador-2d', 'dialogo-dupla'].includes(payload.template);
-    const avatarDataUri = precisaAvatar ? await baixarImagemDataUri(payload.avatarUrl || TV_CGN_AVATAR_URL) : '';
+    const precisaAvatar = ['apresentador-cgn', 'apresentador-2d'].includes(payload.template);
+    let avatarCamadas = null;
+    if (precisaAvatar) {
+      const [corpo, cabeca, bocaMeio, bocaFalando, olhos] = await Promise.all([
+        baixarImagemDataUri(TV_CGN_CAMADAS.corpo),
+        baixarImagemDataUri(TV_CGN_CAMADAS.cabeca),
+        baixarImagemDataUri(TV_CGN_CAMADAS.bocaMeio),
+        baixarImagemDataUri(TV_CGN_CAMADAS.bocaFalando),
+        baixarImagemDataUri(TV_CGN_CAMADAS.olhos)
+      ]);
+      if (corpo && cabeca) avatarCamadas = { corpo, cabeca, bocaMeio, bocaFalando, olhos };
+    }
+    const fotoPessoa1Uri = payload.fotoPessoa1 ? await baixarImagemDataUri(payload.fotoPessoa1) : '';
+    const fotoPessoa2Uri = payload.fotoPessoa2 ? await baixarImagemDataUri(payload.fotoPessoa2) : '';
     const words = extrairPalavrasDeAlignment(payload.alignment, payload.roteiro, audioDur);
     const cenas = montarCenasComTempos(payload.cenas, totalDuration, payload);
 
@@ -1279,7 +1537,9 @@ async function executarRenderMotion(job) {
       duration: totalDuration,
       imageDataUri: imageDataUris[0] || '',
       imageDataUris,
-      avatarDataUri,
+      avatarCamadas,
+      fotoPessoa1Uri,
+      fotoPessoa2Uri,
       words,
       cenas
     });
