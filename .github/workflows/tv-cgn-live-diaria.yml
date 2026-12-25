@@ -102,18 +102,37 @@ jobs:
             echo "Modo ONLY_YT: pulando anúncio e Reels (já publicados) e conectando direto ao YouTube Live..."
           fi
 
-          # 6) AGORA inicia a transmissão ao vivo no YouTube em 1280x720 30fps HD oficial (100% CPU exclusiva!)
-          # E 6s após engatar o RTMP, reinicia a TV CGN na 1ª manchete (avatar + voz principal do apresentador) para o YouTube também abrir do começo!
+          # 6A) Warm-up RTMP de 25s + pausa de 12s: força o YouTube Stream Now a criar/armar a sala nova (evita ficar preso em "Preparando a transmissão"!)
+          TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
+          echo "Fase 6A: Warm-up RTMP de 25s para armar a sala nos canais do YouTube..."
+          timeout 40 ffmpeg -hide_banner -loglevel warning \
+            -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 30 -i :99.0 \
+            -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
+            -t 25 \
+            -c:v libx264 -preset ultrafast -tune zerolatency \
+            -b:v 2500k -maxrate 2500k -bufsize 5000k \
+            -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 -force_key_frames "expr:gte(t,n_forced*2)" \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 \
+            -flags +global_header \
+            -f tee -map 0:v -map 1:a \
+            "${TEE_TARGETS}" || true
+
+          echo "Aguardando 12s para o YouTube concluir o handshake e liberar AO VIVO na reconexão..."
+          sleep 12
+
+          # 6B) AGORA inicia a transmissão principal ao vivo no YouTube em 1280x720 30fps HD oficial (100% CPU exclusiva!)
+          # E 6s após engatar o RTMP, reinicia a TV CGN na 1ª manchete (avatar + voz principal do apresentador) para o YouTube abrir do começo!
           rm -f /tmp/cgn_restart_opening
           ( sleep 6; touch /tmp/cgn_restart_opening ) &
-          TEE_TARGETS="$(cat /tmp/cgn_tee_targets.txt)"
+          echo "Fase 6B: Iniciando transmissão principal AO VIVO (${DUR_MIN} min)..."
           timeout "${DUR_SEC}" ffmpeg -hide_banner -loglevel warning \
             -thread_queue_size 1024 -f x11grab -draw_mouse 0 -video_size 1280x720 -framerate 30 -i :99.0 \
             -thread_queue_size 1024 -f pulse -i cgn_sink.monitor \
             -c:v libx264 -preset ultrafast -tune zerolatency \
             -b:v 2500k -maxrate 2500k -bufsize 5000k \
-            -pix_fmt yuv420p -g 60 -keyint_min 60 \
+            -pix_fmt yuv420p -g 60 -keyint_min 60 -sc_threshold 0 -force_key_frames "expr:gte(t,n_forced*2)" \
             -c:a aac -b:a 128k -ar 44100 -ac 2 \
+            -flags +global_header \
             -f tee -map 0:v -map 1:a \
             "${TEE_TARGETS}" || true
 
