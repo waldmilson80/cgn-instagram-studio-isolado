@@ -3346,6 +3346,7 @@ async function executarRenderMotion(job) {
   const tmpPrefix = path.join('/tmp', `cgn-motion-${jobId}-${crypto.randomBytes(3).toString('hex')}`);
   const audioPath = `${tmpPrefix}.mp3`;
   const mp4Path = `${tmpPrefix}.mp4`;
+  const bgmPath = `${tmpPrefix}_bgm.wav`;
   let browser = null;
 
   try {
@@ -3426,7 +3427,6 @@ async function executarRenderMotion(job) {
 
     // Gera trilha sonora jornalística de fundo (respeitando a narração com EQ de bolso vocal + volume suave)
     const musicaFundo = String(payload.musicaFundo || 'auto').trim();
-    const bgmPath = path.join(tempDir, `${jobId}_bgm.wav`);
     let temBgm = false;
     if (musicaFundo !== 'none' && musicaFundo !== 'sem') {
       try {
