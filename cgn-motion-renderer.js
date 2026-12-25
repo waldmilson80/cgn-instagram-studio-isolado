@@ -583,6 +583,108 @@ const THEMES = {
     badgeBg: '#2563EB', badgeText: '#FFFFFF', capBg: 'rgba(15,23,42,0.92)', capText: '#FFFFFF',
     capActiveBg: '#3B82F6', capActiveText: '#FFFFFF', sourceColor: '#334155', photoFilter: 'contrast(1.05)',
     dark: false, criativo: true
+  },
+  'colagem-investigativa': {
+    bg: '#E6DFD3', paper: '#FAF6EE', ink: '#1A1612', accent: '#DC2626', accentText: '#FFFFFF',
+    badgeBg: '#FACC15', badgeText: '#111111', capBg: 'rgba(17,17,17,0.94)', capText: '#FACC15',
+    capActiveBg: '#DC2626', capActiveText: '#FFFFFF', sourceColor: '#3F3A34', photoFilter: 'grayscale(0.55) contrast(1.15)',
+    dark: false, criativo: true
+  },
+  'tabela-periodica': {
+    bg: '#EFF4F8', paper: '#FFFFFF', ink: '#0F172A', accent: '#EF4444', accentText: '#FFFFFF',
+    badgeBg: '#0F172A', badgeText: '#FFFFFF', capBg: 'rgba(15,23,42,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#EF4444', capActiveText: '#FFFFFF', sourceColor: '#475569', photoFilter: 'contrast(1.05)',
+    dark: false, criativo: true
+  },
+  'fio-estacoes': {
+    bg: '#081021', paper: '#FFFDF7', ink: '#FFFFFF', accent: '#F97316', accentText: '#FFFFFF',
+    badgeBg: '#F97316', badgeText: '#FFFFFF', capBg: 'rgba(8,16,33,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#F97316', capActiveText: '#FFFFFF', sourceColor: '#94A3B8', photoFilter: 'contrast(1.08)',
+    dark: true, criativo: true
+  },
+  'mergulho-roxo': {
+    bg: '#2A1878', paper: '#3A229E', ink: '#FFFFFF', accent: '#B8FF2E', accentText: '#1A1040',
+    badgeBg: '#B8FF2E', badgeText: '#1A1040', capBg: 'rgba(20,10,60,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#B8FF2E', capActiveText: '#1A1040', sourceColor: '#C4B5FD', photoFilter: 'contrast(1.08)',
+    dark: true, criativo: true
+  },
+  'esteira-maquina': {
+    bg: '#07110B', paper: '#0E1F15', ink: '#E2FCE9', accent: '#A3E635', accentText: '#07110B',
+    badgeBg: '#EF4444', badgeText: '#FFFFFF', capBg: 'rgba(7,17,11,0.94)', capText: '#A3E635',
+    capActiveBg: '#A3E635', capActiveText: '#07110B', sourceColor: '#86EFAC', photoFilter: 'contrast(1.1)',
+    dark: true, criativo: true
+  },
+  'lista-mercado-clique': {
+    bg: '#F8FAFC', paper: '#FFFFFF', ink: '#0F172A', accent: '#16A34A', accentText: '#FFFFFF',
+    badgeBg: '#16A34A', badgeText: '#FFFFFF', capBg: 'rgba(15,23,42,0.9)', capText: '#FFFFFF',
+    capActiveBg: '#16A34A', capActiveText: '#FFFFFF', sourceColor: '#475569', photoFilter: 'contrast(1.04)',
+    dark: false, criativo: true
+  },
+  'imobiliario-aereo': {
+    bg: '#0B192C', paper: '#FFFFFF', ink: '#FFFFFF', accent: '#F59E0B', accentText: '#111827',
+    badgeBg: '#F59E0B', badgeText: '#111827', capBg: 'rgba(11,25,44,0.9)', capText: '#FFFFFF',
+    capActiveBg: '#F59E0B', capActiveText: '#111827', sourceColor: '#CBD5E1', photoFilter: 'saturate(1.12) contrast(1.06)',
+    dark: true, criativo: true
+  },
+  'passo-leve-card': {
+    bg: '#E2E4E8', paper: '#2B4BFF', ink: '#111111', accent: '#2B4BFF', accentText: '#FFFFFF',
+    badgeBg: '#111111', badgeText: '#FFFFFF', capBg: 'rgba(17,17,17,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#2B4BFF', capActiveText: '#FFFFFF', sourceColor: '#374151', photoFilter: 'contrast(1.06)',
+    dark: false, criativo: true
+  },
+  'liquido-gota': {
+    bg: '#1E0B2E', paper: '#2E1147', ink: '#FFFFFF', accent: '#F472B6', accentText: '#1E0B2E',
+    badgeBg: '#FB923C', badgeText: '#1E0B2E', capBg: 'rgba(30,11,46,0.9)', capText: '#FFFFFF',
+    capActiveBg: '#F472B6', capActiveText: '#1E0B2E', sourceColor: '#D8B4FE', photoFilter: 'saturate(1.15)',
+    dark: true, criativo: true
+  },
+  'blocos-montar': {
+    bg: '#F4F3EC', paper: '#FFFFFF', ink: '#18181B', accent: '#06B6D4', accentText: '#FFFFFF',
+    badgeBg: '#8B5CF6', badgeText: '#FFFFFF', capBg: 'rgba(24,24,27,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#06B6D4', capActiveText: '#FFFFFF', sourceColor: '#52525B', photoFilter: 'contrast(1.04)',
+    dark: false, criativo: true
+  },
+  'numero-vivo': {
+    bg: '#09090B', paper: '#18181B', ink: '#FFFFFF', accent: '#38BDF8', accentText: '#09090B',
+    badgeBg: '#38BDF8', badgeText: '#09090B', capBg: 'rgba(9,9,11,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#38BDF8', capActiveText: '#09090B', sourceColor: '#A1A1AA', photoFilter: 'contrast(1.1)',
+    dark: true, criativo: true
+  },
+  'ecossistema-postit': {
+    bg: '#E8E6F2', paper: '#FFFFFF', ink: '#1E1B4B', accent: '#FACC15', accentText: '#1E1B4B',
+    badgeBg: '#4F46E5', badgeText: '#FFFFFF', capBg: 'rgba(30,27,75,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#FACC15', capActiveText: '#1E1B4B', sourceColor: '#4338CA', photoFilter: 'contrast(1.04)',
+    dark: false, criativo: true
+  },
+  'desenho-anos-30': {
+    bg: '#E5D8BC', paper: '#F3E9D2', ink: '#231912', accent: '#7C2D12', accentText: '#F3E9D2',
+    badgeBg: '#231912', badgeText: '#F3E9D2', capBg: 'rgba(35,25,18,0.94)', capText: '#F3E9D2',
+    capActiveBg: '#D97706', capActiveText: '#1A110B', sourceColor: '#574636', photoFilter: 'sepia(0.65) contrast(1.18)',
+    dark: false, criativo: true
+  },
+  'nanquim-pontilhismo': {
+    bg: '#F7F3E9', paper: '#FFFDF8', ink: '#111111', accent: '#B91C1C', accentText: '#FFFFFF',
+    badgeBg: '#B91C1C', badgeText: '#FFFFFF', capBg: 'rgba(17,17,17,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#B91C1C', capActiveText: '#FFFFFF', sourceColor: '#44403C', photoFilter: 'grayscale(1) contrast(1.3)',
+    dark: false, criativo: true
+  },
+  'varrida-cor': {
+    bg: '#18181B', paper: '#FFFFFF', ink: '#FFFFFF', accent: '#EC4899', accentText: '#FFFFFF',
+    badgeBg: '#EC4899', badgeText: '#FFFFFF', capBg: 'rgba(24,24,27,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#EC4899', capActiveText: '#FFFFFF', sourceColor: '#A1A1AA', photoFilter: 'contrast(1.08)',
+    dark: true, criativo: true
+  },
+  'ilha-isometrica': {
+    bg: '#DBEAFE', paper: '#FFFFFF', ink: '#1E293B', accent: '#6366F1', accentText: '#FFFFFF',
+    badgeBg: '#6366F1', badgeText: '#FFFFFF', capBg: 'rgba(30,41,59,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#6366F1', capActiveText: '#FFFFFF', sourceColor: '#475569', photoFilter: 'contrast(1.04)',
+    dark: false, criativo: true
+  },
+  'palco-lancamento': {
+    bg: '#03050A', paper: '#0B1120', ink: '#FFFFFF', accent: '#60A5FA', accentText: '#03050A',
+    badgeBg: '#3B82F6', badgeText: '#FFFFFF', capBg: 'rgba(3,5,10,0.92)', capText: '#FFFFFF',
+    capActiveBg: '#60A5FA', capActiveText: '#03050A', sourceColor: '#93C5FD', photoFilter: 'contrast(1.12)',
+    dark: true, criativo: true
   }
 };
 
@@ -1552,6 +1654,285 @@ window.__renderAt = function(t) {
         <div style="font-weight:900;font-size:34px;color:#0F172A;line-height:1.16">\${esc(cena.titulo)}</div>
         \${cena.apoio ? \`<div style="margin-top:8px;font-size:21px;color:#475569;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
       </div>\`;
+  }
+
+  // ===================== COLAGEM INVESTIGATIVA =====================
+  else if (tpl === 'colagem-investigativa') {
+    const lineP = easeOutCubic((localT - 0.15) / 0.7);
+    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">
+      <line x1="190" y1="300" x2="530" y2="420" stroke="#DC2626" stroke-width="4" stroke-dasharray="420" stroke-dashoffset="\${(420*(1-lineP)).toFixed(1)}" />
+      <line x1="530" y1="420" x2="280" y2="660" stroke="#DC2626" stroke-width="4" stroke-dasharray="420" stroke-dashoffset="\${(420*(1-lineP)).toFixed(1)}" />
+      <circle cx="190" cy="300" r="10" fill="#DC2626"/><circle cx="530" cy="420" r="10" fill="#DC2626"/><circle cx="280" cy="660" r="10" fill="#DC2626"/>
+    </svg>\`;
+    const imgHtml = imgUrl ? \`<img src="\${esc(imgUrl)}" style="width:100%;height:100%;object-fit:cover;filter:grayscale(0.4) contrast(1.15)">\` : \`<div style="width:100%;height:100%;background:#D6CFC2;display:flex;align-items:center;justify-content:center;font-size:48px">🕵️</div>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:54px;top:150px;width:270px;background:#FFF;padding:12px 12px 34px;box-shadow:0 16px 32px rgba(0,0,0,0.22);transform:rotate(-5deg) scale(\${0.9+0.1*enterP});opacity:\${enterP}">
+        <div style="width:100%;height:200px;overflow:hidden">\${imgHtml}</div>
+        <div style="margin-top:10px;font-family:monospace;font-size:15px;font-weight:900;color:#111">EVIDÊNCIA #0\${sceneIdx+1}</div>
+      </div>
+      <div style="position:absolute;right:48px;top:310px;width:270px;background:#FFFDF5;padding:18px;box-shadow:0 16px 32px rgba(0,0,0,0.2);transform:rotate(4deg);opacity:\${enterP};border-top:6px solid #DC2626">
+        <div style="font-size:16px;font-weight:900;color:#DC2626;letter-spacing:1.5px">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:8px;font-size:26px;font-weight:900;color:#1A1612;line-height:1.15">\${esc(cena.titulo)}</div>
+      </div>
+      <div style="position:absolute;left:46px;right:46px;top:690px;background:#111;color:#FACC15;padding:16px 22px;transform:rotate(-1.5deg);font-weight:900;font-size:26px;letter-spacing:1px;box-shadow:0 12px 28px rgba(0,0,0,0.3);opacity:\${enterP}">
+        \${esc(cena.apoio || cena.palavraChave || 'ARQUIVO CONFIDENCIAL')}
+      </div>\`;
+  }
+
+  // ===================== FOTOS-ADESIVO & TABELA PERIÓDICA =====================
+  else if (tpl === 'tabela-periodica') {
+    const num = Math.round((sceneIdx + 1) * 28 * easeOutCubic(localT / 0.65));
+    const cells = Array.from({length: 24}, (_, k) => {
+      const ativo = (k % 7 === sceneIdx % 7) || (k >= 16 && k <= 20);
+      return \`<div style="height:46px;border-radius:6px;background:\${ativo ? '#EF4444' : '#1E293B'};color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;opacity:\${ativo ? 1 : 0.85}">\${k+1}</div>\`;
+    }).join('');
+    txt.innerHTML = \`
+      <div style="position:absolute;left:46px;top:125px;opacity:\${enterP}">
+        <div style="font-size:16px;font-weight:800;color:#EF4444;letter-spacing:2px;text-transform:uppercase">● \${esc(cena.rotulo)}</div>
+        <div style="font-size:88px;font-weight:900;color:#0F172A;line-height:0.95;margin-top:6px">\${num}<span style="font-size:36px;color:#64748B">/118</span></div>
+      </div>
+      <div style="position:absolute;left:46px;right:46px;top:310px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;opacity:\${enterP}">\${cells}</div>
+      <div style="position:absolute;left:46px;right:46px;top:610px;background:#FFF;border:3px solid #0F172A;border-radius:20px;padding:24px;box-shadow:0 14px 30px rgba(15,23,42,0.12);transform:rotate(-1deg);opacity:\${enterP}">
+        <div style="font-weight:900;font-size:34px;color:#0F172A;line-height:1.15">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:8px;font-size:21px;color:#475569;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== FIO QUE LEVA O NARRADOR (ESTAÇÕES) =====================
+  else if (tpl === 'fio-estacoes') {
+    const dp = easeOutCubic((localT - 0.1) / 0.75);
+    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">
+      <path d="M 120 120 C 320 260, 80 500, 360 660 C 560 770, 220 920, 420 1060" fill="none" stroke="#F97316" stroke-width="6" stroke-dasharray="1400" stroke-dashoffset="\${(1400*(1-dp)).toFixed(1)}" />
+      <circle cx="360" cy="660" r="14" fill="#F97316" stroke="#FFF" stroke-width="4" />
+    </svg>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:76px;right:76px;top:160px;background:#FFFDF7;border-radius:10px;padding:28px 26px;box-shadow:0 24px 50px rgba(0,0,0,0.45);transform:rotate(-2deg) translateY(\${(1-enterP)*30}px);opacity:\${enterP};background-image:repeating-linear-gradient(transparent,transparent 35px,#E2E8F0 36px)">
+        <div style="font-size:17px;font-weight:900;color:#F97316;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">ESTAÇÃO 0\${sceneIdx+1} · \${esc(cena.rotulo)}</div>
+        <div style="font-weight:900;font-size:36px;color:#0F172A;line-height:1.2">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#334155;font-weight:600;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+      <div style="position:absolute;left:64px;top:620px;width:96px;height:96px;border-radius:999px;background:#F97316;border:5px solid #FFF;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 12px 30px rgba(249,115,22,0.5);opacity:\${enterP}">🎙️</div>\`;
+  }
+
+  // ===================== MERGULHO DE CÂMERA ROXO NEON =====================
+  else if (tpl === 'mergulho-roxo') {
+    const pulse = 1 + Math.sin(t * 5) * 0.08;
+    const zoom = 0.85 + 0.15 * enterP;
+    txt.innerHTML = \`
+      <div style="position:absolute;top:120px;right:56px;width:90px;height:90px;border-radius:999px;background:#B8FF2E;opacity:0.9;transform:scale(\${pulse})"></div>
+      <div style="position:absolute;bottom:230px;left:42px;width:130px;height:130px;border-radius:999px;background:#B8FF2E;opacity:0.85;transform:scale(\${1 + Math.cos(t*4)*0.08})"></div>
+      <div style="position:absolute;bottom:290px;right:70px;width:54px;height:54px;border-radius:999px;background:#B8FF2E;opacity:0.75"></div>
+      <div style="position:absolute;left:44px;right:44px;top:300px;text-align:center;transform:scale(\${zoom});opacity:\${enterP}">
+        <div style="display:inline-block;background:rgba(255,255,255,0.14);border:2px solid #B8FF2E;color:#B8FF2E;padding:8px 20px;border-radius:999px;font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:22px;font-weight:900;font-size:62px;color:#FFF;line-height:1.02;letter-spacing:-1.5px">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:18px;font-size:25px;color:#E9D5FF;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== MÁQUINA NA ESTEIRA =====================
+  else if (tpl === 'esteira-maquina') {
+    const beltX = (t * 140) % 60;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:145px;text-align:center;opacity:\${enterP}">
+        <div style="font-size:22px;font-weight:900;color:#A3E635;letter-spacing:2px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:10px;font-size:48px;font-weight:900;color:#FFF;line-height:1.08">\${esc(cena.titulo)}</div>
+      </div>
+      <div style="position:absolute;left:44px;right:44px;top:430px;background:#0E1F15;border:2px solid rgba(163,230,53,0.35);border-radius:16px;padding:24px;box-shadow:0 20px 44px rgba(0,0,0,0.5);opacity:\${enterP}">
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+          <div style="flex:1;height:28px;border-radius:6px;background:rgba(163,230,53,0.22);border:1px solid #A3E635"></div>
+          <div style="flex:1.4;height:28px;border-radius:6px;background:rgba(239,68,68,0.22);border:1px solid #EF4444"></div>
+        </div>
+        <div style="text-align:center;font-size:78px;font-weight:900;color:#EF4444;line-height:1">✕</div>
+        <div style="margin-top:14px;height:14px;border-radius:4px;background:repeating-linear-gradient(90deg,#A3E635 0 18px,#07110B 18px 36px);background-position:\${beltX}px 0"></div>
+      </div>
+      <div style="position:absolute;left:44px;right:44px;top:730px;text-align:center;font-size:32px;font-weight:900;color:#A3E635;letter-spacing:2px;opacity:\${enterP}">\${esc(cena.apoio || cena.palavraChave)}</div>\`;
+  }
+
+  // ===================== INTERFACE VIVA COM CLIQUE =====================
+  else if (tpl === 'lista-mercado-clique') {
+    const clickIdx = Math.min(2, Math.floor(localT * 1.4));
+    const itens = [
+      { n: cena.palavraChave || 'Etapa 01', v: '100%' },
+      { n: cena.rotulo || 'Etapa 02', v: 'ATIVO' },
+      { n: (cena.apoio || 'Resultado final').slice(0, 26), v: 'OK' }
+    ];
+    const rows = itens.map((it, idx) => {
+      const ativo = idx <= clickIdx;
+      return \`<div style="display:flex;align-items:center;justify-content:space-between;background:#FFF;border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 8px 22px rgba(15,23,42,0.08);border:2px solid \${ativo ? '#16A34A' : '#E2E8F0'}">
+        <div style="font-size:24px;font-weight:800;color:#0F172A">\${esc(it.n)}</div>
+        <div style="display:flex;align-items:center;gap:12px"><span style="font-size:20px;font-weight:900;color:#334155">\${esc(it.v)}</span><span style="width:36px;height:36px;border-radius:999px;background:\${ativo ? '#16A34A' : '#CBD5E1'};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:20px">\${ativo ? '✓' : '+'}</span></div>
+      </div>\`;
+    }).join('');
+    txt.innerHTML = \`
+      <div style="position:absolute;left:42px;right:42px;top:125px;opacity:\${enterP}">
+        <div style="display:flex;gap:8px;margin-bottom:18px">
+          <span style="background:#0F172A;color:#FFF;padding:8px 18px;border-radius:999px;font-size:16px;font-weight:800">Todos</span>
+          <span style="background:#E2E8F0;color:#334155;padding:8px 18px;border-radius:999px;font-size:16px;font-weight:800">Favoritos</span>
+          <span style="background:#DCFCE7;color:#166534;padding:8px 18px;border-radius:999px;font-size:16px;font-weight:800">Concluídos</span>
+        </div>
+        <div style="font-size:36px;font-weight:900;color:#0F172A;line-height:1.15;margin-bottom:22px">\${esc(cena.titulo)}</div>
+        \${rows}
+      </div>\`;
+  }
+
+  // ===================== LANÇAMENTO IMOBILIÁRIO AÉREO =====================
+  else if (tpl === 'imobiliario-aereo') {
+    const bgPhoto = imgUrl ? \`<img src="\${esc(imgUrl)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(\${1.02 + localT*0.04})">\` : \`<div style="position:absolute;inset:0;background:linear-gradient(160deg,#0C4A6E,#0F172A 55%,#78350F)"></div>\`;
+    txt.innerHTML = \`
+      \${bgPhoto}
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,25,44,0.35),rgba(11,25,44,0.72))"></div>
+      <div style="position:absolute;left:42px;right:42px;top:145px;background:rgba(255,255,255,0.96);border-radius:18px;padding:26px 28px;transform:rotate(-1.2deg) translateY(\${(1-enterP)*24}px);box-shadow:0 24px 50px rgba(0,0,0,0.38);opacity:\${enterP}">
+        <div style="display:inline-block;background:#F59E0B;color:#111827;padding:5px 14px;border-radius:6px;font-size:15px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:12px;font-size:38px;font-weight:900;color:#0F172A;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:10px;font-size:21px;color:#334155;font-weight:600;border-top:2px solid #E2E8F0;padding-top:10px">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== CARTÃO ELÁSTICO / MOLAS =====================
+  else if (tpl === 'passo-leve-card') {
+    const bounce = easeOutBack(localT / 0.55);
+    txt.innerHTML = \`
+      <div style="position:absolute;left:40px;right:40px;top:135px;text-align:center;opacity:\${enterP}">
+        <div style="font-size:17px;font-weight:800;color:#64748B;letter-spacing:3px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:6px;font-size:50px;font-weight:900;color:#111;line-height:1.05;letter-spacing:-1px">\${esc(cena.titulo)}</div>
+      </div>
+      <div style="position:absolute;left:86px;right:86px;top:370px;height:360px;background:#2B4BFF;border-radius:30px;padding:28px;box-shadow:0 28px 56px rgba(43,75,255,0.34);transform:scale(\${0.75 + 0.25*bounce});opacity:\${enterP};display:flex;flex-direction:column;justify-content:space-between">
+        <div style="display:flex;justify-content:flex-end"><span style="background:#111;color:#FFF;padding:8px 16px;border-radius:999px;font-size:20px;font-weight:900">\${esc(cena.palavraChave || 'NOVO')}</span></div>
+        <div style="font-size:28px;font-weight:800;color:#FFF;line-height:1.25">\${esc(cena.apoio || cena.titulo)}</div>
+      </div>
+      <div style="position:absolute;left:0;right:0;top:768px;display:flex;justify-content:center;gap:14px;opacity:\${enterP}">
+        <span style="width:24px;height:24px;border-radius:999px;background:#EF4444;border:3px solid #111"></span>
+        <span style="width:24px;height:24px;border-radius:999px;background:#2B4BFF;border:3px solid #111"></span>
+        <span style="width:24px;height:24px;border-radius:999px;background:#FACC15;border:3px solid #111"></span>
+      </div>\`;
+  }
+
+  // ===================== LÍQUIDO QUE VIRA LOGO =====================
+  else if (tpl === 'liquido-gota') {
+    const wave = Math.sin(t * 3.5) * 8;
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(244,114,182,0.32),rgba(30,11,46,0.96) 65%)"></div>
+      <div style="position:absolute;left:44px;right:44px;top:330px;text-align:center;transform:translateY(\${wave}px) scale(\${0.88 + 0.12*enterP});opacity:\${enterP}">
+        <div style="font-size:19px;font-weight:800;color:#FB923C;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px">💧 \${esc(cena.rotulo)}</div>
+        <div style="font-size:66px;font-weight:900;line-height:1.02;background:linear-gradient(120deg,#FDE047,#FB923C,#EC4899,#A855F7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 14px 28px rgba(236,72,153,0.4))">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:24px;font-size:24px;color:#F3E8FF;font-weight:600;letter-spacing:0.5px">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== LEGENDAS EM BLOCOS COLORIDOS =====================
+  else if (tpl === 'blocos-montar') {
+    const word = String(cena.palavraChave || cena.rotulo || 'MONTE').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7) || 'MONTE';
+    const cores = ['#06B6D4', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#10B981', '#EF4444'];
+    const blocos = word.split('').map((ch, idx) => {
+      const yOff = Math.sin(t * 5 + idx * 0.7) * 6;
+      return \`<div style="width:74px;height:78px;border-radius:12px;background:\${cores[idx % cores.length]};color:#FFF;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;box-shadow:0 8px 0 rgba(0,0,0,0.16);transform:translateY(\${yOff}px)">\${esc(ch)}</div>\`;
+    }).join('');
+    txt.innerHTML = \`
+      <div style="position:absolute;left:36px;right:36px;top:310px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;opacity:\${enterP}">\${blocos}</div>
+      <div style="position:absolute;left:46px;right:46px;top:460px;text-align:center;opacity:\${enterP}">
+        <div style="font-size:44px;font-weight:900;color:#18181B;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:24px;color:#52525B;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== NÚMERO VIVO GIGANTE =====================
+  else if (tpl === 'numero-vivo') {
+    const val = Math.round((sceneIdx + 1) * 250 * easeOutCubic(localT / 0.7));
+    const barW = Math.round(clamp(localT / 0.85) * 100);
+    txt.innerHTML = \`
+      <div style="position:absolute;left:44px;right:44px;top:240px;text-align:center;opacity:\${enterP}">
+        <div style="font-size:20px;font-weight:900;color:#38BDF8;letter-spacing:3px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="font-size:150px;font-weight:900;color:#FFF;line-height:0.95;letter-spacing:-5px;text-shadow:0 0 42px rgba(56,189,248,0.45);margin:14px 0">\${val}+</div>
+        <div style="height:8px;background:rgba(255,255,255,0.14);border-radius:999px;overflow:hidden;margin:18px 40px"><div style="width:\${barW}%;height:100%;background:linear-gradient(90deg,#38BDF8,#818CF8)"></div></div>
+        <div style="margin-top:26px;font-size:38px;font-weight:900;color:#F8FAFC;line-height:1.15">\${esc(cena.titulo)}</div>
+      </div>\`;
+  }
+
+  // ===================== ECOSSISTEMA POST-IT & INTERFACE =====================
+  else if (tpl === 'ecossistema-postit') {
+    txt.innerHTML = \`
+      <div style="position:absolute;left:46px;top:155px;width:290px;background:#FEF08A;padding:22px;border-radius:6px;box-shadow:0 16px 32px rgba(30,27,75,0.14);transform:rotate(-4deg);opacity:\${enterP}">
+        <div style="font-size:15px;font-weight:900;color:#854D0E;letter-spacing:1.5px">📌 \${esc(cena.rotulo)}</div>
+        <div style="margin-top:8px;font-size:26px;font-weight:900;color:#1E1B4B;line-height:1.18">\${esc(cena.titulo)}</div>
+      </div>
+      <div style="position:absolute;right:46px;top:400px;width:300px;background:#FFF;padding:22px;border-radius:18px;box-shadow:0 18px 36px rgba(30,27,75,0.14);border-top:8px solid #4F46E5;transform:rotate(3deg);opacity:\${enterP}">
+        <div style="font-size:16px;font-weight:900;color:#4F46E5">✓ CHECKLIST ATIVO</div>
+        <div style="margin-top:10px;font-size:22px;font-weight:700;color:#334155;line-height:1.25">\${esc(cena.apoio || cena.palavraChave)}</div>
+      </div>
+      <div style="position:absolute;left:70px;top:650px;background:#A7F3D0;color:#064E3B;padding:14px 22px;border-radius:8px;font-size:22px;font-weight:900;transform:rotate(-2deg);box-shadow:0 12px 24px rgba(0,0,0,0.1);opacity:\${enterP}">
+        ✨ \${esc(cena.palavraChave || 'PRONTO!')}
+      </div>\`;
+  }
+
+  // ===================== DESENHO ANOS 30 VINTAGE =====================
+  else if (tpl === 'desenho-anos-30') {
+    const jitter = Math.sin(t * 28) * 1.2;
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:28px;border:6px double #231912;border-radius:32px;pointer-events:none"></div>
+      <div style="position:absolute;inset:0;background:radial-gradient(circle,transparent 48%,rgba(35,25,18,0.42) 100%);pointer-events:none"></div>
+      <div style="position:absolute;left:56px;right:56px;top:250px;text-align:center;transform:translateY(\${jitter}px);opacity:\${enterP}">
+        <div style="display:inline-block;border:3px solid #231912;padding:6px 20px;font-family:Georgia,serif;font-style:italic;font-size:20px;font-weight:900;color:#231912;letter-spacing:2px">★ \${esc(cena.rotulo)} ★</div>
+        <div style="margin-top:24px;font-family:Georgia,serif;font-weight:900;font-size:54px;color:#231912;line-height:1.08;text-shadow:3px 3px 0 rgba(124,45,18,0.2)">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:20px;font-family:Georgia,serif;font-style:italic;font-size:25px;color:#574636;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== PONTILHISMO A NANQUIM =====================
+  else if (tpl === 'nanquim-pontilhismo') {
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(17,17,17,0.18) 1.5px,transparent 1.5px);background-size:10px 10px;opacity:0.65;z-index:-1"></div>
+      <div style="position:absolute;left:46px;right:46px;top:210px;background:#FFFDF8;border:3px solid #111;padding:32px 28px;box-shadow:10px 10px 0 #111;opacity:\${enterP}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <span style="font-family:Georgia,serif;font-size:18px;font-weight:900;color:#111;letter-spacing:2px;text-transform:uppercase">\${esc(cena.rotulo)}</span>
+          <span style="background:#B91C1C;color:#FFF;padding:6px 12px;font-size:15px;font-weight:900;letter-spacing:1px">ED. 0\${sceneIdx+1}</span>
+        </div>
+        <div style="font-family:Georgia,serif;font-weight:900;font-size:44px;color:#111;line-height:1.12">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-size:22px;color:#44403C;font-weight:600;border-top:2px dotted #111;padding-top:12px">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== VARRIDA DE COR (LIMPA CAOS) =====================
+  else if (tpl === 'varrida-cor') {
+    const sweep = Math.round(easeOutCubic(localT / 0.75) * 100);
+    txt.innerHTML = \`
+      <div style="position:absolute;inset:0;background:#18181B"></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(135deg,#EC4899,#8B5CF6 55%,#3B82F6);clip-path:polygon(0 0, \${sweep}% 0, \${Math.max(0,sweep-18)}% 100%, 0 100%)"></div>
+      <div style="position:absolute;left:44px;right:44px;top:280px;text-align:center;opacity:\${enterP}">
+        <div style="display:inline-block;background:#FFF;color:#18181B;padding:8px 20px;border-radius:999px;font-size:18px;font-weight:900;letter-spacing:2px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:24px;font-size:54px;font-weight:900;color:#FFF;line-height:1.06;text-shadow:0 8px 28px rgba(0,0,0,0.35)">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:18px;font-size:24px;color:rgba(255,255,255,0.92);font-weight:700">\${esc(cena.apoio)}</div>\` : ''}
+      </div>\`;
+  }
+
+  // ===================== ILHA ISOMÉTRICA (BLOCOS 3D) =====================
+  else if (tpl === 'ilha-isometrica') {
+    const rise = easeOutBack(localT / 0.65);
+    txt.innerHTML = \`
+      <div style="position:absolute;left:50%;top:500px;width:360px;height:360px;transform:translate(-50%,-15%) rotateX(55deg) rotateZ(45deg);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;opacity:\${enterP}">
+        <div style="background:#93C5FD;border-radius:10px;box-shadow:8px 8px 0 #3B82F6;transform:translateZ(\${(rise*20).toFixed(0)}px)"></div>
+        <div style="background:#C4B5FD;border-radius:10px;box-shadow:8px 8px 0 #6366F1"></div>
+        <div style="background:#A7F3D0;border-radius:10px;box-shadow:8px 8px 0 #10B981"></div>
+        <div style="background:#FDE68A;border-radius:10px;box-shadow:8px 8px 0 #F59E0B"></div>
+        <div style="background:#6366F1;border-radius:10px;box-shadow:12px 12px 0 #312E81"></div>
+        <div style="background:#FBCFE8;border-radius:10px;box-shadow:8px 8px 0 #EC4899"></div>
+      </div>
+      <div style="position:absolute;left:46px;right:46px;top:140px;background:#FFF;border-radius:22px;padding:26px;box-shadow:0 18px 40px rgba(30,41,59,0.14);border-bottom:6px solid #6366F1;opacity:\${enterP}">
+        <div style="font-size:18px;font-weight:900;color:#6366F1;letter-spacing:1.5px">🏙️ \${esc(cena.palavraChave || cena.rotulo)}</div>
+        <div style="margin-top:8px;font-size:38px;font-weight:900;color:#0F172A;line-height:1.14">\${esc(cena.titulo)}</div>
+      </div>\`;
+  }
+
+  // ===================== PALCO DE LANÇAMENTO (KEYNOTE) =====================
+  else if (tpl === 'palco-lancamento') {
+    const beam = 0.75 + Math.sin(t * 2.5) * 0.15;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:50%;top:-40px;width:540px;height:780px;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0%, transparent 150deg, rgba(96,165,250,\${beam.toFixed(2)}) 180deg, transparent 210deg);filter:blur(18px);pointer-events:none"></div>
+      <div style="position:absolute;left:44px;right:44px;top:310px;text-align:center;opacity:\${enterP}">
+        <div style="display:inline-block;background:rgba(96,165,250,0.16);border:1px solid rgba(96,165,250,0.5);color:#93C5FD;padding:7px 20px;border-radius:999px;font-size:17px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
+        <div style="margin-top:22px;font-size:56px;font-weight:900;color:#FFF;line-height:1.05;letter-spacing:-1.5px;text-shadow:0 0 40px rgba(59,130,246,0.5)">\${esc(cena.titulo)}</div>
+        \${cena.apoio ? \`<div style="margin-top:18px;font-size:24px;color:#BFDBFE;font-weight:600">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+      <div style="position:absolute;left:80px;right:80px;bottom:235px;height:3px;background:linear-gradient(90deg,transparent,#60A5FA,transparent)"></div>\`;
   }
 
   // ===================== QUIZ / PALCO HOLOFOTES =====================
