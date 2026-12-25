@@ -52,6 +52,7 @@ function detectarEditoriaNoticia(titulo, texto, categoriaManual) {
     .replace(/[\u0300-\u036f]/g, '');
 
   const regras = [
+    { nome: 'PLANTÃO URGENTE', regex: /\b(urgente|plantao|ultima hora|acaba de acontecer|agora ha pouco|emergencia maxima)\b/ },
     { nome: 'POLICIAL', regex: /\b(policia|policial|pm|pmgo|pcgo|preso|prisao|homicidio|assassinato|acidente|br-050|br 050|go-330|roubo|furto|trafico|drogas|operacao policial|delegacia|bombeiros|ocorrencia|suspeito|flagrante|crime|tiroteio|colisao|capotamento|atropelamento|violencia|foragido|mandado|batalhao|cpe|bope|arma|esfaqueado|baleado)\b/ },
     { nome: 'POLÍTICA', regex: /\b(politica|politico|prefeito|prefeitura|vereador|vereadores|camara municipal|governador|caiado|deputado|senador|presidente|lula|bolsonaro|eleicao|eleicoes|partido|projeto de lei|plenario|mandato|secretario|ministerio|stf|congresso|assembleia|alego|governo estadual|governo federal|oposicao|base aliada|cassacao|impeachment|tse|tre)\b/ },
     { nome: 'CURIOSIDADES', regex: /\b(curiosidade|curiosidades|voce sabia|misterio|bizarro|impressionante|raro|recorde|descoberta|inusitado|surpreende|fenomeno|astronomico|viraliza|viralizou|chamou atencao|historia curiosa|espaco|planeta|animal raro|incriveis|incrivel)\b/ },
@@ -315,13 +316,13 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
       const executablePath = await chromium.executablePath();
       browser = await puppeteer.launch({
         args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-        defaultViewport: { width: 1080, height: 1350, deviceScaleFactor: 2 },
+        defaultViewport: { width: 1080, height: 1380, deviceScaleFactor: 2 },
         executablePath: executablePath,
         headless: chromium.headless,
       });
 
       const page = await browser.newPage();
-      await page.setViewport({ width: 1080, height: 1350, deviceScaleFactor: 2 });
+      await page.setViewport({ width: 1080, height: 1380, deviceScaleFactor: 2 });
 
       const logoHtml = usarLogoCgn
         ? `<img class="cgn-final-logo-img" crossorigin="anonymous" src="https://blogger.googleusercontent.com/img/a/AVvXsEi4E2jKp6G8IUFdI5IlJdn0NQr1A_DlfyUe0r3RrlfS2AGJ73-6WGm65u81BwsXKg7bGVvGrysbpuTd6uiAppXhzWoPgCP89xanRbdSjUtttLCALl4PEzqbTrIxhe8c9tDwquZYMQj-pjK9ew7zRUF5qEaHoAIwgFW8Nn7mbhmuffn9JEbpqDtbqlugZIYy" />`
@@ -343,15 +344,15 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
         <link href="https://fonts.googleapis.com/css2?family=${fontQuery}&display=swap" rel="stylesheet">
         <style>
           * { box-sizing: border-box; margin: 0; padding: 0; }
-          body { width: 1080px; height: 1350px; background-color: #1a1a1a; font-family: '${fontFamily}', Arial, sans-serif; overflow: hidden; position: relative; -webkit-font-smoothing: antialiased; }
-          #cgn-card { position: relative; width: 1080px; height: 1350px; background-color: #1a1a1a; overflow: hidden; }
-          .cgn-final-bg-wrapper { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; overflow: hidden; z-index: 1; background-color: #111111; }
-          .cgn-final-bg-wrapper img.bg-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
-          .cgn-final-bg-wrapper.is-wide img.bg-cover { filter: blur(28px) brightness(0.42); transform: scale(1.12); }
-          .cgn-wide-fg { display: none; position: absolute; top: 175px; left: 0; width: 1080px; height: 610px; z-index: 2; align-items: center; justify-content: center; }
+          body { width: 1080px; height: 1380px; background-color: #1a1a1a; font-family: '${fontFamily}', Arial, sans-serif; overflow: hidden; position: relative; -webkit-font-smoothing: antialiased; }
+          #cgn-card { position: relative; width: 1080px; height: 1380px; background-color: #1a1a1a; overflow: hidden; }
+          .cgn-final-bg-wrapper { position: absolute; top: 0; left: 0; width: 1080px; height: 1380px; overflow: hidden; z-index: 1; background-color: #111111; }
+          .cgn-final-bg-wrapper img.bg-cover { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.06) saturate(1.07); }
+          .cgn-final-bg-wrapper.is-wide img.bg-cover { filter: blur(28px) brightness(0.42) saturate(1.15); transform: scale(1.12); }
+          .cgn-wide-fg { display: none; position: absolute; top: 175px; left: 0; width: 1080px; height: 640px; z-index: 2; align-items: center; justify-content: center; }
           .cgn-final-bg-wrapper.is-wide + .cgn-wide-fg { display: flex; }
-          .cgn-wide-fg img { width: 100%; height: 100%; object-fit: contain; box-shadow: 0 12px 40px rgba(0,0,0,0.65); }
-          .cgn-final-gradient-overlay { position: absolute; top: 0; left: 0; width: 1080px; height: 1350px; background: radial-gradient(circle at 12% 12%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 40%), linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.82) 82%, rgba(0,0,0,0.96) 100%); z-index: 3; }
+          .cgn-wide-fg img { width: 100%; height: 100%; object-fit: contain; filter: contrast(1.07) saturate(1.08); box-shadow: 0 12px 40px rgba(0,0,0,0.65); }
+          .cgn-final-gradient-overlay { position: absolute; top: 0; left: 0; width: 1080px; height: 1380px; background: radial-gradient(circle at 12% 12%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0) 40%), linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 15%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.82) 82%, rgba(0,0,0,0.96) 100%); z-index: 3; }
           .cgn-final-logo-wrapper { position: absolute; top: 55px; left: 75px; z-index: 10; }
           .cgn-final-logo-img { width: 230px; height: auto; display: block; filter: drop-shadow(0px 3px 6px rgba(0, 0, 0, 0.4)); }
           .cgn-final-content-box { position: absolute; bottom: 0; left: 0; width: 1080px; padding: 0 75px 40px 75px; z-index: 5; display: flex; flex-direction: column; }
@@ -406,8 +407,8 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           const img = document.getElementById('bg-image');
           const wrap = document.getElementById('bg-wrap');
           if (img && wrap && img.naturalWidth && img.naturalHeight) {
-            // Se a foto for horizontal larga (ex: 16:9 com 2 pessoas lado a lado), enquadra inteira com fundo desfocado!
-            if ((img.naturalWidth / img.naturalHeight) >= 1.45) {
+            // Enquadra inteira com fundo desfocado se for horizontal larga (2 pessoas) OU foto pequena/baixa resolução (evita estourar pixels!)
+            if ((img.naturalWidth / img.naturalHeight) >= 1.45 || img.naturalWidth < 700) {
               wrap.classList.add('is-wide');
             }
           }
