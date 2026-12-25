@@ -407,8 +407,8 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           const img = document.getElementById('bg-image');
           const wrap = document.getElementById('bg-wrap');
           if (img && wrap && img.naturalWidth && img.naturalHeight) {
-            // Usa foto de fundo inteira (cover) em quase todos os casos; só usa blur se for banner ultra-largo panorâmico (>= 2.25)
-            if ((img.naturalWidth / img.naturalHeight) >= 2.25) {
+            // Usa foto de fundo inteira (cover) em 99% dos casos; só usa blur se for banner ultra-panorâmico extremo (>= 2.65)
+            if ((img.naturalWidth / img.naturalHeight) >= 2.65) {
               wrap.classList.add('is-wide');
             }
           }
