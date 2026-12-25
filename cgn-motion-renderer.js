@@ -993,6 +993,192 @@ const CAP_CHUNKS = [];
   }
 })();
 
+function desenharCenarioCgn(tipo, t) {
+  var bob = Math.sin(t * 4.5) * 4;
+  var wave = Math.sin(t * 6.5) * 14;
+  var mouthH = (Math.sin(t * 14) > 0) ? 7 : 2.5;
+  var blink = (Math.floor(t * 2.2) % 7 === 0) ? 1 : 4.5;
+  var cloudX = (t * 18) % 60;
+  var wheelR = (t * 180) % 360;
+
+  if (tipo === 'cidade-3d-pintada') {
+    return '<svg viewBox="0 0 300 220" style="width:100%;height:100%;display:block">'
+      + '<circle cx="48" cy="42" r="24" fill="#FBBF24" opacity="0.9"/>'
+      + '<rect x="12" y="88" width="64" height="100" rx="4" fill="#F97316"/>'
+      + '<polygon points="8,88 44,58 80,88" fill="#DC2626"/>'
+      + '<rect x="24" y="104" width="14" height="16" rx="2" fill="#FEF08A"/><rect x="48" y="104" width="14" height="16" rx="2" fill="#FEF08A"/>'
+      + '<rect x="86" y="64" width="76" height="124" rx="4" fill="#8B5CF6"/>'
+      + '<polygon points="80,64 124,34 168,64" fill="#5B21B6"/>'
+      + '<rect x="102" y="84" width="16" height="18" rx="2" fill="#FDE047"/><rect x="130" y="84" width="16" height="18" rx="2" fill="#FDE047"/>'
+      + '<rect x="174" y="96" width="66" height="92" rx="4" fill="#0EA5E9"/>'
+      + '<polygon points="170,96 207,68 244,96" fill="#0369A1"/>'
+      + '<rect x="190" y="114" width="14" height="16" rx="2" fill="#FEF08A"/><rect x="212" y="114" width="14" height="16" rx="2" fill="#FEF08A"/>'
+      + '<path d="M0 185 Q150 165 300 185 L300 220 L0 220 Z" fill="#A855F7" opacity="0.35"/>'
+      + '<g transform="translate(150,' + (122 + bob).toFixed(1) + ')">'
+      + '<line x1="28" y1="12" x2="48" y2="-44" stroke="#1E1B4B" stroke-width="2"/>'
+      + '<ellipse cx="48" cy="-54" rx="16" ry="20" fill="#EF4444" stroke="#1E1B4B" stroke-width="2.5"/>'
+      + '<circle cx="43" cy="-60" r="3" fill="#FCA5A5"/>'
+      + '<line x1="-10" y1="54" x2="-12" y2="82" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>'
+      + '<line x1="10" y1="54" x2="12" y2="82" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>'
+      + '<path d="M-18 22 L18 22 L24 58 L-24 58 Z" fill="#EF4444" stroke="#1E1B4B" stroke-width="3"/>'
+      + '<line x1="-18" y1="28" x2="-36" y2="' + (12 + wave * 0.5).toFixed(1) + '" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>'
+      + '<line x1="18" y1="28" x2="30" y2="12" stroke="#1E1B4B" stroke-width="4" stroke-linecap="round"/>'
+      + '<circle cx="0" cy="-6" r="24" fill="#A16207" stroke="#1E1B4B" stroke-width="3"/>'
+      + '<path d="M-24 -10 Q0 -38 24 -10 Q14 -24 0 -22 Q-14 -24 -24 -10 Z" fill="#1E1B4B"/>'
+      + '<ellipse cx="-8" cy="-6" rx="3" ry="' + blink + '" fill="#1E1B4B"/><ellipse cx="8" cy="-6" rx="3" ry="' + blink + '" fill="#1E1B4B"/>'
+      + '<ellipse cx="0" cy="6" rx="6" ry="' + (mouthH * 0.65).toFixed(1) + '" fill="#1E1B4B"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'casa-boneca-estrada') {
+    return '<svg viewBox="0 0 300 200" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(' + cloudX.toFixed(1) + ',0)"><circle cx="52" cy="36" r="16" fill="#FFF" opacity="0.9"/><circle cx="70" cy="32" r="20" fill="#FFF" opacity="0.9"/><circle cx="90" cy="38" r="14" fill="#FFF" opacity="0.9"/></g>'
+      + '<rect x="0" y="138" width="300" height="62" fill="#16A34A"/>'
+      + '<rect x="0" y="132" width="300" height="26" fill="#334155"/>'
+      + '<line x1="0" y1="145" x2="300" y2="145" stroke="#FACC15" stroke-width="3" stroke-dasharray="18 14"/>'
+      + '<g transform="translate(46,' + (68 + Math.sin(t * 9) * 1.5).toFixed(1) + ')">'
+      + '<rect x="0" y="0" width="208" height="70" rx="14" fill="#FACC15" stroke="#0F172A" stroke-width="4"/>'
+      + '<rect x="14" y="12" width="32" height="24" rx="4" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>'
+      + '<rect x="54" y="12" width="32" height="24" rx="4" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>'
+      + '<rect x="94" y="12" width="32" height="24" rx="4" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>'
+      + '<rect x="134" y="12" width="32" height="24" rx="4" fill="#BAE6FD" stroke="#0F172A" stroke-width="2.5"/>'
+      + '<rect x="174" y="14" width="24" height="32" rx="4" fill="#7DD3FC" stroke="#0F172A" stroke-width="2.5"/>'
+      + '<rect x="0" y="46" width="208" height="8" fill="#0F172A"/>'
+      + '<circle cx="44" cy="70" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="44" cy="70" r="6" fill="#CBD5E1"/>'
+      + '<circle cx="164" cy="70" r="16" fill="#1E293B" stroke="#0F172A" stroke-width="3"/><circle cx="164" cy="70" r="6" fill="#CBD5E1"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'quintal-3d-sabado') {
+    return '<svg viewBox="0 0 300 200" style="width:100%;height:100%;display:block">'
+      + '<circle cx="252" cy="38" r="22" fill="#FDE047"/>'
+      + '<rect x="0" y="125" width="300" height="75" fill="#22C55E"/>'
+      + '<rect x="28" y="82" width="84" height="62" rx="4" fill="#FFF7ED" stroke="#78350F" stroke-width="3"/>'
+      + '<polygon points="20,84 70,44 120,84" fill="#DC2626" stroke="#78350F" stroke-width="3"/>'
+      + '<rect x="58" y="106" width="22" height="38" fill="#92400E"/>'
+      + '<rect x="218" y="96" width="14" height="46" fill="#78350F"/>'
+      + '<circle cx="225" cy="82" r="28" fill="#15803D"/><circle cx="208" cy="92" r="18" fill="#16A34A"/>'
+      + '<g transform="translate(154,' + (108 + bob).toFixed(1) + ')">'
+      + '<line x1="-8" y1="42" x2="-10" y2="66" stroke="#14532D" stroke-width="4" stroke-linecap="round"/>'
+      + '<line x1="8" y1="42" x2="10" y2="66" stroke="#14532D" stroke-width="4" stroke-linecap="round"/>'
+      + '<rect x="-14" y="14" width="28" height="30" rx="8" fill="#2563EB" stroke="#14532D" stroke-width="2.5"/>'
+      + '<line x1="14" y1="20" x2="32" y2="' + (4 + wave * 0.5).toFixed(1) + '" stroke="#14532D" stroke-width="4" stroke-linecap="round"/>'
+      + '<circle cx="0" cy="-6" r="18" fill="#FDBA74" stroke="#14532D" stroke-width="2.5"/>'
+      + '<ellipse cx="-6" cy="-7" rx="2.5" ry="' + (blink * 0.8).toFixed(1) + '" fill="#14532D"/><ellipse cx="6" cy="-7" rx="2.5" ry="' + (blink * 0.8).toFixed(1) + '" fill="#14532D"/>'
+      + '<ellipse cx="0" cy="3" rx="4.5" ry="' + (mouthH * 0.5).toFixed(1) + '" fill="#14532D"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'diorama-papel') {
+    return '<svg viewBox="0 0 300 180" style="width:100%;height:100%;display:block">'
+      + '<path d="M0 115 Q75 55 150 95 T300 85 L300 180 L0 180 Z" fill="#D6B588"/>'
+      + '<path d="M0 135 Q90 85 180 125 T300 110 L300 180 L0 180 Z" fill="#B47B38"/>'
+      + '<path d="M0 155 Q120 118 220 148 T300 138 L300 180 L0 180 Z" fill="#78350F"/>'
+      + '<polygon points="62,126 78,86 94,126" fill="#15803D"/><polygon points="212,134 230,90 248,134" fill="#166534"/>'
+      + '<rect x="130" y="96" width="42" height="36" fill="#FAF3E7" stroke="#574636" stroke-width="2"/>'
+      + '<polygon points="124,96 151,72 178,96" fill="#DC2626"/>'
+      + '</svg>';
+  }
+  if (tipo === 'ilha-isometrica' || tipo === 'ilha-lowpoly') {
+    return '<svg viewBox="0 0 300 210" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(0,' + (bob * 0.8).toFixed(1) + ')">'
+      + '<polygon points="150,48 265,108 150,168 35,108" fill="#86EFAC" stroke="#15803D" stroke-width="3"/>'
+      + '<polygon points="35,108 150,168 150,192 35,132" fill="#6366F1"/>'
+      + '<polygon points="265,108 150,168 150,192 265,132" fill="#4338CA"/>'
+      + '<polygon points="118,92 150,76 182,92 150,108" fill="#C4B5FD"/>'
+      + '<polygon points="118,92 150,108 150,144 118,128" fill="#818CF8"/>'
+      + '<polygon points="182,92 150,108 150,144 182,128" fill="#4F46E5"/>'
+      + '<polygon points="74,104 94,94 114,104 94,114" fill="#FDE68A"/>'
+      + '<polygon points="74,104 94,114 94,134 74,124" fill="#F59E0B"/>'
+      + '<polygon points="196,104 214,76 232,104" fill="#10B981"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'esferografica') {
+    return '<svg viewBox="0 0 260 220" style="width:100%;height:100%;display:block">'
+      + '<g stroke="#1E40AF" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+      + '<path d="M130 34 C92 34 74 64 74 92 C74 116 94 132 102 152 L158 152 C166 132 186 116 186 92 C186 64 168 34 130 34 Z" stroke-width="3.5" fill="rgba(30,64,175,0.06)"/>'
+      + '<path d="M110 152 L110 176 Q130 188 150 176 L150 152" stroke-width="3.5"/>'
+      + '<line x1="108" y1="162" x2="152" y2="162" stroke-width="2.5"/><line x1="110" y1="170" x2="150" y2="170" stroke-width="2.5"/>'
+      + '<path d="M116 150 L122 104 Q130 92 138 104 L144 150" stroke-width="2.2"/>'
+      + '<line x1="130" y1="10" x2="130" y2="22" stroke-width="2.5"/><line x1="60" y1="54" x2="48" y2="46" stroke-width="2.5"/><line x1="200" y1="54" x2="212" y2="46" stroke-width="2.5"/><line x1="48" y1="96" x2="34" y2="96" stroke-width="2.5"/><line x1="212" y1="96" x2="226" y2="96" stroke-width="2.5"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'pao-editorial') {
+    return '<svg viewBox="0 0 280 170" style="width:100%;height:100%;display:block">'
+      + '<ellipse cx="140" cy="134" rx="108" ry="14" fill="rgba(120,53,15,0.16)"/>'
+      + '<path d="M46 126 C46 66 90 48 140 48 C190 48 234 66 234 126 Z" fill="#C26D27" stroke="#78350F" stroke-width="3.5"/>'
+      + '<path d="M90 64 Q102 82 94 102 M132 56 Q146 78 138 100 M176 64 Q188 82 182 102" fill="none" stroke="#FEF3C7" stroke-width="5" stroke-linecap="round"/>'
+      + '<path d="M110 ' + (34 - Math.abs(bob)).toFixed(1) + ' Q104 20 112 10 M142 ' + (30 - Math.abs(bob)).toFixed(1) + ' Q136 16 144 6 M172 ' + (34 - Math.abs(bob)).toFixed(1) + ' Q166 20 174 10" fill="none" stroke="#B45309" stroke-width="3" stroke-linecap="round" opacity="0.55"/>'
+      + '</svg>';
+  }
+  if (tipo === 'passo-leve-card') {
+    return '<svg viewBox="0 0 260 150" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(0,' + (bob * 1.2).toFixed(1) + ')">'
+      + '<path d="M36 96 L84 44 L126 68 L216 80 C230 82 234 104 218 110 L42 110 C30 110 28 102 36 96 Z" fill="#FFF" stroke="#111" stroke-width="4.5" stroke-linejoin="round"/>'
+      + '<path d="M38 104 L224 104 L220 116 L40 116 Z" fill="#111"/>'
+      + '<line x1="94" y1="62" x2="112" y2="54" stroke="#2B4BFF" stroke-width="4" stroke-linecap="round"/>'
+      + '<line x1="108" y1="70" x2="126" y2="62" stroke="#2B4BFF" stroke-width="4" stroke-linecap="round"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'palito-faz-tudo' || tipo === 'palco-papel-palito' || tipo === 'palito-comodo-quente') {
+    var col = (tipo === 'palito-comodo-quente') ? '#FEF08A' : '#0F172A';
+    var acc = (tipo === 'palito-comodo-quente') ? '#EF4444' : '#DC2626';
+    return '<svg viewBox="0 0 220 200" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(110,' + (36 + bob).toFixed(1) + ')" stroke="' + col + '" stroke-width="6" fill="none" stroke-linecap="round">'
+      + '<circle cx="0" cy="22" r="24" fill="#FFF"/>'
+      + '<circle cx="-8" cy="18" r="2.5" fill="' + col + '" stroke="none"/><circle cx="8" cy="18" r="2.5" fill="' + col + '" stroke="none"/>'
+      + '<ellipse cx="0" cy="30" rx="5" ry="' + (mouthH * 0.6).toFixed(1) + '" fill="' + acc + '" stroke="none"/>'
+      + '<line x1="0" y1="46" x2="0" y2="108"/>'
+      + '<line x1="0" y1="66" x2="-40" y2="' + (52 - wave).toFixed(1) + '"/>'
+      + '<line x1="0" y1="66" x2="44" y2="' + (46 + wave).toFixed(1) + '" stroke="' + acc + '"/>'
+      + '<line x1="0" y1="108" x2="-26" y2="152"/><line x1="0" y1="108" x2="26" y2="152"/>'
+      + '</g></svg>';
+  }
+  if (tipo === 'gameshow-palitos' || tipo === 'sitcom-balcao' || tipo === 'tribunal-madeira') {
+    var c1 = (tipo === 'tribunal-madeira') ? '#D97706' : '#38BDF8';
+    var c2 = (tipo === 'tribunal-madeira') ? '#FEF3C7' : '#F43F5E';
+    return '<svg viewBox="0 0 300 170" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(80,' + (24 + bob).toFixed(1) + ')">'
+      + '<circle cx="0" cy="24" r="20" fill="#FDBA74" stroke="#111" stroke-width="3"/>'
+      + '<circle cx="-6" cy="21" r="2.5" fill="#111"/><circle cx="6" cy="21" r="2.5" fill="#111"/>'
+      + '<ellipse cx="0" cy="32" rx="4.5" ry="' + (mouthH * 0.55).toFixed(1) + '" fill="#111"/>'
+      + '<rect x="-20" y="46" width="40" height="44" rx="10" fill="' + c1 + '" stroke="#111" stroke-width="3"/>'
+      + '</g>'
+      + '<g transform="translate(220,' + (24 - bob).toFixed(1) + ')">'
+      + '<circle cx="0" cy="24" r="20" fill="#FDE68A" stroke="#111" stroke-width="3"/>'
+      + '<circle cx="-6" cy="21" r="2.5" fill="#111"/><circle cx="6" cy="21" r="2.5" fill="#111"/>'
+      + '<path d="M-6 31 Q0 37 6 31" fill="none" stroke="#111" stroke-width="2.5"/>'
+      + '<rect x="-20" y="46" width="40" height="44" rx="10" fill="' + c2 + '" stroke="#111" stroke-width="3"/>'
+      + '</g>'
+      + '<rect x="18" y="108" width="264" height="50" rx="8" fill="#78350F" stroke="#111" stroke-width="3"/>'
+      + '</svg>';
+  }
+  if (tipo === 'tela-mascote') {
+    return '<svg viewBox="0 0 220 180" style="width:100%;height:100%;display:block">'
+      + '<g transform="translate(110,' + (24 + bob).toFixed(1) + ')">'
+      + '<line x1="0" y1="0" x2="0" y2="20" stroke="#34D399" stroke-width="4"/><circle cx="0" cy="0" r="7" fill="#34D399"/>'
+      + '<rect x="-42" y="20" width="84" height="62" rx="16" fill="#E2E8F0" stroke="#0F172A" stroke-width="4"/>'
+      + '<rect x="-30" y="32" width="60" height="36" rx="8" fill="#0F172A"/>'
+      + '<ellipse cx="-14" cy="48" rx="6" ry="' + blink + '" fill="#34D399"/><ellipse cx="14" cy="48" rx="6" ry="' + blink + '" fill="#34D399"/>'
+      + '<path d="M-10 58 Q0 ' + (62 + mouthH).toFixed(1) + ' 10 58" fill="none" stroke="#34D399" stroke-width="3" stroke-linecap="round"/>'
+      + '<rect x="-30" y="86" width="60" height="44" rx="12" fill="#38BDF8" stroke="#0F172A" stroke-width="4"/>'
+      + '<line x1="30" y1="96" x2="58" y2="' + (76 + wave * 0.6).toFixed(1) + '" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>'
+      + '</g></svg>';
+  }
+  // Boneco 2D padrão (quarto-lilas, boneco-2d-versatil, aula-animada, historinha-boneco, cabecas-cinzas, variedades-pop)
+  var shirt = (tipo === 'quarto-lilas-redondo') ? '#7C3AED' : (tipo === 'aula-animada') ? '#FACC15' : (tipo === 'historinha-boneco') ? '#F97316' : (tipo === 'cabecas-cinzas-cama') ? '#64748B' : '#2563EB';
+  var skin = (tipo === 'cabecas-cinzas-cama') ? '#CBD5E1' : '#FDBA74';
+  return '<svg viewBox="0 0 220 190" style="width:100%;height:100%;display:block">'
+    + '<g transform="translate(110,' + (30 + bob).toFixed(1) + ')">'
+    + '<line x1="-12" y1="96" x2="-14" y2="132" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>'
+    + '<line x1="12" y1="96" x2="14" y2="132" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>'
+    + '<rect x="-24" y="48" width="48" height="52" rx="14" fill="' + shirt + '" stroke="#1E293B" stroke-width="4"/>'
+    + '<line x1="-24" y1="60" x2="-48" y2="' + (74 - wave * 0.4).toFixed(1) + '" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>'
+    + '<line x1="24" y1="60" x2="52" y2="' + (40 + wave * 0.6).toFixed(1) + '" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>'
+    + '<circle cx="0" cy="18" r="28" fill="' + skin + '" stroke="#1E293B" stroke-width="4"/>'
+    + '<path d="M-26 10 Q0 -20 26 10 Q14 -6 0 -4 Q-14 -6 -26 10 Z" fill="#1E293B"/>'
+    + '<ellipse cx="-9" cy="16" rx="3.5" ry="' + blink + '" fill="#1E293B"/><ellipse cx="9" cy="16" rx="3.5" ry="' + blink + '" fill="#1E293B"/>'
+    + '<ellipse cx="0" cy="30" rx="6" ry="' + (mouthH * 0.65).toFixed(1) + '" fill="#1E293B"/>'
+    + '</g></svg>';
+}
+
 function renderCaptions(t) {
   const box = document.getElementById('captionBox');
   if (!CAP_CHUNKS.length) { box.style.display = 'none'; return; }
@@ -2068,9 +2254,10 @@ window.__renderAt = function(t) {
         <div style="font-size:17px;font-weight:800;color:#64748B;letter-spacing:3px;text-transform:uppercase">\${esc(cena.rotulo)}</div>
         <div style="margin-top:6px;font-size:50px;font-weight:900;color:#111;line-height:1.05;letter-spacing:-1px">\${esc(cena.titulo)}</div>
       </div>
-      <div style="position:absolute;left:86px;right:86px;top:370px;height:360px;background:#2B4BFF;border-radius:30px;padding:28px;box-shadow:0 28px 56px rgba(43,75,255,0.34);transform:scale(\${0.75 + 0.25*bounce});opacity:\${enterP};display:flex;flex-direction:column;justify-content:space-between">
+      <div style="position:absolute;left:86px;right:86px;top:370px;height:360px;background:#2B4BFF;border-radius:30px;padding:24px;box-shadow:0 28px 56px rgba(43,75,255,0.34);transform:scale(\${0.75 + 0.25*bounce});opacity:\${enterP};display:flex;flex-direction:column;justify-content:space-between">
         <div style="display:flex;justify-content:flex-end"><span style="background:#111;color:#FFF;padding:8px 16px;border-radius:999px;font-size:20px;font-weight:900">\${esc(cena.palavraChave || 'NOVO')}</span></div>
-        <div style="font-size:28px;font-weight:800;color:#FFF;line-height:1.25">\${esc(cena.apoio || cena.titulo)}</div>
+        <div style="height:175px">\${desenharCenarioCgn('passo-leve-card', t)}</div>
+        <div style="font-size:24px;font-weight:800;color:#FFF;line-height:1.2">\${esc(cena.apoio || cena.titulo)}</div>
       </div>
       <div style="position:absolute;left:0;right:0;top:768px;display:flex;justify-content:center;gap:14px;opacity:\${enterP}">
         <span style="width:24px;height:24px;border-radius:999px;background:#EF4444;border:3px solid #111"></span>
@@ -2178,17 +2365,9 @@ window.__renderAt = function(t) {
 
   // ===================== ILHA ISOMÉTRICA (BLOCOS 3D) =====================
   else if (tpl === 'ilha-isometrica') {
-    const rise = easeOutBack(localT / 0.65);
     txt.innerHTML = \`
-      <div style="position:absolute;left:50%;top:500px;width:360px;height:360px;transform:translate(-50%,-15%) rotateX(55deg) rotateZ(45deg);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;opacity:\${enterP}">
-        <div style="background:#93C5FD;border-radius:10px;box-shadow:8px 8px 0 #3B82F6;transform:translateZ(\${(rise*20).toFixed(0)}px)"></div>
-        <div style="background:#C4B5FD;border-radius:10px;box-shadow:8px 8px 0 #6366F1"></div>
-        <div style="background:#A7F3D0;border-radius:10px;box-shadow:8px 8px 0 #10B981"></div>
-        <div style="background:#FDE68A;border-radius:10px;box-shadow:8px 8px 0 #F59E0B"></div>
-        <div style="background:#6366F1;border-radius:10px;box-shadow:12px 12px 0 #312E81"></div>
-        <div style="background:#FBCFE8;border-radius:10px;box-shadow:8px 8px 0 #EC4899"></div>
-      </div>
-      <div style="position:absolute;left:46px;right:46px;top:140px;background:#FFF;border-radius:22px;padding:26px;box-shadow:0 18px 40px rgba(30,41,59,0.14);border-bottom:6px solid #6366F1;opacity:\${enterP}">
+      <div style="position:absolute;left:0;right:0;bottom:205px;height:480px;opacity:\${enterP}">\${desenharCenarioCgn('ilha-isometrica', t)}</div>
+      <div style="position:absolute;left:46px;right:46px;top:135px;background:#FFF;border-radius:22px;padding:26px;box-shadow:0 18px 40px rgba(30,41,59,0.14);border-bottom:6px solid #6366F1;opacity:\${enterP}">
         <div style="font-size:18px;font-weight:900;color:#6366F1;letter-spacing:1.5px">🏙️ \${esc(cena.palavraChave || cena.rotulo)}</div>
         <div style="margin-top:8px;font-size:38px;font-weight:900;color:#0F172A;line-height:1.14">\${esc(cena.titulo)}</div>
       </div>\`;
@@ -2526,10 +2705,10 @@ window.__renderAt = function(t) {
 
   // ===================== +35 ESTILOS RESTANTES DA GALERIA =====================
   else if (tpl === 'tribunal-madeira') {
-    txt.innerHTML = \`<div style="position:absolute;inset:24px;border:10px solid #78350F;border-radius:12px;pointer-events:none"></div><div style="position:absolute;left:56px;right:56px;top:210px;background:#3E2216;border:3px solid #D97706;border-radius:16px;padding:30px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.45);opacity:\${enterP}"><div style="display:inline-block;background:#D97706;color:#1C0F0A;padding:6px 18px;border-radius:6px;font-weight:900;font-size:18px;letter-spacing:2px">⚖️ CASO #0\${sceneIdx+1} · \${esc(cena.rotulo)}</div><div style="margin-top:18px;font-family:Georgia,serif;font-size:44px;font-weight:900;color:#FEF3C7;line-height:1.12">\${esc(cena.titulo)}</div>\${cena.apoio ? \`<div style="margin-top:16px;font-size:22px;color:#FDE68A">\${esc(cena.apoio)}</div>\` : ''}</div>\`;
+    txt.innerHTML = \`<div style="position:absolute;inset:24px;border:10px solid #78350F;border-radius:12px;pointer-events:none"></div><div style="position:absolute;left:0;right:0;bottom:215px;height:340px;opacity:\${enterP}">\${desenharCenarioCgn('tribunal-madeira', t)}</div><div style="position:absolute;left:56px;right:56px;top:145px;background:#3E2216;border:3px solid #D97706;border-radius:16px;padding:26px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,0.45);opacity:\${enterP}"><div style="display:inline-block;background:#D97706;color:#1C0F0A;padding:6px 18px;border-radius:6px;font-weight:900;font-size:18px;letter-spacing:2px">⚖️ CASO #0\${sceneIdx+1} · \${esc(cena.rotulo)}</div><div style="margin-top:14px;font-family:Georgia,serif;font-size:38px;font-weight:900;color:#FEF3C7;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'sitcom-balcao') {
-    txt.innerHTML = \`<div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.08) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,0.08) 2px,transparent 2px);background-size:46px 46px;z-index:-1"></div><div style="position:absolute;left:46px;right:46px;top:170px;background:#FFFBEB;border:6px solid #134E4A;border-radius:20px;padding:30px;box-shadow:12px 12px 0 #F43F5E;opacity:\${enterP}"><span style="background:#F43F5E;color:#FFF;padding:5px 14px;border-radius:99px;font-weight:900;font-size:17px">☕ ON AIR · \${esc(cena.rotulo)}</span><div style="margin-top:14px;font-size:44px;font-weight:900;color:#134E4A;line-height:1.1">\${esc(cena.titulo)}</div>\${cena.apoio ? \`<div style="margin-top:14px;font-size:22px;color:#0F766E;font-weight:700">\${esc(cena.apoio)}</div>\` : ''}</div>\`;
+    txt.innerHTML = \`<div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.08) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,0.08) 2px,transparent 2px);background-size:46px 46px;z-index:-1"></div><div style="position:absolute;left:0;right:0;bottom:215px;height:350px;opacity:\${enterP}">\${desenharCenarioCgn('sitcom-balcao', t)}</div><div style="position:absolute;left:46px;right:46px;top:140px;background:#FFFBEB;border:6px solid #134E4A;border-radius:20px;padding:26px;box-shadow:12px 12px 0 #F43F5E;opacity:\${enterP}"><span style="background:#F43F5E;color:#FFF;padding:5px 14px;border-radius:99px;font-weight:900;font-size:17px">☕ ON AIR · \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:38px;font-weight:900;color:#134E4A;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'computador-retro') {
     txt.innerHTML = \`<div style="position:absolute;left:40px;right:40px;top:185px;background:#C0C0C0;border:4px solid #FFF;border-right-color:#404040;border-bottom-color:#404040;box-shadow:10px 10px 0 rgba(0,0,0,0.35);opacity:\${enterP}"><div style="background:#000080;color:#FFF;padding:10px 14px;display:flex;justify-content:space-between;font-family:monospace;font-weight:900;font-size:18px"><span>🖥️ C:\\CGN\\\${esc(cena.rotulo)}.EXE</span><span>_ □ ✕</span></div><div style="padding:26px"><div style="font-family:monospace;font-size:38px;font-weight:900;color:#000;line-height:1.15">\${esc(cena.titulo)}</div>\${cena.apoio ? \`<div style="margin-top:14px;font-family:monospace;font-size:21px;color:#262626">\${esc(cena.apoio)}</div>\` : ''}</div></div>\`;
@@ -2687,25 +2866,24 @@ window.__renderAt = function(t) {
     txt.innerHTML = \`\${foto}<div style="position:absolute;left:48px;right:48px;top:240px;text-align:center;opacity:\${enterP}"><div style="font-family:Georgia,serif;font-style:italic;font-size:22px;color:#EAB308">\${esc(cena.rotulo)}</div><div style="margin-top:14px;font-family:Georgia,serif;font-size:48px;font-weight:900;color:#FAF6F0;line-height:1.1">\${esc(cena.titulo)}</div>\${cena.apoio ? \`<div style="margin-top:18px;font-size:23px;color:#D6CFC2">\${esc(cena.apoio)}</div>\` : ''}</div>\`;
   }
 
-  // ===================== +40 ÚLTIMOS ESTILOS (VERSÕES 2.5D / SVG LEVES) =====================
+  // ===================== +40 ÚLTIMOS ESTILOS (VERSÕES 2.5D / SVG LEVES COM BONEQUINHOS!) =====================
   else if (tpl === 'quintal-3d-sabado') {
-    txt.innerHTML = \`<div style="position:absolute;bottom:0;left:0;right:0;height:36%;background:linear-gradient(180deg,#22C55E,#15803D)"></div><div style="position:absolute;top:95px;right:54px;width:96px;height:96px;border-radius:99px;background:#FDE047;box-shadow:0 0 40px #FDE047"></div><div style="position:absolute;left:44px;right:44px;top:230px;background:#FFF;border-radius:24px;padding:30px;box-shadow:0 20px 44px rgba(20,83,45,0.22);border-bottom:8px solid #16A34A;opacity:\${enterP}"><span style="background:#F59E0B;color:#FFF;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🌳 \${esc(cena.rotulo)}</span><div style="margin-top:14px;font-size:42px;font-weight:900;color:#14532D;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;inset:0;top:440px;opacity:\${enterP}">\${desenharCenarioCgn('quintal-3d-sabado', t)}</div><div style="position:absolute;left:42px;right:42px;top:125px;background:#FFF;border-radius:24px;padding:28px;box-shadow:0 20px 44px rgba(20,83,45,0.22);border-bottom:8px solid #16A34A;opacity:\${enterP}"><span style="background:#F59E0B;color:#FFF;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🌳 \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:38px;font-weight:900;color:#14532D;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'diorama-papel') {
-    txt.innerHTML = \`<div style="position:absolute;bottom:0;left:0;right:0;height:30%;background:#A16207;clip-path:polygon(0 30%,35% 0,70% 25%,100% 5%,100% 100%,0 100%)"></div><div style="position:absolute;left:44px;right:44px;top:200px;background:#FAF3E7;border-radius:16px;padding:30px;box-shadow:0 18px 0 #D6C3A5,0 26px 40px rgba(0,0,0,0.22);opacity:\${enterP}"><div style="font-size:17px;font-weight:900;color:#B45309">✂️ DIORAMA · \${esc(cena.rotulo)}</div><div style="margin-top:12px;font-family:Georgia,serif;font-size:42px;font-weight:900;color:#292018;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:0;right:0;bottom:205px;height:420px;opacity:\${enterP}">\${desenharCenarioCgn('diorama-papel', t)}</div><div style="position:absolute;left:44px;right:44px;top:135px;background:#FAF3E7;border-radius:16px;padding:28px;box-shadow:0 16px 0 #D6C3A5,0 24px 40px rgba(0,0,0,0.2);opacity:\${enterP}"><div style="font-size:17px;font-weight:900;color:#B45309">✂️ DIORAMA · \${esc(cena.rotulo)}</div><div style="margin-top:10px;font-family:Georgia,serif;font-size:38px;font-weight:900;color:#292018;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'maquete-terra') {
-    txt.innerHTML = \`<div style="position:absolute;bottom:0;left:0;right:0;height:26%;background:#78350F;border-top:24px solid #16A34A"></div><div style="position:absolute;left:44px;right:44px;top:200px;background:#FFF;border-radius:20px;padding:30px;box-shadow:0 18px 36px rgba(0,0,0,0.16);opacity:\${enterP}"><span style="background:#15803D;color:#FFF;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🏔️ \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:42px;font-weight:900;color:#1E293B;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:0;right:0;bottom:205px;height:420px;opacity:\${enterP}">\${desenharCenarioCgn('diorama-papel', t)}</div><div style="position:absolute;left:44px;right:44px;top:140px;background:#FFF;border-radius:20px;padding:28px;box-shadow:0 18px 36px rgba(0,0,0,0.16);opacity:\${enterP}"><span style="background:#15803D;color:#FFF;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🏔️ \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:38px;font-weight:900;color:#1E293B;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'cidade-3d-pintada') {
-    txt.innerHTML = \`<div style="position:absolute;bottom:0;left:0;right:0;height:32%;display:flex;align-items:flex-end;gap:8px;padding:0 18px"><div style="flex:1;height:140px;background:#F43F5E;border-radius:12px 12px 0 0"></div><div style="flex:1.2;height:185px;background:#8B5CF6;border-radius:12px 12px 0 0"></div><div style="flex:1;height:125px;background:#0EA5E9;border-radius:12px 12px 0 0"></div></div><div style="position:absolute;left:44px;right:44px;top:175px;background:#FFF;border-radius:22px;padding:28px;box-shadow:0 16px 36px rgba(59,7,100,0.18);opacity:\${enterP}"><span style="background:#E11D48;color:#FFF;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🏘️ \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:42px;font-weight:900;color:#3B0764;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:0;right:0;bottom:205px;height:520px;opacity:\${enterP}">\${desenharCenarioCgn('cidade-3d-pintada', t)}</div><div style="position:absolute;left:42px;right:42px;top:125px;background:#FFF;border-radius:22px;padding:26px;box-shadow:0 16px 36px rgba(59,7,100,0.18);opacity:\${enterP}"><span style="background:#E11D48;color:#FFF;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🏘️ \${esc(cena.rotulo)}</span><div style="margin-top:10px;font-size:38px;font-weight:900;color:#3B0764;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'casa-boneca-estrada') {
-    const busX = Math.round(((t * 140) % 180) - 40);
-    txt.innerHTML = \`<div style="position:absolute;bottom:0;left:0;right:0;height:30%;background:#16A34A;border-top:22px solid #334155"></div><div style="position:absolute;bottom:235px;left:\${80+busX}px;width:240px;height:96px;background:#FACC15;border-radius:16px;border:5px solid #0F172A;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#0F172A">🚌 ESCOLAR</div><div style="position:absolute;left:42px;right:42px;top:145px;background:#0F172A;color:#FACC15;border-radius:18px;padding:26px;text-align:center;opacity:\${enterP}"><div style="font-size:42px;font-weight:900;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:0;right:0;bottom:205px;height:480px;opacity:\${enterP}">\${desenharCenarioCgn('casa-boneca-estrada', t)}</div><div style="position:absolute;left:42px;right:42px;top:135px;background:#0F172A;color:#FACC15;border-radius:18px;padding:26px;text-align:center;opacity:\${enterP}"><div style="font-size:40px;font-weight:900;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'ilha-lowpoly') {
-    txt.innerHTML = \`<div style="position:absolute;bottom:195px;left:50%;width:320px;height:160px;transform:translateX(-50%);background:#10B981;clip-path:polygon(15% 40%,50% 0,88% 35%,100% 70%,60% 100%,20% 95%,0 70%);box-shadow:0 24px 40px rgba(0,0,0,0.2)"></div><div style="position:absolute;left:44px;right:44px;top:155px;background:#FFF;border-radius:20px;padding:28px;box-shadow:0 16px 36px rgba(15,23,42,0.16);opacity:\${enterP}"><span style="background:#0F172A;color:#34D399;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🏝️ LOW-POLY · \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:42px;font-weight:900;color:#0F172A;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:0;right:0;bottom:205px;height:460px;opacity:\${enterP}">\${desenharCenarioCgn('ilha-lowpoly', t)}</div><div style="position:absolute;left:44px;right:44px;top:140px;background:#FFF;border-radius:20px;padding:28px;box-shadow:0 16px 36px rgba(15,23,42,0.16);opacity:\${enterP}"><span style="background:#0F172A;color:#34D399;padding:5px 14px;border-radius:99px;font-size:16px;font-weight:900">🏝️ LOW-POLY · \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:38px;font-weight:900;color:#0F172A;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'comercial-3d-produto') {
     txt.innerHTML = \`<div style="position:absolute;left:50%;bottom:235px;width:360px;height:90px;transform:translateX(-50%);border-radius:999px;background:radial-gradient(ellipse,#A855F7,transparent 70%);opacity:0.65"></div><div style="position:absolute;left:46px;right:46px;top:220px;background:#18181B;border:2px solid #A855F7;border-radius:24px;padding:34px;text-align:center;box-shadow:0 0 50px rgba(168,85,247,0.3);opacity:\${enterP}"><span style="background:#A855F7;color:#FFF;padding:6px 16px;border-radius:99px;font-size:17px;font-weight:900">📦 \${esc(cena.rotulo)}</span><div style="margin-top:16px;font-size:46px;font-weight:900;color:#FFF;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
@@ -2728,28 +2906,26 @@ window.__renderAt = function(t) {
     txt.innerHTML = \`<div style="position:absolute;left:44px;right:44px;top:170px;background:#1F2937;border:5px solid #F43F5E;padding:28px;box-shadow:8px 8px 0 #F43F5E;opacity:\${enterP}"><div style="font-family:monospace;font-size:18px;color:#FDA4AF;font-weight:900">🧬 PIXEL SCAN · \${esc(cena.rotulo)}</div><div style="margin-top:14px;font-family:monospace;font-size:40px;font-weight:900;color:#FFF;line-height:1.14">\${esc(cena.titulo)}</div><div style="margin-top:16px;display:flex;gap:8px"><div style="flex:1;height:14px;background:#F43F5E"></div><div style="flex:1;height:14px;background:#38BDF8"></div><div style="flex:1;height:14px;background:#FACC15"></div></div></div>\`;
   }
   else if (tpl === 'palito-faz-tudo') {
-    const wave = Math.sin(t * 7) * 18;
-    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}"><circle cx="150" cy="640" r="28" fill="none" stroke="#0F172A" stroke-width="8"/><line x1="150" y1="668" x2="150" y2="780" stroke="#0F172A" stroke-width="8"/><line x1="150" y1="700" x2="210" y2="\${(670+wave).toFixed(0)}" stroke="#EF4444" stroke-width="8"/><line x1="150" y1="700" x2="95" y2="\${(720-wave).toFixed(0)}" stroke="#0F172A" stroke-width="8"/><line x1="150" y1="780" x2="115" y2="855" stroke="#0F172A" stroke-width="8"/><line x1="150" y1="780" x2="185" y2="855" stroke="#0F172A" stroke-width="8"/></svg>\`;
-    txt.innerHTML = \`<div style="position:absolute;left:46px;right:46px;top:160px;background:#FFF;border:4px solid #0F172A;border-radius:20px;padding:28px;box-shadow:10px 10px 0 #0F172A;opacity:\${enterP}"><span style="background:#EF4444;color:#FFF;padding:5px 14px;border-radius:99px;font-size:17px;font-weight:900">🏃 \${esc(cena.rotulo)}</span><div style="margin-top:14px;font-size:42px;font-weight:900;color:#0F172A;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:50%;bottom:215px;width:360px;height:360px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('palito-faz-tudo', t)}</div><div style="position:absolute;left:46px;right:46px;top:140px;background:#FFF;border:4px solid #0F172A;border-radius:20px;padding:26px;box-shadow:10px 10px 0 #0F172A;opacity:\${enterP}"><span style="background:#EF4444;color:#FFF;padding:5px 14px;border-radius:99px;font-size:17px;font-weight:900">🏃 \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:38px;font-weight:900;color:#0F172A;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'palito-comodo-quente') {
     const temp = 28 + Math.round(enterP * 18);
-    txt.innerHTML = \`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#7C2D12,#EA580C 60%,#FACC15)"></div><div style="position:absolute;left:46px;right:46px;top:190px;background:rgba(28,15,10,0.85);border:4px solid #FACC15;border-radius:20px;padding:30px;opacity:\${enterP}"><div style="font-size:20px;font-weight:900;color:#FACC15">🔥 \${temp}°C · \${esc(cena.rotulo)}</div><div style="margin-top:14px;font-size:44px;font-weight:900;color:#FFF;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#7C2D12,#EA580C 60%,#FACC15)"></div><div style="position:absolute;left:50%;bottom:215px;width:360px;height:360px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('palito-comodo-quente', t)}</div><div style="position:absolute;left:46px;right:46px;top:145px;background:rgba(28,15,10,0.85);border:4px solid #FACC15;border-radius:20px;padding:26px;opacity:\${enterP}"><div style="font-size:20px;font-weight:900;color:#FACC15">🔥 \${temp}°C · \${esc(cena.rotulo)}</div><div style="margin-top:12px;font-size:40px;font-weight:900;color:#FFF;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'gameshow-palitos') {
-    txt.innerHTML = \`<div style="position:absolute;left:44px;right:44px;top:170px;background:#312E81;border:5px solid #FACC15;border-radius:22px;padding:30px;text-align:center;box-shadow:0 0 40px rgba(250,204,21,0.3);opacity:\${enterP}"><span style="background:#EC4899;color:#FFF;padding:6px 18px;border-radius:99px;font-size:18px;font-weight:900">🏆 ROUND 0\${sceneIdx+1}</span><div style="margin-top:16px;font-size:46px;font-weight:900;color:#FFF;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:0;right:0;bottom:210px;height:360px;opacity:\${enterP}">\${desenharCenarioCgn('gameshow-palitos', t)}</div><div style="position:absolute;left:44px;right:44px;top:135px;background:#312E81;border:5px solid #FACC15;border-radius:22px;padding:26px;text-align:center;box-shadow:0 0 40px rgba(250,204,21,0.3);opacity:\${enterP}"><span style="background:#EC4899;color:#FFF;padding:6px 18px;border-radius:99px;font-size:18px;font-weight:900">🏆 ROUND 0\${sceneIdx+1}</span><div style="margin-top:14px;font-size:40px;font-weight:900;color:#FFF;line-height:1.1">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'palco-papel-palito') {
-    txt.innerHTML = \`<div style="position:absolute;top:0;left:0;right:0;height:80px;background:#DC2626;border-bottom:8px solid #991B1B"></div><div style="position:absolute;left:46px;right:46px;top:210px;background:#FFF;border:3px solid #1C1917;border-radius:16px;padding:30px;box-shadow:0 16px 32px rgba(0,0,0,0.12);opacity:\${enterP}"><div style="font-size:18px;font-weight:900;color:#DC2626">🎭 \${esc(cena.rotulo)}</div><div style="margin-top:12px;font-size:42px;font-weight:900;color:#1C1917;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;top:0;left:0;right:0;height:80px;background:#DC2626;border-bottom:8px solid #991B1B"></div><div style="position:absolute;left:50%;bottom:215px;width:360px;height:350px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('palco-papel-palito', t)}</div><div style="position:absolute;left:46px;right:46px;top:145px;background:#FFF;border:3px solid #1C1917;border-radius:16px;padding:26px;box-shadow:0 16px 32px rgba(0,0,0,0.12);opacity:\${enterP}"><div style="font-size:18px;font-weight:900;color:#DC2626">🎭 \${esc(cena.rotulo)}</div><div style="margin-top:10px;font-size:38px;font-weight:900;color:#1C1917;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'quarto-lilas-redondo') {
-    txt.innerHTML = \`<div style="position:absolute;left:48px;right:48px;top:210px;background:#FFF;border-radius:30px;padding:32px;box-shadow:0 18px 36px rgba(124,58,237,0.18);opacity:\${enterP}"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><span style="width:42px;height:42px;border-radius:99px;background:#7C3AED;display:inline-flex;align-items:center;justify-content:center;font-size:22px">💜</span><span style="font-size:18px;font-weight:900;color:#7C3AED">\${esc(cena.rotulo)}</span></div><div style="font-size:42px;font-weight:900;color:#3B0764;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:50%;bottom:210px;width:380px;height:360px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('quarto-lilas-redondo', t)}</div><div style="position:absolute;left:48px;right:48px;top:145px;background:#FFF;border-radius:30px;padding:28px;box-shadow:0 18px 36px rgba(124,58,237,0.18);opacity:\${enterP}"><div style="font-size:18px;font-weight:900;color:#7C3AED">💜 \${esc(cena.rotulo)}</div><div style="margin-top:10px;font-size:38px;font-weight:900;color:#3B0764;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'cabecas-cinzas-cama') {
-    txt.innerHTML = \`<div style="position:absolute;left:48px;right:48px;top:220px;background:#1E293B;border:2px solid #475569;border-radius:28px;padding:34px;text-align:center;opacity:\${enterP}"><div style="font-size:18px;color:#94A3B8;font-weight:800">🛏️ 03:00 AM · \${esc(cena.rotulo)}</div><div style="margin-top:14px;font-size:44px;font-weight:900;color:#E2E8F0;line-height:1.14">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:50%;bottom:210px;width:360px;height:350px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('cabecas-cinzas-cama', t)}</div><div style="position:absolute;left:48px;right:48px;top:145px;background:#1E293B;border:2px solid #475569;border-radius:28px;padding:28px;text-align:center;opacity:\${enterP}"><div style="font-size:18px;color:#94A3B8;font-weight:800">🛏️ 03:00 AM · \${esc(cena.rotulo)}</div><div style="margin-top:10px;font-size:38px;font-weight:900;color:#E2E8F0;line-height:1.14">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'boneco-2d-versatil') {
-    txt.innerHTML = \`<div style="position:absolute;left:46px;right:46px;top:200px;background:#FFF;border-left:10px solid #2563EB;border-radius:18px;padding:30px;box-shadow:0 16px 34px rgba(37,99,235,0.14);opacity:\${enterP}"><span style="background:#DBEAFE;color:#1D4ED8;padding:5px 14px;border-radius:99px;font-size:17px;font-weight:900">🧍 \${esc(cena.rotulo)}</span><div style="margin-top:14px;font-size:42px;font-weight:900;color:#1E3A8A;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:50%;bottom:210px;width:380px;height:360px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('boneco-2d-versatil', t)}</div><div style="position:absolute;left:46px;right:46px;top:140px;background:#FFF;border-left:10px solid #2563EB;border-radius:18px;padding:26px;box-shadow:0 16px 34px rgba(37,99,235,0.14);opacity:\${enterP}"><span style="background:#DBEAFE;color:#1D4ED8;padding:5px 14px;border-radius:99px;font-size:17px;font-weight:900">🧍 \${esc(cena.rotulo)}</span><div style="margin-top:12px;font-size:38px;font-weight:900;color:#1E3A8A;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'um-lugar-dia-passando') {
     const skys = ['linear-gradient(180deg,#F59E0B,#FDE68A)','linear-gradient(180deg,#0284C7,#7DD3FC)','linear-gradient(180deg,#7C2D12,#FB923C)','linear-gradient(180deg,#090D1F,#1E1B4B)'];
@@ -2804,13 +2980,13 @@ window.__renderAt = function(t) {
     txt.innerHTML = \`<div style="position:absolute;left:46px;right:46px;top:155px;opacity:\${enterP}"><div style="font-size:18px;font-weight:900;color:#22C55E">📊 \${esc(cena.rotulo)}</div><div style="margin-top:10px;font-size:42px;font-weight:900;color:#FFF;line-height:1.1">\${esc(cena.titulo)}</div></div><div style="position:absolute;left:56px;right:56px;bottom:235px;height:240px;display:flex;align-items:flex-end;gap:18px">\${hs.map((h,k)=>\`<div style="flex:1;height:\${h*2.2}px;background:\${['#38BDF8','#818CF8','#F59E0B','#22C55E'][k]};border-radius:10px 10px 0 0"></div>\`).join('')}</div>\`;
   }
   else if (tpl === 'historinha-boneco') {
-    txt.innerHTML = \`<div style="position:absolute;bottom:0;left:0;right:0;height:24%;background:#86EFAC"></div><div style="position:absolute;left:46px;right:46px;top:190px;background:#FFF;border:4px solid #D97706;border-radius:28px;padding:30px;box-shadow:0 16px 32px rgba(120,53,15,0.14);opacity:\${enterP}"><div style="font-size:18px;font-weight:900;color:#D97706">📚 ERA UMA VEZ · \${esc(cena.rotulo)}</div><div style="margin-top:12px;font-family:Georgia,serif;font-size:42px;font-weight:900;color:#78350F;line-height:1.14">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;bottom:0;left:0;right:0;height:24%;background:#86EFAC"></div><div style="position:absolute;left:50%;bottom:205px;width:360px;height:350px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('historinha-boneco', t)}</div><div style="position:absolute;left:46px;right:46px;top:140px;background:#FFF;border:4px solid #D97706;border-radius:28px;padding:26px;box-shadow:0 16px 32px rgba(120,53,15,0.14);opacity:\${enterP}"><div style="font-size:18px;font-weight:900;color:#D97706">📚 ERA UMA VEZ · \${esc(cena.rotulo)}</div><div style="margin-top:10px;font-family:Georgia,serif;font-size:38px;font-weight:900;color:#78350F;line-height:1.14">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'aula-animada') {
-    txt.innerHTML = \`<div style="position:absolute;left:46px;right:46px;top:185px;border:3px solid #FACC15;border-radius:20px;padding:32px;background:rgba(255,255,255,0.08);opacity:\${enterP}"><span style="background:#FACC15;color:#0F4C5C;padding:5px 14px;border-radius:99px;font-size:17px;font-weight:900">🎓 AULA 0\${sceneIdx+1}</span><div style="margin-top:16px;font-size:44px;font-weight:900;color:#FFF;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:50%;bottom:205px;width:360px;height:350px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('aula-animada', t)}</div><div style="position:absolute;left:46px;right:46px;top:140px;border:3px solid #FACC15;border-radius:20px;padding:28px;background:rgba(255,255,255,0.08);opacity:\${enterP}"><span style="background:#FACC15;color:#0F4C5C;padding:5px 14px;border-radius:99px;font-size:17px;font-weight:900">🎓 AULA 0\${sceneIdx+1}</span><div style="margin-top:14px;font-size:38px;font-weight:900;color:#FFF;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'tela-mascote') {
-    txt.innerHTML = \`<div style="position:absolute;left:46px;right:46px;top:195px;background:#312E81;border:3px solid #34D399;border-radius:24px;padding:30px;opacity:\${enterP}"><div style="font-size:52px;line-height:1;margin-bottom:10px">🤖</div><div style="font-size:17px;font-weight:900;color:#34D399">\${esc(cena.rotulo)}</div><div style="margin-top:10px;font-size:42px;font-weight:900;color:#FFF;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
+    txt.innerHTML = \`<div style="position:absolute;left:50%;bottom:210px;width:360px;height:340px;transform:translateX(-50%);opacity:\${enterP}">\${desenharCenarioCgn('tela-mascote', t)}</div><div style="position:absolute;left:46px;right:46px;top:140px;background:#312E81;border:3px solid #34D399;border-radius:24px;padding:26px;opacity:\${enterP}"><div style="font-size:17px;font-weight:900;color:#34D399">🤖 \${esc(cena.rotulo)}</div><div style="margin-top:10px;font-size:38px;font-weight:900;color:#FFF;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
   }
   else if (tpl === 'isometrico-25d') {
     txt.innerHTML = \`<div style="position:absolute;left:54px;right:54px;top:220px;background:#17203A;border:3px solid #A855F7;border-radius:22px;padding:32px;transform:perspective(700px) rotateY(-10deg) rotateX(6deg);box-shadow:18px 18px 0 rgba(168,85,247,0.35);opacity:\${enterP}"><div style="font-size:17px;font-weight:900;color:#C4B5FD">🧊 2.5D · \${esc(cena.rotulo)}</div><div style="margin-top:12px;font-size:42px;font-weight:900;color:#FFF;line-height:1.12">\${esc(cena.titulo)}</div></div>\`;
