@@ -331,6 +331,55 @@ const THEMES = {
     badgeBg: '#DC2626', badgeText: '#FFFFFF', capBg: 'rgba(17, 17, 17, 0.90)', capText: '#FFFFFF',
     capActiveBg: '#DC2626', capActiveText: '#FFFFFF', sourceColor: '#334155', photoFilter: 'contrast(1.05) saturate(1.08)',
     dark: false
+  },
+  // ==================== 8 ESTILOS CRIATIVOS (CRIADOR PRO) ====================
+  'apresentador-2d': {
+    bg: '#0F172A', paper: '#1E293B', ink: '#F8FAFC', accent: '#38BDF8', accentText: '#0B1120',
+    badgeBg: '#0284C7', badgeText: '#FFFFFF', capBg: 'rgba(15, 23, 42, 0.92)', capText: '#F8FAFC',
+    capActiveBg: '#38BDF8', capActiveText: '#0B1120', sourceColor: '#94A3B8', photoFilter: 'contrast(1.06)',
+    dark: true, criativo: true
+  },
+  'antes-depois': {
+    bg: '#18181B', paper: '#27272A', ink: '#FAFAFA', accent: '#F97316', accentText: '#FFFFFF',
+    badgeBg: '#F97316', badgeText: '#FFFFFF', capBg: 'rgba(12, 12, 14, 0.92)', capText: '#FFFFFF',
+    capActiveBg: '#F97316', capActiveText: '#FFFFFF', sourceColor: '#D4D4D8', photoFilter: 'contrast(1.08)',
+    dark: true, criativo: true
+  },
+  'cinematico-escuro': {
+    bg: '#090707', paper: '#171210', ink: '#FBF1E6', accent: '#F59E0B', accentText: '#140C05',
+    badgeBg: '#B45309', badgeText: '#FFFBEB', capBg: 'rgba(9, 7, 7, 0.88)', capText: '#FBF1E6',
+    capActiveBg: '#F59E0B', capActiveText: '#140C05', sourceColor: '#D6C7B2', photoFilter: 'contrast(1.18) brightness(0.76) sepia(0.18)',
+    dark: true, criativo: true
+  },
+  'comercial-vitrine': {
+    bg: '#2A0A14', paper: '#FFF7ED', ink: '#FFF7ED', accent: '#FBBF24', accentText: '#2A0A14',
+    badgeBg: '#FBBF24', badgeText: '#2A0A14', capBg: 'rgba(30, 6, 14, 0.92)', capText: '#FFF7ED',
+    capActiveBg: '#FBBF24', capActiveText: '#2A0A14', sourceColor: '#FDE68A', photoFilter: 'contrast(1.08) saturate(1.12)',
+    dark: true, criativo: true
+  },
+  'lista-placar': {
+    bg: '#1B0F33', paper: '#29174B', ink: '#FFF6EC', accent: '#FF5B3A', accentText: '#FFFFFF',
+    badgeBg: '#FF5B3A', badgeText: '#FFFFFF', capBg: 'rgba(18, 9, 36, 0.92)', capText: '#FFF6EC',
+    capActiveBg: '#FFD23F', capActiveText: '#1B0F33', sourceColor: '#E9D5FF', photoFilter: 'contrast(1.08)',
+    dark: true, criativo: true
+  },
+  'lousa-desenho': {
+    bg: '#143D36', paper: '#1B4D44', ink: '#F5F1E4', accent: '#FFD966', accentText: '#143D36',
+    badgeBg: '#FFD966', badgeText: '#143D36', capBg: 'rgba(10, 34, 30, 0.92)', capText: '#F5F1E4',
+    capActiveBg: '#FFD966', capActiveText: '#143D36', sourceColor: '#D1FAE5', photoFilter: 'grayscale(0.3) contrast(1.12)',
+    dark: true, criativo: true
+  },
+  'poster-manifesto': {
+    bg: '#F3EAD6', paper: '#181818', ink: '#181818', accent: '#E11D48', accentText: '#FFFFFF',
+    badgeBg: '#181818', badgeText: '#F3EAD6', capBg: 'rgba(20, 20, 20, 0.92)', capText: '#F3EAD6',
+    capActiveBg: '#E11D48', capActiveText: '#FFFFFF', sourceColor: '#181818', photoFilter: 'grayscale(1) contrast(1.25)',
+    dark: false, criativo: true
+  },
+  'retro-vhs': {
+    bg: '#090916', paper: '#13132B', ink: '#E2E8F0', accent: '#22D3EE', accentText: '#090916',
+    badgeBg: '#EC4899', badgeText: '#FFFFFF', capBg: 'rgba(8, 8, 22, 0.92)', capText: '#E2E8F0',
+    capActiveBg: '#22D3EE', capActiveText: '#090916', sourceColor: '#67E8F9', photoFilter: 'contrast(1.18) saturate(1.28)',
+    dark: true, criativo: true
   }
 };
 
@@ -437,6 +486,32 @@ function renderBackground(t, cena, localT) {
   } else if (tpl === 'editorial') {
     bg.style.background = '#F2EFE7';
     bg.innerHTML = \`<div style="position:absolute;top:0;left:0;right:0;height:14px;background:#DC2626"></div>\`;
+  } else if (tpl === 'apresentador-2d') {
+    bg.style.background = 'radial-gradient(circle at 30% 25%, #1E3A5F 0%, #0B1120 100%)';
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(56,189,248,0.12) 1.5px,transparent 0);background-size:28px 28px"></div>\`;
+  } else if (tpl === 'antes-depois') {
+    bg.style.background = '#18181B';
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#1F1F23 0%,#1F1F23 48%,#29160B 52%,#18181B 100%)"></div>\`;
+  } else if (tpl === 'cinematico-escuro') {
+    bg.style.background = 'radial-gradient(circle at 50% 85%, #451A03 0%, #090707 62%)';
+    bg.innerHTML = \`<div style="position:absolute;top:0;left:0;right:0;height:78px;background:#000;z-index:4"></div><div style="position:absolute;bottom:0;left:0;right:0;height:78px;background:#000;z-index:4"></div>\`;
+  } else if (tpl === 'comercial-vitrine') {
+    bg.style.background = 'radial-gradient(ellipse at 50% 18%, #7F1D1D 0%, #2A0A14 58%, #13040A 100%)';
+    bg.innerHTML = \`<div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:560px;height:680px;background:radial-gradient(ellipse at top, rgba(251,191,36,0.28), transparent 70%)"></div>\`;
+  } else if (tpl === 'lista-placar') {
+    const shift = (cena.idx % 2 === 0 ? -10 : 10);
+    bg.style.background = '#1B0F33';
+    bg.innerHTML = \`<div style="position:absolute;left:-120px;right:-120px;top:\${340 + cena.idx * 45}px;height:220px;background:#FF5B3A;opacity:0.22;transform:rotate(\${shift}deg)"></div>\`;
+  } else if (tpl === 'lousa-desenho') {
+    bg.style.background = 'radial-gradient(circle at 50% 40%, #1B5248 0%, #10332D 100%)';
+    bg.innerHTML = \`<div style="position:absolute;inset:18px;border:10px solid #6B4423;border-radius:10px;opacity:0.75"></div>\`;
+  } else if (tpl === 'poster-manifesto') {
+    const inv = cena.idx % 2 === 1;
+    bg.style.background = inv ? '#E11D48' : '#F3EAD6';
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,0.09) 1.2px,transparent 0);background-size:14px 14px"></div>\`;
+  } else if (tpl === 'retro-vhs') {
+    bg.style.background = 'radial-gradient(circle at 50% 35%, #1E1B4B 0%, #090916 100%)';
+    bg.innerHTML = \`<div style="position:absolute;inset:0;background-image:repeating-linear-gradient(to bottom,rgba(255,255,255,0.04) 0px,rgba(255,255,255,0.04) 2px,transparent 2px,transparent 6px)"></div>\`;
   } else {
     // jornal-anotado
     bg.style.background = \`radial-gradient(circle at 50% 40%, #9E8C79 0%, #6D5D4E 100%)\`;
@@ -467,7 +542,10 @@ window.__renderAt = function(t) {
 
   const sourceBar = document.getElementById('sourceBar');
   sourceBar.style.color = T.sourceColor;
-  document.getElementById('sourceLeft').textContent = 'FONTE: ' + (cena.fonte || CFG.fonte || 'CENTRAL GOIANO').toUpperCase();
+  document.getElementById('sourceLeft').textContent = T.criativo
+    ? (CFG.palavraDirect ? ('COMENTE: ' + CFG.palavraDirect.toUpperCase()) : (CFG.editoria || 'ESTÚDIO CRIADOR'))
+    : ('FONTE: ' + (cena.fonte || CFG.fonte || 'CENTRAL GOIANO').toUpperCase());
+  document.getElementById('sourceRight').textContent = CFG.perfilHandle || '@CENTRALGOIANO';
 
   renderBackground(t, cena, localT);
 
@@ -722,7 +800,7 @@ window.__renderAt = function(t) {
   }
 
   // ===================== TEMPLATE 6: REPORTAGEM EDITORIAL (CGN PRIME) =====================
-  else {
+  else if (tpl === 'editorial') {
     const zoom = 1.03 + localP * 0.14;
     if (imgUri) {
       hero.innerHTML = \`
@@ -742,6 +820,228 @@ window.__renderAt = function(t) {
           \${esc(cena.titulo)}
         </div>
         \${cena.apoio ? \`<div style="margin-top:12px;font-family:'Inter',sans-serif;font-weight:700;font-size:22px;line-height:1.32;color:#334155">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  // ===================== CRIATIVO 1: APRESENTADOR 2D NO CANTO =====================
+  else if (tpl === 'apresentador-2d') {
+    const mouthOpen = 4 + Math.abs(Math.sin(t * 15)) * 12;
+    const blink = (t % 3.6) > 3.45 ? 1 : 9;
+    const bob = Math.sin(t * 4.5) * 6;
+    const armRot = Math.sin(t * 5.2) * 14;
+    const boardY = 128 + (1 - enterP) * 35;
+
+    hero.innerHTML = \`
+      <div style="position:absolute;left:36px;right:36px;top:\${boardY}px;background:#1E293B;border:3px solid #38BDF8;
+        border-radius:22px;padding:24px;box-shadow:0 22px 48px rgba(0,0,0,0.45);opacity:\${enterP}">
+        \${imgUri ? \`<div style="height:310px;border-radius:14px;overflow:hidden;margin-bottom:18px"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;transform:scale(\${(1+localP*0.1).toFixed(3)})" /></div>\` : ''}
+        <div style="display:inline-block;background:#38BDF8;color:#0B1120;font-family:'Anton',sans-serif;font-size:34px;padding:4px 16px;border-radius:8px;margin-bottom:12px">
+          \${esc(cena.palavraChave || cena.rotulo)}
+        </div>
+        <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:34px;line-height:1.18;color:#F8FAFC">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:10px;font-size:22px;font-weight:600;color:#CBD5E1;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+
+    // Boneco 2D animado no canto inferior direito
+    svg.innerHTML = \`
+      <svg width="240" height="280" viewBox="0 0 240 280" style="position:absolute;right:16px;bottom:220px;filter:drop-shadow(0 14px 24px rgba(0,0,0,0.45))">
+        <g transform="translate(0,\${bob.toFixed(1)})">
+          <path d="M 48 265 Q 52 178 120 178 Q 188 178 192 265 Z" fill="#2563EB" stroke="#93C5FD" stroke-width="4" />
+          <g transform="rotate(\${armRot.toFixed(1)} 65 215)">
+            <path d="M 65 215 Q 25 190 22 152" fill="none" stroke="#FBBF24" stroke-width="18" stroke-linecap="round" />
+            <circle cx="22" cy="146" r="13" fill="#FDE68A" />
+          </g>
+          <rect x="103" y="148" width="34" height="34" rx="12" fill="#FDE68A" />
+          <circle cx="120" cy="108" r="54" fill="#FDE68A" stroke="#F59E0B" stroke-width="3" />
+          <path d="M 68 95 Q 72 44 120 44 Q 168 44 172 95 Q 145 76 120 78 Q 92 76 68 95 Z" fill="#1E293B" />
+          <ellipse cx="100" cy="104" rx="6" ry="\${blink}" fill="#0F172A" />
+          <ellipse cx="140" cy="104" rx="6" ry="\${blink}" fill="#0F172A" />
+          <ellipse cx="120" cy="130" rx="14" ry="\${mouthOpen.toFixed(1)}" fill="#991B1B" />
+        </g>
+      </svg>
+    \`;
+  }
+
+  // ===================== CRIATIVO 2: ANTES & DEPOIS / TELA DIVIDIDA =====================
+  else if (tpl === 'antes-depois') {
+    const sweepP = easeOutCubic((localT - 0.35) / 0.55);
+    txt.innerHTML = \`
+      <div style="position:absolute;left:38px;right:38px;top:138px;height:360px;background:#27272A;border-radius:20px;
+        padding:28px;border:2px solid #3F3F46;opacity:\${enterP};display:flex;flex-direction:column;justify-content:center">
+        <div style="display:inline-block;align-self:flex-start;background:#52525B;color:#E4E4E7;padding:5px 14px;border-radius:6px;font-weight:900;font-size:18px;margin-bottom:14px">
+          ✕ ANTES / ERRO COMUM
+        </div>
+        <div style="font-family:'Inter',sans-serif;font-weight:800;font-size:32px;line-height:1.2;color:#A1A1AA;text-decoration:line-through">
+          \${esc(cena.apoio || cena.titulo)}
+        </div>
+      </div>
+      <div style="position:absolute;left:38px;right:38px;top:528px;height:410px;background:linear-gradient(135deg,#EA580C,#F97316);
+        border-radius:20px;padding:28px;box-shadow:0 22px 48px rgba(234,88,12,0.35);
+        transform:translateX(\${((1 - sweepP) * -680).toFixed(1)}px);display:flex;flex-direction:column;justify-content:center">
+        <div style="display:inline-block;align-self:flex-start;background:#18181B;color:#FDBA74;padding:5px 14px;border-radius:6px;font-weight:900;font-size:18px;margin-bottom:14px">
+          ✓ DEPOIS / JEITO CERTO
+        </div>
+        <div style="font-family:'Anton',sans-serif;font-size:48px;line-height:1.06;color:#FFFFFF;text-transform:uppercase">
+          \${esc(cena.palavraChave || 'A VIRADA')}
+        </div>
+        <div style="margin-top:12px;font-family:'Inter',sans-serif;font-weight:800;font-size:28px;line-height:1.22;color:#FFF7ED">
+          \${esc(cena.titulo)}
+        </div>
+      </div>
+    \`;
+  }
+
+  // ===================== CRIATIVO 3: CINEMÁTICO ESCURO =====================
+  else if (tpl === 'cinematico-escuro') {
+    if (imgUri) {
+      hero.innerHTML = \`
+        <div style="position:absolute;inset:78px 0;overflow:hidden;opacity:\${(0.42 * enterP).toFixed(2)}">
+          <img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter};transform:scale(\${(1.04 + localP * 0.14).toFixed(3)})" />
+        </div>
+      \`;
+    }
+    // Floating amber embers
+    let sparks = '';
+    for (let s = 0; s < 14; s++) {
+      const sx = (s * 57 + 40) % 680;
+      const sy = 1150 - (((t * (45 + (s % 5) * 18)) + s * 90) % 980);
+      const sr = 2 + (s % 3) * 1.6;
+      sparks += \`<circle cx="\${sx}" cy="\${sy.toFixed(1)}" r="\${sr}" fill="#F59E0B" opacity="0.55" />\`;
+    }
+    svg.innerHTML = \`<svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">\${sparks}</svg>\`;
+    txt.innerHTML = \`
+      <div style="position:absolute;left:52px;right:52px;top:360px;text-align:center;opacity:\${enterP};transform:translateY(\${((1-enterP)*28).toFixed(1)}px)">
+        <div style="font-family:'Courier Prime',monospace;font-size:20px;letter-spacing:0.25em;color:#F59E0B;margin-bottom:22px;text-transform:uppercase">
+          — \${esc(cena.palavraChave || cena.rotulo)} —
+        </div>
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:50px;line-height:1.16;color:#FBF1E6;text-shadow:0 10px 30px rgba(0,0,0,0.75)">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:22px;font-family:'Inter',sans-serif;font-weight:600;font-size:24px;line-height:1.35;color:#FDE68A;opacity:0.9">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  // ===================== CRIATIVO 4: COMERCIAL / VITRINE =====================
+  else if (tpl === 'comercial-vitrine') {
+    const floatY = Math.sin(t * 3.5) * 10;
+    const badgeRot = Math.sin(t * 5) * 5;
+    hero.innerHTML = imgUri ? \`
+      <div style="position:absolute;left:70px;right:70px;top:\${155 + floatY}px;height:440px;border-radius:24px;overflow:hidden;
+        border:4px solid #FBBF24;box-shadow:0 30px 60px rgba(0,0,0,0.65);opacity:\${enterP}">
+        <img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter};transform:scale(\${(1.02 + localP*0.1).toFixed(3)})" />
+      </div>
+    \` : '';
+    const precoTxt = CFG.preco || cena.numero || (cena.idx === cena.total - 1 ? 'APROVEITE!' : '');
+    txt.innerHTML = \`
+      \${precoTxt ? \`
+        <div style="position:absolute;right:48px;top:128px;background:#FBBF24;color:#2A0A14;padding:12px 22px;border-radius:14px;
+          font-family:'Anton',sans-serif;font-size:38px;box-shadow:0 14px 30px rgba(0,0,0,0.45);
+          transform:rotate(\${(-6 + badgeRot).toFixed(1)}deg) scale(\${popP.toFixed(3)})">
+          \${esc(precoTxt)}
+        </div>\` : ''}
+      <div style="position:absolute;left:44px;right:44px;top:\${imgUri ? 635 : 340}px;text-align:center;opacity:\${enterP}">
+        <div style="font-family:'Anton',sans-serif;font-size:52px;line-height:1.05;color:#FBBF24;text-transform:uppercase">
+          \${esc(cena.palavraChave || cena.rotulo)}
+        </div>
+        <div style="margin-top:12px;font-family:'Playfair Display',serif;font-weight:800;font-size:34px;line-height:1.18;color:#FFF7ED">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:10px;font-size:22px;font-weight:600;color:#FDE68A">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  // ===================== CRIATIVO 5: LISTA / PLACAR DINÂMICO =====================
+  else if (tpl === 'lista-placar') {
+    const numStr = String(cena.idx + 1).padStart(2, '0');
+    txt.innerHTML = \`
+      <div style="position:absolute;left:36px;top:125px;font-family:'Anton',sans-serif;font-size:190px;line-height:0.85;
+        color:#FFD23F;text-shadow:10px 10px 0px #FF5B3A;opacity:\${enterP};transform:scale(\${popP.toFixed(3)})">
+        \${numStr}
+      </div>
+      \${imgUri ? \`<div style="position:absolute;right:38px;top:145px;width:270px;height:220px;border-radius:18px;overflow:hidden;border:4px solid #FFD23F;box-shadow:0 16px 34px rgba(0,0,0,0.4);opacity:\${enterP}"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover" /></div>\` : ''}
+      <div style="position:absolute;left:38px;right:38px;top:\${415 + (1 - enterP) * 40}px;background:#29174B;border:3px solid #FF5B3A;
+        border-radius:22px;padding:30px;box-shadow:0 20px 44px rgba(0,0,0,0.45);opacity:\${enterP}">
+        <div style="display:inline-block;background:#FF5B3A;color:#FFF;padding:5px 16px;border-radius:8px;font-weight:900;font-size:20px;margin-bottom:14px">
+          \${esc(cena.palavraChave || ('ITEM ' + numStr))}
+        </div>
+        <div style="font-family:'Inter',sans-serif;font-weight:900;font-size:38px;line-height:1.16;color:#FFF6EC">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:14px;font-size:24px;font-weight:600;color:#E9D5FF;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  // ===================== CRIATIVO 6: LOUSA / DESENHO À MÃO =====================
+  else if (tpl === 'lousa-desenho') {
+    const drawP = easeOutCubic((localT - 0.2) / 0.65);
+    svg.innerHTML = \`
+      <svg width="\${WIDTH}" height="\${HEIGHT}" viewBox="0 0 \${WIDTH} \${HEIGHT}">
+        <path d="M 76 520 Q 360 505 644 524" fill="none" stroke="#FFD966" stroke-width="6" stroke-linecap="round"
+          stroke-dasharray="580" stroke-dashoffset="\${(580 * (1 - drawP)).toFixed(1)}" />
+        <rect x="64" y="555" width="592" height="330" rx="18" fill="none" stroke="rgba(245,241,228,0.5)" stroke-width="4" stroke-dasharray="14 10" />
+      </svg>
+    \`;
+    txt.innerHTML = \`
+      \${imgUri ? \`<div style="position:absolute;left:110px;right:110px;top:142px;height:255px;border-radius:12px;overflow:hidden;border:4px dashed #FFD966;opacity:\${enterP}"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter}" /></div>\` : ''}
+      <div style="position:absolute;left:70px;right:70px;top:\${imgUri ? 420 : 280}px;text-align:center;opacity:\${enterP}">
+        <div style="font-family:'Anton',sans-serif;font-size:52px;color:#FFD966;letter-spacing:0.03em">
+          \${esc(cena.palavraChave || cena.rotulo)}
+        </div>
+      </div>
+      <div style="position:absolute;left:92px;right:92px;top:585px;opacity:\${enterP}">
+        <div style="font-family:'Caveat',cursive;font-weight:700;font-size:48px;line-height:1.12;color:#F5F1E4">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:16px;font-family:'Inter',sans-serif;font-weight:700;font-size:23px;color:#A7F3D0;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  // ===================== CRIATIVO 7: PÔSTER / MANIFESTO =====================
+  else if (tpl === 'poster-manifesto') {
+    const inv = cena.idx % 2 === 1;
+    const fg = inv ? '#F3EAD6' : '#181818';
+    const hiBg = inv ? '#181818' : '#E11D48';
+    const hiFg = '#F3EAD6';
+    txt.innerHTML = \`
+      <div style="position:absolute;left:36px;right:36px;top:145px;opacity:\${enterP};transform:scale(\${(0.95 + enterP * 0.05).toFixed(3)})">
+        <div style="display:inline-block;background:\${hiBg};color:\${hiFg};font-family:'Anton',sans-serif;font-size:58px;line-height:1.0;padding:8px 20px;margin-bottom:18px;text-transform:uppercase">
+          \${esc(cena.palavraChave || cena.rotulo)}
+        </div>
+        <div style="font-family:'Anton',sans-serif;font-size:66px;line-height:1.02;color:\${fg};text-transform:uppercase;letter-spacing:-0.01em">
+          \${esc(cena.titulo)}
+        </div>
+        \${imgUri ? \`<div style="margin-top:22px;height:250px;overflow:hidden;border:5px solid \${fg}"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter}" /></div>\` : ''}
+        \${cena.apoio ? \`<div style="margin-top:18px;font-family:'Inter',sans-serif;font-weight:900;font-size:25px;color:\${fg};opacity:0.9">\${esc(cena.apoio)}</div>\` : ''}
+      </div>
+    \`;
+  }
+
+  // ===================== CRIATIVO 8: RETRÔ VHS / 8-BITS =====================
+  else {
+    const secStr = String(Math.floor(t)).padStart(2, '0');
+    const frmStr = String(Math.floor((t % 1) * 24)).padStart(2, '0');
+    txt.innerHTML = \`
+      <div style="position:absolute;left:42px;top:116px;font-family:'Courier Prime',monospace;font-size:22px;color:#22D3EE;font-weight:700">
+        ● REC 00:\${secStr}:\${frmStr}
+      </div>
+      \${imgUri ? \`<div style="position:absolute;left:42px;right:42px;top:162px;height:370px;border:4px solid #22D3EE;box-shadow:8px 8px 0px #EC4899;overflow:hidden;opacity:\${enterP}"><img src="\${imgUri}" style="width:100%;height:100%;object-fit:cover;filter:\${T.photoFilter};transform:scale(\${(1.03+localP*0.1).toFixed(3)})" /></div>\` : ''}
+      <div style="position:absolute;left:42px;right:42px;top:\${imgUri ? 570 : 310}px;background:#13132B;border:3px solid #EC4899;
+        box-shadow:8px 8px 0px #22D3EE;padding:26px;opacity:\${enterP}">
+        <div style="font-family:'Courier Prime',monospace;font-size:24px;color:#22D3EE;font-weight:700;margin-bottom:10px">
+          &gt; \${esc(cena.palavraChave || cena.rotulo)}
+        </div>
+        <div style="font-family:'Anton',sans-serif;font-size:44px;line-height:1.08;color:#FFFFFF;text-shadow:3px 0 #EC4899, -3px 0 #22D3EE">
+          \${esc(cena.titulo)}
+        </div>
+        \${cena.apoio ? \`<div style="margin-top:12px;font-family:'Courier Prime',monospace;font-size:21px;color:#E2E8F0;line-height:1.3">\${esc(cena.apoio)}</div>\` : ''}
       </div>
     \`;
   }
@@ -807,6 +1107,9 @@ async function executarRenderMotion(job) {
       template: payload.template || 'jornal-anotado',
       editoria: payload.editoria || 'CENTRAL GOIANO',
       fonte: payload.fonte || 'Central Goiano',
+      preco: payload.preco || '',
+      palavraDirect: payload.palavraDirect || '',
+      perfilHandle: payload.perfilHandle || '@CENTRALGOIANO',
       duration: totalDuration,
       imageDataUri,
       words,
