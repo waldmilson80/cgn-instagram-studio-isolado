@@ -9,7 +9,7 @@ const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fet
 
 const WIDTH = 720;
 const HEIGHT = 1280;
-const FPS = 20;
+const FPS = 15;
 const TV_CGN_ORIGIN = 'https://gentle-darkness-0c27.centralgoiano.workers.dev';
 const TV_CGN_CAMADAS = {
   corpo: TV_CGN_ORIGIN + '/img/tv-cgn-corpo-limpo.png',
@@ -3436,7 +3436,7 @@ async function executarRenderMotion(job) {
       '-map', '0:v:0',
       '-map', '1:a:0',
       '-c:v', 'libx264',
-      '-preset', 'veryfast',
+      '-preset', 'ultrafast',
       '-crf', '22',
       '-pix_fmt', 'yuv420p',
       '-c:a', 'aac',
@@ -3463,15 +3463,17 @@ async function executarRenderMotion(job) {
     for (let f = 0; f < totalFrames; f++) {
       const tSec = f / FPS;
       await page.evaluate((ts) => window.__renderAt(ts), tSec);
-      const jpegBuf = await page.screenshot({ type: 'jpeg', quality: 86 });
+      const jpegBuf = await page.screenshot({ type: 'jpeg', quality: 80 });
       if (!ff.stdin.write(jpegBuf)) {
         await new Promise((r) => ff.stdin.once('drain', r));
       }
       const pct = 25 + Math.round((f / totalFrames) * 62);
+      if (pct > job.progresso) {
+        job.progresso = pct;
+        job.etapa = `Renderizando vídeo (${f}/${totalFrames} quadros)...`;
+      }
       if (pct >= ultimoReport + 12) {
         ultimoReport = pct;
-        job.progresso = pct;
-        job.etapa = `Renderizando quadros (${f}/${totalFrames})...`;
         notificarWorkerStatus(workerUrl, jobId, {
           status: 'renderizando',
           progresso: pct,
