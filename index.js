@@ -184,6 +184,7 @@ DIRETRIZES OBRIGATÓRIAS DE QUALIDADE E FORMATO:
 2. Desenvolva bem a matéria preservando nomes, locais e detalhes relevantes: escreva de 4 a 6 parágrafos claros e equilibrados (entre 700 e 1.550 caracteres no corpo principal, mantendo o texto total sempre abaixo de 2.050 caracteres para nunca cortar no Instagram).
 3. Separe OBRIGATORIAMENTE cada parágrafo com UMA linha em branco (duas quebras de linha) para a leitura ficar limpa e bonita no Instagram.
 4. Na linha de hashtags, coloque #CentralGoiano #Noticias seguido de 3 hashtags dinâmicas e exatas correspondentes à CIDADE real da matéria (se houver) e ao TEMA específico. NUNCA coloque #Catalao se a matéria for de outra cidade.
+5. Antes do rodapé obrigatório, quando o tema NÃO for trágico (morte, crime grave ou acidente fatal), inclua em uma linha separada UMA pergunta jornalística breve e sóbria relacionada ao tema para estimular a participação dos leitores nos comentários (sem emojis e sem tom apelativo).
 
 ESTRUTURA OBRIGATÓRIA DO RODAPÉ (deixe uma linha em branco antes e entre cada bloco):
 Para mais informações, acesse: www.centralgoiano.com.br
