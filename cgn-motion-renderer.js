@@ -303,6 +303,9 @@ function construirHtmlRenderer(config) {
 
 <script>
 const CFG = ${safeJson};
+const WIDTH = ${WIDTH};
+const HEIGHT = ${HEIGHT};
+const FPS = ${FPS};
 
 const THEMES = {
   'jornal-anotado': {
