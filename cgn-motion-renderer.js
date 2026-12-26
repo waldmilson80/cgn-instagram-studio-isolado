@@ -3441,6 +3441,7 @@ async function executarRenderMotion(job) {
     }
 
     // Spawn FFmpeg receiving raw JPEG frames + audio MP3 (+ trilha sonora opcional)
+    const durStr = totalDuration.toFixed(2);
     const ffArgs = temBgm ? [
       '-y',
       '-hide_banner',
@@ -3451,7 +3452,7 @@ async function executarRenderMotion(job) {
       '-i', '-',
       '-i', audioPath,
       '-i', bgmPath,
-      '-filter_complex', '[1:a]dynaudnorm=f=150:g=15,volume=1.08[vox];[2:a]equalizer=f=2200:t=q:w=1.2:g=-7,volume=0.17[bgm];[vox][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]',
+      '-filter_complex', `[1:a]dynaudnorm=f=150:g=15,volume=1.08,apad=whole_dur=${durStr}[vox];[2:a]equalizer=f=2200:t=q:w=1.2:g=-7,volume=0.17[bgm];[vox][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]`,
       '-map', '0:v:0',
       '-map', '[aout]',
       '-c:v', 'libx264',
@@ -3461,8 +3462,8 @@ async function executarRenderMotion(job) {
       '-c:a', 'aac',
       '-b:a', '128k',
       '-ar', '44100',
+      '-t', durStr,
       '-movflags', '+faststart',
-      '-shortest',
       mp4Path
     ] : [
       '-y',
@@ -3482,30 +3483,47 @@ async function executarRenderMotion(job) {
       '-c:a', 'aac',
       '-b:a', '128k',
       '-ar', '44100',
-      '-af', 'dynaudnorm=f=150:g=15',
+      '-af', `dynaudnorm=f=150:g=15,apad=whole_dur=${durStr}`,
+      '-t', durStr,
       '-movflags', '+faststart',
-      '-shortest',
       mp4Path
     ];
 
     const ff = spawn(ffmpegPath, ffArgs);
     let ffErr = '';
+    let ffClosed = false;
+    ff.stdin.on('error', () => { ffClosed = true; });
+    ff.stdin.on('close', () => { ffClosed = true; });
     ff.stderr.on('data', (d) => { ffErr += d.toString(); });
     const ffDone = new Promise((resolve, reject) => {
       ff.on('close', (code) => {
+        ffClosed = true;
         if (code === 0) resolve();
         else reject(new Error(`FFmpeg falhou (código ${code}): ${ffErr.slice(0, 300)}`));
       });
-      ff.on('error', reject);
+      ff.on('error', (e) => { ffClosed = true; reject(e); });
     });
 
     let ultimoReport = 25;
     for (let f = 0; f < totalFrames; f++) {
+      if (ffClosed || ff.stdin.destroyed) break;
       const tSec = f / FPS;
       await page.evaluate((ts) => window.__renderAt(ts), tSec);
       const jpegBuf = await page.screenshot({ type: 'jpeg', quality: 80 });
+      if (ffClosed || ff.stdin.destroyed) break;
       if (!ff.stdin.write(jpegBuf)) {
-        await new Promise((r) => ff.stdin.once('drain', r));
+        await new Promise((resolve) => {
+          const onDone = () => {
+            ff.stdin.removeListener('drain', onDone);
+            ff.stdin.removeListener('close', onDone);
+            ff.stdin.removeListener('error', onDone);
+            resolve();
+          };
+          ff.stdin.once('drain', onDone);
+          ff.stdin.once('close', onDone);
+          ff.stdin.once('error', onDone);
+          setTimeout(onDone, 15000);
+        });
       }
       const pct = 25 + Math.round((f / totalFrames) * 62);
       if (pct > job.progresso) {
