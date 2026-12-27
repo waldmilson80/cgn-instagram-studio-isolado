@@ -24,16 +24,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 335
     steps:
-      - name: Baixar script da Grade 24h
+      - name: Baixar script da Programação CGN 24h
         uses: actions/checkout@v4
 
-      - name: Instalar FFmpeg e yt-dlp
+      - name: Instalar Xvfb, Openbox, PulseAudio, FFmpeg e Chromium limpo
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          python3 -m pip install -q -U yt-dlp
+          sudo apt-get install -y -qq xvfb openbox pulseaudio ffmpeg dbus-x11
+          python3 -m pip install -q playwright
+          python3 -m playwright install chromium
 
-      - name: Executar Grade TV 24h (Vídeos + Intervalos em Loop no YouTube)
+      - name: Executar Programação CGN 24h (Player YouTube + Intervalos em Loop)
         env:
           DUR_MIN: ${{ github.event.inputs.duracao_minutos || '305' }}
         run: python3 .github/scripts/cgn_grade_24h_runner.py
