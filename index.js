@@ -69,34 +69,41 @@ function detectarEditoriaNoticia(titulo, texto, categoriaManual) {
 
   // 3) Editorias temáticas específicas analisando primeiro o TÍTULO (nunca marca Política só porque citou "prefeitura" ou "governo"!)
   const regrasTitulo = [
-    { nome: 'ESPORTES', regex: /\b(crac|futebol|brasileirao|goianao|campeonato|selecao brasileira|atleta|esporte|esportes|estadio|jogador|libertadores|copa do brasil|vila nova|goias ec|atletico goianiense)\b/ },
-    { nome: 'EDUCAÇÃO', regex: /\b(educacao|escola|escolar|calendario escolar|ufcat|ufg|faculdade|universidade|enem|vestibular|professor|alunos|estudantes|ensino|sisu|prouni|seduc)\b/ },
-    { nome: 'SAÚDE', regex: /\b(saude|hospital|upa|santa casa|sus|medico|dengue|doenca|vacina|vacinacao|cirurgia|clinica|epidemia|hu-ufcat)\b/ },
-    { nome: 'TECNOLOGIA', regex: /\b(big tech|big techs|inteligencia artificial|soberania digital|iphone|android|whatsapp|instagram|tiktok|aplicativo|google|apple|samsung|tecnologia|ciberseguranca|golpe digital|chips de ia)\b/ },
-    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|pis|pasep|auxilio|calendario de pagamento|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|agronegocio|safra|mineracao|comercio|juros|selic|receita federal|imposto de renda|vagas de emprego|sine|concurso publico)\b/ },
-    { nome: 'UTILIDADE PÚBLICA', regex: /\b(falta de agua|saneago|equatorial|falhas de energia|queda de energia|alerta laranja|alerta vermelho|previsao do tempo|interdicao|transito|iptu|ipva|ponto facultativo|feriado)\b/ },
-    { nome: 'CULTURA', regex: /\b(serie|series|filme|filmes|documentario|cinebiografia|novela|netflix|globoplay|cinema|estreia|temporada|oscar|show|festival|teatro|livro|musica|legiao urbana|renato russo|album)\b/ },
-    { nome: 'FAMOSOS', regex: /\b(famoso|famosos|celebridade|cantor|cantora|sertanejo|influenciador|bbb|big brother|reality|virginia|ze felipe|gusttavo lima|anitta|neymar|apresentador|shakira|sabrina sato)\b/ },
-    { nome: 'CURIOSIDADES', regex: /\b(curiosidade|curiosidades|voce sabia|misterio|bizarro|raro|recorde|descoberta|astronomico|superlua|estrela|planeta|tubarao|bromelia|maquiagem|receita)\b/ },
-    { nome: 'POLÍTICA', regex: /\b(politica|politico|lula|bolsonaro|caiado|daniel vilela|gustavo sebba|eleicao|eleicoes|partido|pt|pl|bancada|camara|senado|stf|congresso|assembleia|alego|primeiro escalao|ministerio|ministro|deputado|senador|vereador|governador|presidente|prefeito)\b/ },
+    { nome: 'ESPORTES', regex: /\b(crac|futebol|brasileirao|goianao|campeonato|selecao brasileira|atleta|esporte|esportes|estadio|jogador|libertadores|copa do brasil|vila nova|goias ec|atletico goianiense|copa do mundo|olimpiadas|basquete|volei|ufc|formula 1)\b/ },
+    { nome: 'EDUCAÇÃO', regex: /\b(educacao|escola|escolar|calendario escolar|ufcat|ufg|faculdade|universidade|enem|vestibular|professor|alunos|estudantes|ensino|sisu|prouni|seduc|ifg|if goiano)\b/ },
+    { nome: 'SAÚDE', regex: /\b(saude|hospital|upa|santa casa|sus|medico|medicos|dengue|doenca|vacina|vacinacao|cirurgia|clinica|epidemia|hu-ufcat|alerta sanitario|mais medicos|tratamento)\b/ },
+    { nome: 'TECNOLOGIA', regex: /\b(big tech|big techs|inteligencia artificial|soberania digital|iphone|android|whatsapp|instagram|tiktok|aplicativo|google|apple|samsung|tecnologia|ciberseguranca|golpe digital|chips de ia|chatbot|chatbots|spacex)\b/ },
+    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|pis|pasep|auxilio|calendario de pagamento|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|agronegocio|safra|mineracao|comercio|juros|selic|receita federal|imposto de renda|vagas de emprego|sine|concurso publico|emprego|empregos)\b/ },
+    { nome: 'UTILIDADE PÚBLICA', regex: /\b(falta de agua|saneago|equatorial|falhas de energia|queda de energia|apagao|alerta laranja|alerta vermelho|previsao do tempo|onda de calor|calor extremo|interdicao|transito|iptu|ipva|ponto facultativo|feriado|feriados)\b/ },
+    { nome: 'CINEMA & TV', regex: /\b(estreia|estreias|star wars|narnia|harry potter|marvel|disney|netflix|hbo|max|prime video|globoplay|streaming|cinema|filme|filmes|serie|series|novela|novelas|remake|remakes|franquia|franquias|cinebiografia|cinebiografias|documentario|temporada|episodio|televisao|teledramaturgia|oscar|anime|one piece|bridgerton|avenida brasil)\b/ },
+    { nome: 'CULTURA', regex: /\b(show|shows|festival|teatro|livro|livros|musica|legiao urbana|renato russo|roupa nova|album|exposicao|cultura|cultural|patrimonio|museu|congadas)\b/ },
+    { nome: 'FAMOSOS', regex: /\b(famoso|famosos|celebridade|cantor|cantora|sertanejo|influenciador|bbb|big brother|reality|virginia|ze felipe|gusttavo lima|anitta|neymar|apresentador|shakira|sabrina sato|leonardo|simone mendes)\b/ },
+    { nome: 'CURIOSIDADES', regex: /\b(curiosidade|curiosidades|voce sabia|misterio|bizarro|raro|recorde|descoberta|astronomico|superlua|estrela|planeta|tubarao|bromelia|maquiagem|receita|dica|aprenda|saiba como)\b/ },
+    { nome: 'POLÍTICA', regex: /\b(politica|politico|lula|bolsonaro|caiado|daniel vilela|gustavo sebba|eleicao|eleicoes|partido|pt|pl|bancada|camara|senado|stf|congresso|assembleia|alego|primeiro escalao|ministerio|ministro|deputado|senador|vereador|governador|presidente|prefeito|posse)\b/ },
     { nome: 'CATALÃO', regex: /\b(catalao|catalano)\b/ },
-    { nome: 'GOIÁS', regex: /\b(goias|goiania|aparecida de goiania|anapolis|goiano|goiana)\b/ }
+    { nome: 'GOIÁS', regex: /\b(goias|goiania|aparecida de goiania|anapolis|goiano|goiana|jatai|rio verde|itumbiara|caldas novas|quirinopolis)\b/ }
   ];
 
   for (const r of regrasTitulo) {
     if (r.regex.test(tit)) return r.nome;
   }
 
-  // 4) Fallback pelo corpo do texto (somente se o título não definiu)
+  // 4) Fallback pelo corpo do texto (somente se o título não definiu — cobre Cinema & TV, Cultura, Tecnologia, Utilidade, etc.)
   const regrasCorpo = [
+    { nome: 'CINEMA & TV', regex: /\b(salas de cinema|plataformas de streaming|televisao aberta|teledramaturgia|netflix|hbo max|globoplay|disney|prime video|cinebiografia|franquia|remake|estreias|temporada|filme|serie|novela)\b/ },
     { nome: 'POLICIAL', regex: /\b(policia militar|policia civil|prf|corpo de bombeiros|homicidio|flagrante|mandado de prisao|operacao policial)\b/ },
-    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|salario minimo|inflacao|receita federal|imposto de renda|vagas de emprego)\b/ },
-    { nome: 'SAÚDE', regex: /\b(secretaria de saude|hospital|upa|sus|vacinacao|dengue)\b/ },
-    { nome: 'EDUCAÇÃO', regex: /\b(secretaria da educacao|rede estadual de ensino|ufcat|ufg|enem)\b/ },
-    { nome: 'ESPORTES', regex: /\b(campeonato|futebol|estadio|crac|goianao)\b/ },
+    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|salario minimo|inflacao|receita federal|imposto de renda|vagas de emprego|concurso publico)\b/ },
+    { nome: 'SAÚDE', regex: /\b(secretaria de saude|hospital|upa|sus|vacinacao|dengue|alerta sanitario)\b/ },
+    { nome: 'EDUCAÇÃO', regex: /\b(secretaria da educacao|rede estadual de ensino|ufcat|ufg|enem|vestibular)\b/ },
+    { nome: 'TECNOLOGIA', regex: /\b(inteligencia artificial|aplicativo|smartphone|ciberseguranca|streaming|tecnologia)\b/ },
+    { nome: 'UTILIDADE PÚBLICA', regex: /\b(saneago|equatorial|onda de calor|previsao do tempo|inmet|defesa civil)\b/ },
+    { nome: 'ESPORTES', regex: /\b(campeonato|futebol|estadio|crac|goianao|brasileirao)\b/ },
+    { nome: 'CULTURA', regex: /\b(musica|show|festival|teatro|literatura|livro|exposicao)\b/ },
+    { nome: 'FAMOSOS', regex: /\b(celebridade|influenciador|reality|cantor|cantora|atriz|ator)\b/ },
     { nome: 'CATALÃO', regex: /\b(catalao|sudeste goiano)\b/ },
     { nome: 'GOIÁS', regex: /\b(goias|goiania)\b/ },
-    { nome: 'POLÍTICA', regex: /\b(camara dos deputados|senado federal|stf|eleicoes|partido politico|primeiro escalao)\b/ }
+    { nome: 'POLÍTICA', regex: /\b(camara dos deputados|senado federal|stf|eleicoes|partido politico|primeiro escalao)\b/ },
+    { nome: 'BRASIL', regex: /\b(brasil|brasileiro|brasileiros|governo federal|brasilia)\b/ }
   ];
 
   for (const r of regrasCorpo) {
@@ -380,7 +387,7 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
           body { width: 1080px; height: 1380px; background-color: #1a1a1a; font-family: '${fontFamily}', Arial, sans-serif; overflow: hidden; position: relative; -webkit-font-smoothing: antialiased; }
           #cgn-card { position: relative; width: 1080px; height: 1380px; background-color: #1a1a1a; overflow: hidden; }
           .cgn-final-bg-wrapper { position: absolute; top: 0; left: 0; width: 1080px; height: 1380px; overflow: hidden; z-index: 1; background-color: #111111; }
-          .cgn-final-bg-wrapper img.bg-cover { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; filter: contrast(1.06) saturate(1.07); }
+          .cgn-final-bg-wrapper img.bg-cover { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transform: scale(1.05); transform-origin: center center; filter: contrast(1.06) saturate(1.07); }
           .cgn-final-bg-wrapper.is-wide img.bg-cover { filter: blur(28px) brightness(0.42) saturate(1.15); transform: scale(1.12); }
           .cgn-wide-fg { display: none; position: absolute; top: 175px; left: 0; width: 1080px; height: 640px; z-index: 2; align-items: center; justify-content: center; }
           .cgn-final-bg-wrapper.is-wide + .cgn-wide-fg { display: flex; }
