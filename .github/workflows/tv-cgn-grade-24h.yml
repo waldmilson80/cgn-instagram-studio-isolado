@@ -1,4 +1,4 @@
-name: TV CGN Grade 24h (Playlist YouTube + Intervalos)
+name: Programação CGN 24h (Playlist YouTube + Intervalos)
 
 on:
   schedule:
