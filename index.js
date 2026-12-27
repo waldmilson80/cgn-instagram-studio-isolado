@@ -73,7 +73,8 @@ function detectarEditoriaNoticia(titulo, texto, categoriaManual) {
     { nome: 'EDUCAÇÃO', regex: /\b(educacao|escola|escolar|calendario escolar|ufcat|ufg|faculdade|universidade|enem|vestibular|professor|alunos|estudantes|ensino|sisu|prouni|seduc|ifg|if goiano)\b/ },
     { nome: 'SAÚDE', regex: /\b(saude|hospital|upa|santa casa|sus|medico|medicos|dengue|doenca|vacina|vacinacao|cirurgia|clinica|epidemia|hu-ufcat|alerta sanitario|mais medicos|tratamento)\b/ },
     { nome: 'TECNOLOGIA', regex: /\b(big tech|big techs|inteligencia artificial|soberania digital|iphone|android|whatsapp|instagram|tiktok|aplicativo|google|apple|samsung|tecnologia|ciberseguranca|golpe digital|chips de ia|chatbot|chatbots|spacex)\b/ },
-    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|pis|pasep|auxilio|calendario de pagamento|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|agronegocio|safra|mineracao|comercio|juros|selic|receita federal|imposto de renda|vagas de emprego|sine|concurso publico|emprego|empregos)\b/ },
+    { nome: 'AGRONEGÓCIO', regex: /\b(agronegocio|agro|soja|milho|pecuaria|arroba do boi|gado|boi gordo|safra|safrinha|lavoura|fazenda|fazendeiro|produtor rural|terras agricolas|hectare|trator|colheitadeira|leite|suinocultura|avicultura|cafe|cana-de-acucar|cerrado|expo catalao|sindicato rural|faeg|senar|embrapa)\b/ },
+    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|pis|pasep|auxilio|calendario de pagamento|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|mineracao|comercio|juros|selic|receita federal|imposto de renda|vagas de emprego|sine|concurso publico|emprego|empregos)\b/ },
     { nome: 'UTILIDADE PÚBLICA', regex: /\b(falta de agua|saneago|equatorial|falhas de energia|queda de energia|apagao|alerta laranja|alerta vermelho|previsao do tempo|onda de calor|calor extremo|interdicao|transito|iptu|ipva|ponto facultativo|feriado|feriados)\b/ },
     { nome: 'CINEMA & TV', regex: /\b(estreia|estreias|star wars|narnia|harry potter|marvel|disney|netflix|hbo|max|prime video|globoplay|streaming|cinema|filme|filmes|serie|series|novela|novelas|remake|remakes|franquia|franquias|cinebiografia|cinebiografias|documentario|temporada|episodio|televisao|teledramaturgia|oscar|anime|one piece|bridgerton|avenida brasil)\b/ },
     { nome: 'CULTURA', regex: /\b(show|shows|festival|teatro|livro|livros|musica|legiao urbana|renato russo|roupa nova|album|exposicao|cultura|cultural|patrimonio|museu|congadas)\b/ },
@@ -92,6 +93,7 @@ function detectarEditoriaNoticia(titulo, texto, categoriaManual) {
   const regrasCorpo = [
     { nome: 'CINEMA & TV', regex: /\b(salas de cinema|plataformas de streaming|televisao aberta|teledramaturgia|netflix|hbo max|globoplay|disney|prime video|cinebiografia|franquia|remake|estreias|temporada|filme|serie|novela)\b/ },
     { nome: 'POLICIAL', regex: /\b(policia militar|policia civil|prf|corpo de bombeiros|homicidio|flagrante|mandado de prisao|operacao policial)\b/ },
+    { nome: 'AGRONEGÓCIO', regex: /\b(agronegocio|produtor rural|safra de soja|safra de milho|pecuaria|arroba do boi|terras agricolas|sindicato rural|faeg|senar|embrapa)\b/ },
     { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|salario minimo|inflacao|receita federal|imposto de renda|vagas de emprego|concurso publico)\b/ },
     { nome: 'SAÚDE', regex: /\b(secretaria de saude|hospital|upa|sus|vacinacao|dengue|alerta sanitario)\b/ },
     { nome: 'EDUCAÇÃO', regex: /\b(secretaria da educacao|rede estadual de ensino|ufcat|ufg|enem|vestibular)\b/ },
