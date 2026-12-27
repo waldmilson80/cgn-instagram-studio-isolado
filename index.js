@@ -46,30 +46,61 @@ function detectarEditoriaNoticia(titulo, texto, categoriaManual) {
   if (categoriaManual && String(categoriaManual).trim()) {
     return String(categoriaManual).trim().toUpperCase().slice(0, 26);
   }
-  const base = `${titulo || ''} ${(texto || '').substring(0, 900)}`
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const tit = norm(titulo);
+  const base = `${tit} ${norm((texto || '').substring(0, 750))}`;
 
-  const regras = [
-    { nome: 'PLANTÃO URGENTE', regex: /\b(urgente|plantao|ultima hora|acaba de acontecer|agora ha pouco|emergencia maxima)\b/ },
-    { nome: 'POLICIAL', regex: /\b(policia|policial|pm|pmgo|pcgo|preso|prisao|homicidio|assassinato|acidente|br-050|br 050|go-330|roubo|furto|trafico|drogas|operacao policial|delegacia|bombeiros|ocorrencia|suspeito|flagrante|crime|tiroteio|colisao|capotamento|atropelamento|violencia|foragido|mandado|batalhao|cpe|bope|arma|esfaqueado|baleado)\b/ },
-    { nome: 'POLÍTICA', regex: /\b(politica|politico|prefeito|prefeitura|vereador|vereadores|camara municipal|governador|caiado|deputado|senador|presidente|lula|bolsonaro|eleicao|eleicoes|partido|projeto de lei|plenario|mandato|secretario|ministerio|stf|congresso|assembleia|alego|governo estadual|governo federal|oposicao|base aliada|cassacao|impeachment|tse|tre)\b/ },
-    { nome: 'CURIOSIDADES', regex: /\b(curiosidade|curiosidades|voce sabia|misterio|bizarro|impressionante|raro|recorde|descoberta|inusitado|surpreende|fenomeno|astronomico|viraliza|viralizou|chamou atencao|historia curiosa|espaco|planeta|animal raro|incriveis|incrivel)\b/ },
-    { nome: 'UTILIDADE PÚBLICA', regex: /\b(falta de agua|saneago|equatorial|queda de energia|vaga de emprego|vagas de emprego|concurso publico|inscricoes|vacinacao|mutirao|alerta laranja|alerta amarelo|previsao do tempo|interdicao|transito|iptu|ipva|inss|bolsa familia|pis|auxilio|cadastro unico|calendario de pagamento|servicos publicos|sine)\b/ },
-    { nome: 'ESPORTES', regex: /\b(crac|futebol|brasileirao|goianao|campeonato|selecao brasileira|atleta|esporte|esportes|estadio|tecnico|jogador|libertadores|copa do brasil|vila nova|goias ec|atletico goianiense|gol|vitoria em campo|classificacao)\b/ },
-    { nome: 'CINEMA & TV', regex: /\b(serie|series|filme|filmes|novela|novelas|hbo|netflix|globoplay|disney|prime video|cinema|estreia|temporada|episodio|oscar|streaming|harry potter|hollywood|elenco|personagem|trailer|ator|atriz|televisao|documentario)\b/ },
-    { nome: 'FAMOSOS', regex: /\b(famoso|famosos|celebridade|celebridades|cantor|cantora|sertanejo|influenciador|influenciadora|bbb|big brother|reality|virginia|ze felipe|gusttavo lima|anitta|neymar|apresentador|apresentadora|showbiz|artista|artistas|bastidores da fama)\b/ },
-    { nome: 'TECNOLOGIA', regex: /\b(inteligencia artificial|iphone|android|whatsapp|instagram|tiktok|aplicativo|google|apple|samsung|tecnologia|ciberseguranca|golpe digital|smartphone|computador)\b/ },
-    { nome: 'ECONOMIA', regex: /\b(economia|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|agronegocio|safra|mineracao|comercio|investimento|soja|milho|juros|selic|mercado financeiro|receita federal|imposto de renda|industria)\b/ },
-    { nome: 'SAÚDE', regex: /\b(saude|hospital|upa|santa casa|sus|medico|dengue|doenca|remedio|tratamento|cirurgia|clinica|unidade de saude|vigilancia sanitaria|epidemia|vacina)\b/ },
-    { nome: 'EDUCAÇÃO', regex: /\b(educacao|escola|ufcat|ufg|faculdade|universidade|enem|vestibular|professor|professores|alunos|estudantes|ensino|bolsa de estudos|sisu|prouni)\b/ },
-    { nome: 'CATALÃO', regex: /\b(catalao|catalano|ouvidor|tres ranchos|ipameri|goiandira|cumari|nova aurora|anhanguera|davinopolis|campo alegre|sudeste goiano)\b/ },
+  // 1) Plantão Urgente e Policial sempre têm prioridade máxima
+  if (/\b(urgente|plantao|ultima hora|acaba de acontecer|emergencia maxima)\b/.test(tit)) return 'PLANTÃO URGENTE';
+  if (/\b(policia|policial|pm|pmgo|pcgo|prf|preso|prisao|detido|homicidio|assassinato|acidente|br-050|br 050|go-330|roubo|furto|assalto|trafico|drogas|operacao policial|delegacia|bombeiros|ocorrencia|suspeito|flagrante|crime|tiroteio|colisao|capotamento|atropelamento|foragido|mandado|cpe|bope|arma|esfaqueado|baleado|abandonada|abandono)\b/.test(tit)) {
+    return 'POLICIAL';
+  }
+
+  // 2) Cidades do Sudeste Goiano no título (exceto quando for puramente política partidária/eleitoral)
+  const ehPoliticaPartidaria = /\b(eleicao|eleicoes|partido|pt|pl|mdb|psdb|bancada|plenario|mandato|cassacao|impeachment|tse|tre|primeiro escalao|coligacao|oposicao|base aliada|camara dos deputados|senado|stf|congresso|projeto de lei|voto|votacao|ministro|ministerio das|ministerio da|ministerio do)\b/.test(tit);
+  if (!ehPoliticaPartidaria) {
+    if (/\btres ranchos\b/.test(tit)) return 'TRÊS RANCHOS';
+    if (/\bouvidor\b/.test(tit)) return 'OUVIDOR';
+    if (/\bipameri\b/.test(tit)) return 'IPAMERI';
+    if (/\bgoiandira\b/.test(tit)) return 'GOIANDIRA';
+    if (/\bcampo alegre\b/.test(tit)) return 'CAMPO ALEGRE';
+    if (/\b(cumari|nova aurora|anhanguera|davinopolis|corumbaiba|sudeste goiano)\b/.test(tit)) return 'SUDESTE GOIANO';
+  }
+
+  // 3) Editorias temáticas específicas analisando primeiro o TÍTULO (nunca marca Política só porque citou "prefeitura" ou "governo"!)
+  const regrasTitulo = [
+    { nome: 'ESPORTES', regex: /\b(crac|futebol|brasileirao|goianao|campeonato|selecao brasileira|atleta|esporte|esportes|estadio|jogador|libertadores|copa do brasil|vila nova|goias ec|atletico goianiense)\b/ },
+    { nome: 'EDUCAÇÃO', regex: /\b(educacao|escola|escolar|calendario escolar|ufcat|ufg|faculdade|universidade|enem|vestibular|professor|alunos|estudantes|ensino|sisu|prouni|seduc)\b/ },
+    { nome: 'SAÚDE', regex: /\b(saude|hospital|upa|santa casa|sus|medico|dengue|doenca|vacina|vacinacao|cirurgia|clinica|epidemia|hu-ufcat)\b/ },
+    { nome: 'TECNOLOGIA', regex: /\b(big tech|big techs|inteligencia artificial|soberania digital|iphone|android|whatsapp|instagram|tiktok|aplicativo|google|apple|samsung|tecnologia|ciberseguranca|golpe digital|chips de ia)\b/ },
+    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|pis|pasep|auxilio|calendario de pagamento|salario minimo|combustivel|gasolina|inflacao|dolar|imposto|pix|agronegocio|safra|mineracao|comercio|juros|selic|receita federal|imposto de renda|vagas de emprego|sine|concurso publico)\b/ },
+    { nome: 'UTILIDADE PÚBLICA', regex: /\b(falta de agua|saneago|equatorial|falhas de energia|queda de energia|alerta laranja|alerta vermelho|previsao do tempo|interdicao|transito|iptu|ipva|ponto facultativo|feriado)\b/ },
+    { nome: 'CULTURA', regex: /\b(serie|series|filme|filmes|documentario|cinebiografia|novela|netflix|globoplay|cinema|estreia|temporada|oscar|show|festival|teatro|livro|musica|legiao urbana|renato russo|album)\b/ },
+    { nome: 'FAMOSOS', regex: /\b(famoso|famosos|celebridade|cantor|cantora|sertanejo|influenciador|bbb|big brother|reality|virginia|ze felipe|gusttavo lima|anitta|neymar|apresentador|shakira|sabrina sato)\b/ },
+    { nome: 'CURIOSIDADES', regex: /\b(curiosidade|curiosidades|voce sabia|misterio|bizarro|raro|recorde|descoberta|astronomico|superlua|estrela|planeta|tubarao|bromelia|maquiagem|receita)\b/ },
+    { nome: 'POLÍTICA', regex: /\b(politica|politico|lula|bolsonaro|caiado|daniel vilela|gustavo sebba|eleicao|eleicoes|partido|pt|pl|bancada|camara|senado|stf|congresso|assembleia|alego|primeiro escalao|ministerio|ministro|deputado|senador|vereador|governador|presidente|prefeito)\b/ },
+    { nome: 'CATALÃO', regex: /\b(catalao|catalano)\b/ },
     { nome: 'GOIÁS', regex: /\b(goias|goiania|aparecida de goiania|anapolis|goiano|goiana)\b/ }
   ];
 
-  for (const regra of regras) {
-    if (regra.regex.test(base)) return regra.nome;
+  for (const r of regrasTitulo) {
+    if (r.regex.test(tit)) return r.nome;
+  }
+
+  // 4) Fallback pelo corpo do texto (somente se o título não definiu)
+  const regrasCorpo = [
+    { nome: 'POLICIAL', regex: /\b(policia militar|policia civil|prf|corpo de bombeiros|homicidio|flagrante|mandado de prisao|operacao policial)\b/ },
+    { nome: 'ECONOMIA', regex: /\b(bolsa familia|inss|salario minimo|inflacao|receita federal|imposto de renda|vagas de emprego)\b/ },
+    { nome: 'SAÚDE', regex: /\b(secretaria de saude|hospital|upa|sus|vacinacao|dengue)\b/ },
+    { nome: 'EDUCAÇÃO', regex: /\b(secretaria da educacao|rede estadual de ensino|ufcat|ufg|enem)\b/ },
+    { nome: 'ESPORTES', regex: /\b(campeonato|futebol|estadio|crac|goianao)\b/ },
+    { nome: 'CATALÃO', regex: /\b(catalao|sudeste goiano)\b/ },
+    { nome: 'GOIÁS', regex: /\b(goias|goiania)\b/ },
+    { nome: 'POLÍTICA', regex: /\b(camara dos deputados|senado federal|stf|eleicoes|partido politico|primeiro escalao)\b/ }
+  ];
+
+  for (const r of regrasCorpo) {
+    if (r.regex.test(base)) return r.nome;
   }
   return 'NOTÍCIAS';
 }
@@ -117,11 +148,19 @@ function formatarSubtituloInteligente(texto, limiteMax = 130) {
 
 function extrairApenasLegenda(textoBruto) {
   if (!textoBruto) return "";
-  const match = textoBruto.match(/<legenda>([\s\S]*?)<\/legenda>/i);
-  if (match && match[1].trim()) {
-    return match[1].trim();
+  // Pega o ÚLTIMO bloco completo <legenda>...</legenda> (evita qualquer rascunho anterior)
+  const todos = [...textoBruto.matchAll(/<legenda>([\s\S]*?)<\/legenda>/gi)];
+  let limpo = "";
+  if (todos.length > 0) {
+    limpo = todos[todos.length - 1][1].trim();
+  } else {
+    return ""; // Se não fechou </legenda>, estava cortado — rejeita para tentar próximo modelo/fallback completo!
   }
-  let limpo = textoBruto.replace(/<\/?legenda>/gi, '').trim();
+  // Bloqueia vazamento de contagem/pensamento de IA ou legenda cortada
+  if (/\*Character counts|Para\s*1:|<\/?legenda>/i.test(limpo)) return "";
+  if (limpo.length < 180 || !limpo.includes("centralgoiano.com.br") || !limpo.includes("#CentralGoiano")) return "";
+  // Nunca pode começar com letra minúscula (sinal de corte no início)
+  if (/^[a-zà-ú]/.test(limpo)) return "";
   return limpo;
 }
 
@@ -138,22 +177,8 @@ async function gerarLegendaGeminiOficial(tituloLimpo, textoCompletoMateria, apiK
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9]/g, '');
 
-  let modelos = ['gemini-1.5-flash', 'gemini-1.5-pro'];
-  try {
-    const resModels = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKeyGemini}`);
-    if (resModels.ok) {
-      const dataModels = await resModels.json();
-      if (dataModels.models && Array.isArray(dataModels.models)) {
-        let disponiveis = dataModels.models
-          .filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent'))
-          .map(m => m.name.replace('models/', ''))
-          // Alteração pontual: impede usar Nano Banana para gerar legendas.
-          .filter(name => !/nano-banana/i.test(name))
-          .sort((a, b) => b.localeCompare(a));
-        if (disponiveis.length > 0) modelos = disponiveis;
-      }
-    }
-  } catch (e) {}
+  // Usa modelos estáveis rápidos (evita modelos thinking/preview aleatórios que cortam a legenda ou vazam "Character counts")
+  const modelos = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
 
   const promptLegado = `Escreva uma legenda em Português do Brasil com base estrita na matéria abaixo, sem inventar fatos.
 
@@ -209,6 +234,14 @@ Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4500)}`;
     try {
       const URL_API = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent?key=${apiKeyGemini}`;
 
+      const genCfg = {
+        temperature: usarModoLegado ? 0.1 : 0.25,
+        maxOutputTokens: 4096
+      };
+      if (modelo.startsWith('gemini-2.5')) {
+        genCfg.thinkingConfig = { thinkingBudget: 0 };
+      }
+
       const response = await fetch(URL_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -221,20 +254,22 @@ Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4500)}`;
           contents: [{
             parts: [{ text: prompt }]
           }],
-          generationConfig: {
-            temperature: usarModoLegado ? 0.1 : 0.25,
-            maxOutputTokens: 2048
-          }
+          generationConfig: genCfg
         })
       });
 
       const data = await response.json();
-
-      if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) {
-        let textoBruto = data.candidates[0].content.parts[0].text;
-        let resultado = extrairApenasLegenda(textoBruto);
-        if (resultado && resultado.length > 20) {
-          console.log(`✅ Legenda gerada com sucesso via Gemini (${modelo}) [${usarModoLegado ? 'LEGADO 25/12/2026' : 'CRESCIMENTO'}]!`);
+      const cand = data?.candidates?.[0];
+      if (cand && cand.finishReason === 'STOP' && cand.content && Array.isArray(cand.content.parts)) {
+        // Ignora qualquer bloco interno de pensamento (p.thought === true)
+        const textoBruto = cand.content.parts
+          .filter(p => !p.thought && typeof p.text === 'string')
+          .map(p => p.text)
+          .join('\n')
+          .trim();
+        const resultado = extrairApenasLegenda(textoBruto);
+        if (resultado) {
+          console.log(`✅ Legenda COMPLETA gerada via Gemini (${modelo}) [${usarModoLegado ? 'LEGADO 25/12/2026' : 'CRESCIMENTO'}]!`);
           return resultado;
         }
       }
