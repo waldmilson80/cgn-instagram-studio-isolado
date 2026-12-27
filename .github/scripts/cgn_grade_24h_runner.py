@@ -250,15 +250,23 @@ def main():
         atualizar_status("erro", "Nenhum vídeo do YouTube cadastrado na Programação CGN.")
         return 0
 
-    # Busca chaves RTMP salvas no CGN Studio App
-    lcfg = (post_worker({"action": "obter_config_live_tv"}).get("config")) or {}
+    # Busca chaves RTMP oficiais salvas no CGN Studio App (mesma fonte da TV CGN!)
+    lcfg = post_worker({"action": "tv_cgn_live_config_get", "incluirChaves": True})
     targets = []
     canais_nomes = []
-    if cfg.get("canalCgn") and lcfg.get("ytCgnKey"):
-        targets.append(f"[f=flv:onfail=ignore]rtmp://a.rtmp.youtube.com/live2/{lcfg['ytCgnKey'].strip()}")
+    yt1 = lcfg.get("youtube") or {}
+    yt2 = lcfg.get("youtube2") or {}
+    if cfg.get("canalCgn") and yt1.get("key"):
+        rtmp1 = (yt1.get("rtmp") or "rtmp://a.rtmp.youtube.com/live2").rstrip("/") + "/" + yt1["key"].lstrip("/")
+        print(f"::add-mask::{yt1['key']}", flush=True)
+        print(f"::add-mask::{rtmp1}", flush=True)
+        targets.append(f"[f=flv:onfail=ignore]{rtmp1}")
         canais_nomes.append("@centralgoiano")
-    if cfg.get("canalAlves") and lcfg.get("ytAlvesKey"):
-        targets.append(f"[f=flv:onfail=ignore]rtmp://a.rtmp.youtube.com/live2/{lcfg['ytAlvesKey'].strip()}")
+    if cfg.get("canalAlves") and yt2.get("key"):
+        rtmp2 = (yt2.get("rtmp") or "rtmp://a.rtmp.youtube.com/live2").rstrip("/") + "/" + yt2["key"].lstrip("/")
+        print(f"::add-mask::{yt2['key']}", flush=True)
+        print(f"::add-mask::{rtmp2}", flush=True)
+        targets.append(f"[f=flv:onfail=ignore]{rtmp2}")
         canais_nomes.append("@alvesbuenoo")
 
     if not targets:
