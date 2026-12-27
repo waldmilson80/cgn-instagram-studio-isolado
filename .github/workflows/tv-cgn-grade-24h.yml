@@ -2,8 +2,12 @@ name: Programação CGN 24h (Playlist YouTube + Intervalos)
 
 on:
   schedule:
-    # Auto-revezamento a cada 5 horas (só transmite se a Grade 24h estiver ATIVA no CGN Studio App!)
+    # Auto-revezamento a cada 5 horas (só transmite se a Programação CGN estiver ATIVA no CGN Studio App!)
     - cron: '15 */5 * * *'
+  push:
+    branches: ['main']
+    paths:
+      - '.github/trigger-programacao.txt'
   workflow_dispatch:
     inputs:
       duracao_minutos:
