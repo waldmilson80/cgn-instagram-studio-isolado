@@ -177,8 +177,8 @@ async function gerarLegendaGeminiOficial(tituloLimpo, textoCompletoMateria, apiK
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9]/g, '');
 
-  // Usa modelos estáveis rápidos (evita modelos thinking/preview aleatórios que cortam a legenda ou vazam "Character counts")
-  const modelos = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+  // Usa os modelos ativos de 2026 em ordem de velocidade/estabilidade (sem thinkingConfig que pode dar 400 em alguns modelos)
+  const modelos = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 
   const promptLegado = `Escreva uma legenda em Português do Brasil com base estrita na matéria abaixo, sem inventar fatos.
 
@@ -238,9 +238,6 @@ Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4500)}`;
         temperature: usarModoLegado ? 0.1 : 0.25,
         maxOutputTokens: 4096
       };
-      if (modelo.startsWith('gemini-2.5')) {
-        genCfg.thinkingConfig = { thinkingBudget: 0 };
-      }
 
       const response = await fetch(URL_API, {
         method: 'POST',
@@ -467,10 +464,32 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
       editoria: editoriaFinal
     });
 
-    if (!legendaFinal || legendaFinal.length < 20) {
-      legendaFinal = usarModoLegado
-        ? `${tituloLimpo}\n\n${textoBaseMateria.substring(0, 300)}...\n\nPara mais informações, acesse: www.centralgoiano.com.br\n\nTem uma informação ou vídeo exclusivo? Envie para o Central Goiano pelo WhatsApp (64) 9 8179-1016.\n\n#CentralGoiano #Noticias`
-        : `${tituloLimpo}\n\n${textoBaseMateria.substring(0, 240)}...\n\nO que você acha disso? Deixe sua opinião nos comentários.\n\nSiga @centralgoiano para acompanhar o que acontece em Catalão e região.\nLeia a matéria completa em: www.centralgoiano.com.br\n\nTem uma informação, denúncia ou vídeo exclusivo? Envie pelo WhatsApp (64) 9 8179-1016.\n\n#CentralGoiano #Catalao #CatalaoGO #SudesteGoiano`;
+    if (!legendaFinal || legendaFinal.length < 180) {
+      // Fallback jornalístico COMPLETO (3 a 4 parágrafos inteiros, NUNCA corta palavra no meio nem usa 240 chars!)
+      const frases = String(textoBaseMateria || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .match(/[^.!?]+[.!?]+/g) || [];
+      const paragrafos = [];
+      let blocoAtual = "";
+      let totalChars = 0;
+      for (const fr of frases) {
+        const fLimpa = fr.trim();
+        if (!fLimpa) continue;
+        if (totalChars + fLimpa.length > 1250 && paragrafos.length >= 2) break;
+        blocoAtual = blocoAtual ? `${blocoAtual} ${fLimpa}` : fLimpa;
+        totalChars += fLimpa.length;
+        if (blocoAtual.length >= 260) {
+          paragrafos.push(blocoAtual);
+          blocoAtual = "";
+        }
+      }
+      if (blocoAtual) paragrafos.push(blocoAtual);
+      const corpoFallback = paragrafos.length
+        ? paragrafos.join("\n\n")
+        : String(textoBaseMateria || "").slice(0, 1000).trim();
+      const hashEd = '#' + String(editoriaFinal || 'Noticias').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '');
+      legendaFinal = `${corpoFallback}\n\nPara mais informações, acesse: www.centralgoiano.com.br\n\nTem uma informação ou vídeo exclusivo? Envie para o Central Goiano pelo WhatsApp (64) 9 8179-1016.\n\n#CentralGoiano #Noticias ${hashEd}`;
     }
 
     if (IG_ACCESS_TOKEN && IG_USER_ID) {
