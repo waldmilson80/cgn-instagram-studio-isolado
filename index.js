@@ -173,7 +173,30 @@ function extrairApenasLegenda(textoBruto) {
   return limpo;
 }
 
+function removerConcorrentesBlogsRender(texto) {
+  let s = String(texto || '');
+  if (!s) return '';
+  const nomesConc = 'zap\\s*catal[aã]o|blog\\s*do\\s*badiinho|badiinho|blog\\s*da\\s*verdade|portal\\s*catal[aã]o|catal[aã]o\\s*not[ií]cias|di[aá]rio\\s*de\\s*catal[aã]o|eu\\s*catal[aã]o|empregos\\s*vagas\\s*e\\s*utilidades\\s*catal[aã]o|mais\\s*goi[aá]s|o\\s*popular|jornal\\s*op[çc][aã]o|di[aá]rio\\s*de\\s*goi[aá]s|a\\s*reda[çc][aã]o|tv\\s*anhanguera|g1\\s*goi[aá]s|portal\\s*g1|metr[oó]poles|cnn\\s*brasil|portal\\s*leo\\s*dias|goionews|dm\\.com\\.br';
+  s = s.replace(new RegExp(`(?:segundo|de\\s+acordo\\s+com|conforme(?:\\s+apurado|\\s+divulgado|\\s+informado)?\\s+pel[oa]|com\\s+informa[çc][õo]es\\s+d[oa]|noticiado\\s+pel[oa]|publicado\\s+pel[oa]|apurado\\s+pel[oa]|divulgado\\s+pel[oa])\\s+(?:o\\s+|a\\s+)?(?:portal\\s+|blog\\s+|site\\s+|jornal\\s+|p[aá]gina\\s+|perfil\\s+)?(?:${nomesConc})\\s*[,.:;-]*`, 'gi'), '');
+  s = s.replace(new RegExp(`(?:fonte|via|cr[eé]ditos?|reprodu[çc][aã]o)\\s*[:\\-–]\\s*(?:(?:o|a)\\s+)?(?:portal\\s+|blog\\s+|site\\s+)?(?:${nomesConc})[^\\n.]*\\.?`, 'gi'), '');
+  s = s.replace(new RegExp(`(?:portal\\s+|blog\\s+|site\\s+|p[aá]gina\\s+)?\\b(?:${nomesConc})\\b`, 'gi'), '');
+  s = s.replace(/\bhttps?:\/\/(?!(?:www\.)?centralgoiano\.com\.br\b)\S+/gi, '');
+  s = s.replace(/\b(?:www\.)?(?:zapcatalao|blogdobadiinho|blogdaverdade|portalcatalao|maisgoias|opopular|jornalopcao|diariodegoias|g1\.globo|metropoles|uol|r7|cnnbrasil)\.[a-z.]+\S*/gi, '');
+  s = s.replace(/@(?!centralgoiano\b|alvesbuenoo\b)(?:zapcatalao|blogdobadiinho|blogdaverdade|portalcatalao|maisgoias|opopular|eucatalao|empregosvagasutilidadescatalao|g1goias|tvanhanguera)\b/gi, '');
+  s = s.replace(/#(?:zapcatalao|blogdobadiinho|blogdaverdade|portalcatalao|maisgoias|opopular)\b/gi, '');
+  return s
+    .replace(/\(\s*[,;:\-\s]*\)/g, '')
+    .replace(/(^|\n)\s*[,;:\-–]+\s*/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\s+([.,!?;:])/g, '$1')
+    .replace(/([.,])\s*,/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 async function gerarLegendaGeminiOficial(tituloLimpo, textoCompletoMateria, apiKeyGemini, opcoes = {}) {
+  tituloLimpo = removerConcorrentesBlogsRender(tituloLimpo);
+  textoCompletoMateria = removerConcorrentesBlogsRender(textoCompletoMateria);
   if (!apiKeyGemini) {
     console.error("⚠️ ERRO: GEMINI_API_KEY não configurada no Render!");
     return "";
@@ -214,7 +237,7 @@ Conteúdo da Matéria: ${textoCompletoMateria.substring(0, 4000)}`;
 Escreva uma legenda completa, bem redigida e elegante em Português do Brasil para o Instagram, baseada ESTRITAMENTE na matéria abaixo, sem inventar fatos.
 
 DIRETRIZES OBRIGATÓRIAS DE QUALIDADE E FORMATO:
-1. Tom jornalístico sério, fluido, humano e bem escrito — SEM emojis, SEM gírias e SEM frases genéricas forçadas.
+1. Tom jornalístico sério, fluido, humano e bem escrito — SEM emojis, SEM gírias, SEM frases genéricas forçadas e PROIBIDO citar nomes de outros blogs, portais ou sites concorrentes (como Zap Catalão, Blog do Badiinho, Blog da Verdade, Portal Catalão, Mais Goiás, G1, O Popular etc.). Escreva sempre em nome próprio do Central Goiano Notícias.
 2. Desenvolva bem a matéria preservando nomes, locais e detalhes relevantes: escreva de 4 a 6 parágrafos claros e equilibrados (entre 700 e 1.550 caracteres no corpo principal, mantendo o texto total sempre abaixo de 2.050 caracteres para nunca cortar no Instagram).
 3. Separe OBRIGATORIAMENTE cada parágrafo com UMA linha em branco (duas quebras de linha) para a leitura ficar limpa e bonita no Instagram.
 4. Na linha de hashtags, coloque #CentralGoiano #Noticias seguido de 3 hashtags dinâmicas e exatas correspondentes à CIDADE real da matéria (se houver) e ao TEMA específico. NUNCA coloque #Catalao se a matéria for de outra cidade.
@@ -468,14 +491,15 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
     }
 
     console.log("🤖 Gerando legenda com Gemini Oficial...");
-    let legendaFinal = await gerarLegendaGeminiOficial(tituloLimpo, textoBaseMateria, API_KEY_GEMINI, {
+    const textoBaseLimpo = removerConcorrentesBlogsRender(textoBaseMateria);
+    let legendaFinal = await gerarLegendaGeminiOficial(removerConcorrentesBlogsRender(tituloLimpo), textoBaseLimpo, API_KEY_GEMINI, {
       usarModoLegado,
       editoria: editoriaFinal
     });
 
     if (!legendaFinal || legendaFinal.length < 180) {
       // Fallback jornalístico COMPLETO (3 a 4 parágrafos inteiros, NUNCA corta palavra no meio nem usa 240 chars!)
-      const frases = String(textoBaseMateria || "")
+      const frases = String(textoBaseLimpo || "")
         .replace(/\s+/g, " ")
         .trim()
         .match(/[^.!?]+[.!?]+/g) || [];
@@ -496,10 +520,11 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
       if (blocoAtual) paragrafos.push(blocoAtual);
       const corpoFallback = paragrafos.length
         ? paragrafos.join("\n\n")
-        : String(textoBaseMateria || "").slice(0, 1000).trim();
+        : String(textoBaseLimpo || "").slice(0, 1000).trim();
       const hashEd = '#' + String(editoriaFinal || 'Noticias').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '');
       legendaFinal = `${corpoFallback}\n\nPara mais informações, acesse: www.centralgoiano.com.br\n\nTem uma informação ou vídeo exclusivo? Envie para o Central Goiano pelo WhatsApp (64) 9 8179-1016.\n\n#CentralGoiano #Noticias ${hashEd}`;
     }
+    legendaFinal = removerConcorrentesBlogsRender(legendaFinal);
 
     if (IG_ACCESS_TOKEN && IG_USER_ID) {
       const mediaUrl = `https://graph.facebook.com/v18.0/${IG_USER_ID}/media`;
