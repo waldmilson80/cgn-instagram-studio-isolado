@@ -1,0 +1,35 @@
+name: TV CGN Grade 24h (Playlist YouTube + Intervalos)
+
+on:
+  schedule:
+    # Auto-revezamento a cada 5 horas (só transmite se a Grade 24h estiver ATIVA no CGN Studio App!)
+    - cron: '15 */5 * * *'
+  workflow_dispatch:
+    inputs:
+      duracao_minutos:
+        description: 'Duração deste turno em minutos (máx 315)'
+        required: false
+        default: '305'
+
+concurrency:
+  group: tv-cgn-grade-24h-loop
+  cancel-in-progress: true
+
+jobs:
+  transmitir-grade-24h:
+    runs-on: ubuntu-latest
+    timeout-minutes: 335
+    steps:
+      - name: Baixar script da Grade 24h
+        uses: actions/checkout@v4
+
+      - name: Instalar FFmpeg e yt-dlp
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install -q -U yt-dlp
+
+      - name: Executar Grade TV 24h (Vídeos + Intervalos em Loop no YouTube)
+        env:
+          DUR_MIN: ${{ github.event.inputs.duracao_minutos || '305' }}
+        run: python3 .github/scripts/cgn_grade_24h_runner.py
