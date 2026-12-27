@@ -157,7 +157,7 @@ function extrairApenasLegenda(textoBruto) {
     return ""; // Se não fechou </legenda>, estava cortado — rejeita para tentar próximo modelo/fallback completo!
   }
   // Bloqueia vazamento de contagem/pensamento de IA ou legenda cortada
-  if (/\*Character counts|Para\s*1:|<\/?legenda>/i.test(limpo)) return "";
+  if (/\*Character counts|Para\s*1:|\*Constraint:|5\.\s*\*\*Final|```|^\s*Yes\b|<\/?legenda>/i.test(limpo)) return "";
   if (limpo.length < 180 || !limpo.includes("centralgoiano.com.br") || !limpo.includes("#CentralGoiano")) return "";
   // Nunca pode começar com letra minúscula (sinal de corte no início)
   if (/^[a-zà-ú]/.test(limpo)) return "";
