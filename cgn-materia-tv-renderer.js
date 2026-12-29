@@ -403,9 +403,9 @@ function escolherTransicoesPorTipo(tipoMateria) {
 }
 
 function filtroMovimentoFoto(movimento, width, height, frames, fps, tipoMateria) {
-  // Pré-escala 3x (2160x3840 Reels / 2560x1440 YT) elimina 100% da tremedeira (jitter de arredondamento inteiro) do zoompan do FFmpeg!
+  // Pré-escala 2x (1440x2560 Reels / 2560x1440 YT) mantém movimento sub-pixel 100% suave (sem tremedeira) e renderiza 2.2x mais rápido!
   const ehHomenagem = /homenagem|premiacao/.test(String(tipoMateria || '').toLowerCase());
-  const mult = height > width ? 3 : 2.5;
+  const mult = 2;
   const wSrc = Math.round(width * mult);
   const hSrc = Math.round(height * mult);
   const grade = ehHomenagem
@@ -745,7 +745,12 @@ async function executarRenderMateriaTv(job) {
         : (formato === 'youtube' ? 34 : 74);
       filterParts.push(`[${logoIdx}:v]scale=${logoW}:-1,format=rgba[logo_s]`);
       filterParts.push(`[0:v]ass='${assEscaped}'${fontsOpt}[vcap]`);
-      filterParts.push(`[vcap][logo_s]overlay=${logoX}:${logoY}:shortest=1:format=auto,format=yuv420p[vout]`);
+      // CRÍTICO: PNG estático tem apenas 1 frame — usar shortest=1 encerrava o vídeo no frame 0!
+      // eof_action=repeat mantém a logo estática em TODOS os frames; shortest=1 só vale para o MOV animado em loop.
+      const overlayOpts = logoEhAnim
+        ? `overlay=${logoX}:${logoY}:shortest=1:format=auto`
+        : `overlay=${logoX}:${logoY}:eof_action=repeat:format=auto`;
+      filterParts.push(`[vcap][logo_s]${overlayOpts},format=yuv420p[vout]`);
     } else {
       filterParts.push(`[0:v]ass='${assEscaped}'${fontsOpt},format=yuv420p[vout]`);
     }
@@ -792,6 +797,8 @@ async function executarRenderMateriaTv(job) {
       '-filter_complex', filterParts.join(';'),
       '-map', '[vout]',
       '-map', '[aout]',
+      '-r', String(fps),
+      '-video_track_timescale', '12288',
       '-c:v', 'libx264',
       '-preset', 'ultrafast',
       '-crf', '23',
@@ -814,6 +821,8 @@ async function executarRenderMateriaTv(job) {
         '-y',
         '-i', outroSrc,
         '-vf', `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=${fps},format=yuv420p`,
+        '-r', String(fps),
+        '-video_track_timescale', '12288',
         '-c:v', 'libx264',
         '-preset', 'ultrafast',
         '-crf', '22',
