@@ -875,6 +875,38 @@ function registrarRotasMateriaTv(app) {
     setImmediate(() => executarRenderMateriaTv(job));
   });
 
+  app.get('/buscar-fotos-web', async (req, res) => {
+    try {
+      const q = String(req.query.q || '').trim().slice(0, 100);
+      if (!q) return res.json({ sucesso: true, fotos: [] });
+      const urls = [];
+      const seen = new Set();
+      const add = (u) => {
+        const clean = String(u || '').replace(/\\u002f/gi, '/').replace(/&amp;/g, '&').trim();
+        if (clean && /^https?:\/\//i.test(clean) && !seen.has(clean) && !/logo|favicon|icon|avatar|placeholder|sprite|\.svg/i.test(clean)) {
+          seen.add(clean);
+          urls.push(clean);
+        }
+      };
+      const r = await fetch(`https://www.bing.com/images/search?q=${encodeURIComponent(q)}&form=HDRSC2`, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'Accept-Language': 'pt-BR,pt;q=0.9'
+        },
+        timeout: 8000
+      });
+      if (r.ok) {
+        const html = await r.text();
+        const regM = /murl&quot;:&quot;(https?:\/\/[^&]+?)&quot;/gi;
+        let m;
+        while ((m = regM.exec(html)) !== null && urls.length < 24) add(m[1]);
+      }
+      res.json({ sucesso: true, total: urls.length, fotos: urls });
+    } catch (e) {
+      res.json({ sucesso: false, fotos: [] });
+    }
+  });
+
   app.get('/status-materia-tv/:jobId', (req, res) => {
     const job = materiaTvJobs.get(String(req.params.jobId || ''));
     if (!job) return res.status(404).json({ sucesso: false, error: 'Job não encontrado no Render.' });
