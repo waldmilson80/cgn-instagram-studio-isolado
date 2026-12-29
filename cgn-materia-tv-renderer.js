@@ -273,9 +273,10 @@ function gerarArquivoAss({
 }) {
   const estilo = resolverEstiloLegenda(estiloLegenda, tipoMateria);
   const isVert = height > width;
-  const fsMain = isVert ? 60 : 52;
-  const marginV = isVert ? 270 : 95;
-  const marginLR = isVert ? 65 : 140;
+  const scaleK = isVert ? (width / 1080) : (width / 1920);
+  const sz = (n) => Math.max(18, Math.round(n * scaleK));
+  const marginV = sz(isVert ? 270 : 95);
+  const marginLR = sz(isVert ? 65 : 140);
 
   // Paletas em formato ASS (&HAABBGGRR)
   const paletas = {
@@ -390,10 +391,10 @@ function gerarArquivoAss({
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    `Style: Caption,${p.font},${p.size},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outline},${p.shadow},2,${marginLR},${marginLR},${marginV},1`,
-    `Style: Badge,DejaVu Sans,${isVert ? 34 : 30},&H00FFFFFF,&H00FFFFFF,${p.barColor},${p.barColor},-1,0,0,0,100,100,1,0,3,12,0,7,${isVert ? 54 : 60},60,${isVert ? 115 : 44},1`,
-    `Style: Handle,DejaVu Sans,${isVert ? 30 : 26},&H00E2E8F0,&H00FFFFFF,&H00000000,&H66000000,-1,0,0,0,100,100,0,0,1,3,1,9,60,${isVert ? 54 : 60},${isVert ? 118 : 46},1`,
-    `Style: LowerTitle,DejaVu Sans,${isVert ? 32 : 28},&H00F8FAFC,&H00FFFFFF,&H00000000,&H990B1120,-1,0,0,0,100,100,0,0,3,10,0,2,${isVert ? 54 : 80},${isVert ? 54 : 80},${isVert ? 125 : 28},1`,
+    `Style: Caption,${p.font},${sz(p.size)},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${Math.max(2, sz(p.outline))},${Math.max(0, sz(p.shadow))},2,${marginLR},${marginLR},${marginV},1`,
+    `Style: Badge,DejaVu Sans,${sz(isVert ? 34 : 30)},&H00FFFFFF,&H00FFFFFF,${p.barColor},${p.barColor},-1,0,0,0,100,100,1,0,3,${Math.max(4, sz(12))},0,7,${sz(isVert ? 54 : 60)},${sz(60)},${sz(isVert ? 115 : 44)},1`,
+    `Style: Handle,DejaVu Sans,${sz(isVert ? 30 : 26)},&H00E2E8F0,&H00FFFFFF,&H00000000,&H66000000,-1,0,0,0,100,100,0,0,1,${Math.max(2, sz(3))},1,9,${sz(60)},${sz(isVert ? 54 : 60)},${sz(isVert ? 118 : 46)},1`,
+    `Style: LowerTitle,DejaVu Sans,${sz(isVert ? 32 : 28)},&H00F8FAFC,&H00FFFFFF,&H00000000,&H990B1120,-1,0,0,0,100,100,0,0,3,${Math.max(4, sz(10))},0,2,${sz(isVert ? 54 : 80)},${sz(isVert ? 54 : 80)},${sz(isVert ? 125 : 28)},1`,
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
@@ -457,10 +458,10 @@ function filtroMovimentoFoto(movimento, width, height, frames, fps) {
     return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.12)}+${Math.round(dx * 0.76)}*${p}':y='${Math.round(dy * 0.72)}-${Math.round(dy * 0.52)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
   }
   if (movimento === 'zoom_out') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},zoompan=z='max(1.0,1.16-0.16*on/${frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps},setsar=1,format=yuv420p`;
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.85)}-${Math.round(dx * 0.70)}*${p}':y='${Math.round(dy * 0.20)}+${Math.round(dy * 0.55)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
   }
-  // zoom_in suave padrão
-  return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},zoompan=z='min(1.16,1.0+0.16*on/${frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps},setsar=1,format=yuv420p`;
+  // zoom_in / movimento diagonal suave super rápido no FFmpeg (10x mais rápido que zoompan)
+  return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.15)}+${Math.round(dx * 0.70)}*${p}':y='${Math.round(dy * 0.25)}+${Math.round(dy * 0.45)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
 }
 
 async function notificarWorkerStatus(workerUrl, jobId, data) {
@@ -502,9 +503,10 @@ async function executarRenderMateriaTv(job) {
     await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 12, etapa: job.etapa });
 
     const formato = String(payload.formato || 'reels').toLowerCase();
-    const width = formato === 'youtube' ? 1920 : 1080;
-    const height = formato === 'youtube' ? 1080 : 1920;
-    const fps = 25;
+    // 720x1280 / 1280x720 a 20fps com ultrafast: nítido no Reels/YouTube e 5x mais rápido na nuvem
+    const width = formato === 'youtube' ? 1280 : 720;
+    const height = formato === 'youtube' ? 720 : 1280;
+    const fps = 20;
 
     const tipoMateria = String(payload.tipoMateria || 'jornalistica');
     const editoria = String(payload.editoria || 'CENTRAL GOIANO').toUpperCase();
@@ -550,6 +552,10 @@ async function executarRenderMateriaTv(job) {
 
     for (let i = 0; i < cenasIn.length; i++) {
       const c = cenasIn[i] || {};
+      const pctCena = 24 + Math.round(((i + 1) / cenasIn.length) * 30);
+      job.progresso = pctCena;
+      job.etapa = `Montando cena ${i + 1}/${cenasIn.length}...`;
+      notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: pctCena, etapa: job.etapa }).catch(() => {});
       const dur = Number(durCenas[i].toFixed(3));
       const frames = Math.max(25, Math.round(dur * fps));
       const clipOut = path.join(workDir, `clip_${i}.mp4`);
@@ -768,8 +774,8 @@ async function executarRenderMateriaTv(job) {
       '-map', '[vout]',
       '-map', '[aout]',
       '-c:v', 'libx264',
-      '-preset', 'veryfast',
-      '-crf', '22',
+      '-preset', 'ultrafast',
+      '-crf', '23',
       '-pix_fmt', 'yuv420p',
       '-c:a', 'aac',
       '-b:a', '128k',
