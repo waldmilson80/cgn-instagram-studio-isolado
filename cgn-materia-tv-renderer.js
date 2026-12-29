@@ -259,12 +259,23 @@ function resolverEstiloLegenda(estiloLegenda, tipoMateria) {
   return 'telejornal_tv';
 }
 
+function hexParaAss(hex, fallback) {
+  const m = String(hex || '').trim().match(/^#?([0-9a-f]{6})$/i);
+  if (!m) return fallback;
+  const h = m[1];
+  const r = h.slice(0, 2).toUpperCase();
+  const g = h.slice(2, 4).toUpperCase();
+  const b = h.slice(4, 6).toUpperCase();
+  return `&H00${b}${g}${r}`;
+}
+
 function gerarArquivoAss({
   outPath,
   width,
   height,
   words,
   estiloLegenda,
+  legendaConfig,
   tipoMateria,
   editoria,
   titulo,
@@ -272,90 +283,44 @@ function gerarArquivoAss({
   duracaoSec
 }) {
   const estilo = resolverEstiloLegenda(estiloLegenda, tipoMateria);
+  const cfgCustom = (legendaConfig && typeof legendaConfig === 'object') ? legendaConfig : {};
   const isVert = height > width;
   const scaleK = isVert ? (width / 1080) : (width / 1920);
   const sz = (n) => Math.max(18, Math.round(n * scaleK));
-  const marginV = sz(isVert ? 270 : 95);
+  // Posição vertical da legenda customizável pelo usuário (arrastando na tela de preview: 0% topo .. 100% rodapé)
+  const legYPct = Number(cfgCustom.legendaY);
+  const marginV = (Number.isFinite(legYPct) && legYPct >= 5 && legYPct <= 95)
+    ? Math.max(18, Math.round(((100 - legYPct) / 100) * height))
+    : sz(isVert ? 270 : 95);
   const marginLR = sz(isVert ? 65 : 140);
 
-  // Paletas modernas e limpas estilo CapCut / Telejornal CGN com tons vermelhos oficiais (BorderStyle=1: SEM caixa marrom/borrada!)
-  // Atenção: cores ASS são &HAABBGGRR (Blue-Green-Red) -> Vermelho CGN #EF2626 = &H002626EF, Vermelho vivo #FF3B3B = &H003B3BFF
+  // 10 modelos profissionais de legenda (Poppins padrão + Open Sans + Bebas Neue + Montserrat)
   const paletas = {
-    telejornal_tv: {
-      font: 'DejaVu Sans',
-      size: isVert ? 54 : 46,
-      primary: '&H00FFFFFF',
-      highlight: '&H002626EF',
-      outlineCol: '&H00000000',
-      backCol: '&H80000000',
-      borderStyle: 1,
-      outline: 4,
-      shadow: 2,
-      upper: false
-    },
-    reels_viral: {
-      font: 'DejaVu Sans',
-      size: isVert ? 58 : 48,
-      primary: '&H00FFFFFF',
-      highlight: '&H003B3BFF',
-      outlineCol: '&H00000000',
-      backCol: '&H80000000',
-      borderStyle: 1,
-      outline: 5,
-      shadow: 2,
-      upper: true
-    },
-    policial_urgente: {
-      font: 'DejaVu Sans',
-      size: isVert ? 58 : 48,
-      primary: '&H00FFFFFF',
-      highlight: '&H002020EE',
-      outlineCol: '&H00000000',
-      backCol: '&H88000000',
-      borderStyle: 1,
-      outline: 5,
-      shadow: 2,
-      upper: true
-    },
-    previsao_tempo: {
-      font: 'DejaVu Sans',
-      size: isVert ? 54 : 46,
-      primary: '&H00FFFFFF',
-      highlight: '&H002626EF',
-      outlineCol: '&H00000000',
-      backCol: '&H80000000',
-      borderStyle: 1,
-      outline: 4,
-      shadow: 2,
-      upper: false
-    },
-    homenagem_elegante: {
-      font: 'DejaVu Sans',
-      size: isVert ? 52 : 46,
-      primary: '&H00FFFFFF',
-      highlight: '&H003B3BFF',
-      outlineCol: '&H00000000',
-      backCol: '&H80000000',
-      borderStyle: 1,
-      outline: 4,
-      shadow: 2,
-      upper: false
-    },
-    minimal_clean: {
-      font: 'DejaVu Sans',
-      size: isVert ? 50 : 44,
-      primary: '&H00FFFFFF',
-      highlight: '&H002626EF',
-      outlineCol: '&H00000000',
-      backCol: '&H70000000',
-      borderStyle: 1,
-      outline: 3,
-      shadow: 1,
-      upper: false
-    }
+    cgn_vermelho:       { font: 'Poppins',    size: 54, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
+    telejornal_tv:      { font: 'Poppins',    size: 54, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
+    reels_viral:        { font: 'Poppins',    size: 58, primary: '&H00FFFFFF', highlight: '&H003B3BFF', outline: 5, shadow: 2, upper: true  },
+    bebas_impacto:      { font: 'Bebas Neue', size: 68, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: true  },
+    opensans_tv:        { font: 'Open Sans',  size: 52, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
+    policial_urgente:   { font: 'Bebas Neue', size: 66, primary: '&H00FFFFFF', highlight: '&H002020EE', outline: 5, shadow: 2, upper: true  },
+    previsao_tempo:     { font: 'Poppins',    size: 54, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
+    homenagem_elegante: { font: 'Montserrat', size: 52, primary: '&H00FFFFFF', highlight: '&H003B3BFF', outline: 4, shadow: 2, upper: false },
+    destaque_amarelo:   { font: 'Poppins',    size: 56, primary: '&H00FFFFFF', highlight: '&H0000D7FF', outline: 5, shadow: 2, upper: true  },
+    vermelho_ouro:      { font: 'Montserrat', size: 56, primary: '&H00F2F2F2', highlight: '&H001C1CDC', outline: 4, shadow: 2, upper: true  },
+    minimal_clean:      { font: 'Open Sans',  size: 48, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 3, shadow: 1, upper: false }
   };
 
-  const p = paletas[estilo] || paletas.telejornal_tv;
+  const baseP = paletas[estilo] || paletas.cgn_vermelho;
+  const p = {
+    font: String(cfgCustom.fonte || baseP.font).trim() || 'Poppins',
+    size: Number(cfgCustom.tamanho) >= 34 && Number(cfgCustom.tamanho) <= 84 ? Number(cfgCustom.tamanho) : (isVert ? baseP.size : Math.round(baseP.size * 0.86)),
+    primary: cfgCustom.corTexto ? hexParaAss(cfgCustom.corTexto, baseP.primary) : baseP.primary,
+    highlight: cfgCustom.corDestaque ? hexParaAss(cfgCustom.corDestaque, baseP.highlight) : baseP.highlight,
+    outlineCol: '&H00000000',
+    backCol: '&H80000000',
+    outline: baseP.outline,
+    shadow: baseP.shadow,
+    upper: typeof cfgCustom.caixaAlta === 'boolean' ? cfgCustom.caixaAlta : baseP.upper
+  };
   const maxWordsPerGroup = isVert ? 4 : 7;
 
   // Agrupa palavras em blocos curtos (estilo CapCut / TV) com destaque limpo palavra-a-palavra
@@ -643,6 +608,7 @@ async function executarRenderMateriaTv(job) {
       height,
       words,
       estiloLegenda,
+      legendaConfig: payload.legendaConfig || null,
       tipoMateria,
       editoria,
       titulo,
@@ -732,15 +698,27 @@ async function executarRenderMateriaTv(job) {
 
     const filterParts = [];
     const assEscaped = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
+    const fontsDirPath = path.join(__dirname, 'assets', 'fonts');
+    const fontsOpt = fs.existsSync(fontsDirPath)
+      ? `:fontsdir='${fontsDirPath.replace(/\\/g, '/').replace(/:/g, '\\:')}'`
+      : '';
     if (temLogo && logoIdx >= 0) {
-      const logoW = formato === 'youtube' ? 118 : 96;
-      const logoX = formato === 'youtube' ? 42 : 34;
-      const logoY = formato === 'youtube' ? 34 : 74;
+      const lCfg = (payload.legendaConfig && typeof payload.legendaConfig === 'object') ? payload.legendaConfig : {};
+      const logoEscala = (Number(lCfg.logoEscala) >= 50 && Number(lCfg.logoEscala) <= 180) ? Number(lCfg.logoEscala) / 100 : 1;
+      const logoW = Math.max(48, Math.round((formato === 'youtube' ? 118 : 96) * logoEscala));
+      const logoXPct = Number(lCfg.logoX);
+      const logoYPct = Number(lCfg.logoY);
+      const logoX = (Number.isFinite(logoXPct) && logoXPct >= 0 && logoXPct <= 92)
+        ? Math.round((logoXPct / 100) * width)
+        : (formato === 'youtube' ? 42 : 34);
+      const logoY = (Number.isFinite(logoYPct) && logoYPct >= 0 && logoYPct <= 92)
+        ? Math.round((logoYPct / 100) * height)
+        : (formato === 'youtube' ? 34 : 74);
       filterParts.push(`[${logoIdx}:v]scale=${logoW}:-1[logo_s]`);
-      filterParts.push(`[0:v]ass='${assEscaped}'[vcap]`);
+      filterParts.push(`[0:v]ass='${assEscaped}'${fontsOpt}[vcap]`);
       filterParts.push(`[vcap][logo_s]overlay=${logoX}:${logoY}:format=auto,format=yuv420p[vout]`);
     } else {
-      filterParts.push(`[0:v]ass='${assEscaped}',format=yuv420p[vout]`);
+      filterParts.push(`[0:v]ass='${assEscaped}'${fontsOpt},format=yuv420p[vout]`);
     }
 
     // Cadeia de Áudio: Voz pura e natural da ElevenLabs (SEM dynaudnorm robótico!) + Trilha suave + SFX leve
