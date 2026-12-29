@@ -690,13 +690,19 @@ async function executarRenderMateriaTv(job) {
       ffInputs.push('-i', sfxPath);
     }
 
-    // Logo CGN oficial discreta no topo, canto superior esquerdo (sem alterar nada na logo!)
-    const logoPath = path.join(__dirname, 'assets', 'logo_cgn.png');
+    // Logo CGN oficial (Animada CGN -> Central / Goiano / Notícias OU Estática parada)
+    const lCfgTop = (payload.legendaConfig && typeof payload.legendaConfig === 'object') ? payload.legendaConfig : {};
+    const usarLogoAnimada = lCfgTop.logoAnimada !== false;
+    const logoAnimPath = path.join(__dirname, 'assets', 'logo_cgn_animada.mov');
+    const logoStaticPath = path.join(__dirname, 'assets', 'logo_cgn.png');
+    const logoEhAnim = usarLogoAnimada && fs.existsSync(logoAnimPath);
+    const logoPath = logoEhAnim ? logoAnimPath : logoStaticPath;
     const temLogo = fs.existsSync(logoPath);
     let logoIdx = -1;
     if (temLogo) {
       logoIdx = (sfxIdx >= 0 ? sfxIdx : (bgmIdx >= 0 ? bgmIdx : voiceIdx)) + 1;
-      ffInputs.push('-i', logoPath);
+      if (logoEhAnim) ffInputs.push('-stream_loop', '-1', '-i', logoPath);
+      else ffInputs.push('-i', logoPath);
     }
 
     const filterParts = [];
@@ -706,10 +712,13 @@ async function executarRenderMateriaTv(job) {
       ? `:fontsdir='${fontsDirPath.replace(/\\/g, '/').replace(/:/g, '\\:')}'`
       : '';
     if (temLogo && logoIdx >= 0) {
-      const lCfg = (payload.legendaConfig && typeof payload.legendaConfig === 'object') ? payload.legendaConfig : {};
+      const lCfg = lCfgTop;
       const logoEscala = (Number(lCfg.logoEscala) >= 50 && Number(lCfg.logoEscala) <= 180) ? Number(lCfg.logoEscala) / 100 : 1;
-      // Logo CGN discreta e bem legível no canto superior esquerdo (136px Reels / 168px YouTube)
-      const logoW = Math.max(64, Math.round((formato === 'youtube' ? 168 : 136) * logoEscala));
+      // Logo CGN discreta e bem legível no canto superior esquerdo (na versão animada o canvas tem 280px vs 204px da estática -> proporção exata!)
+      const baseW = logoEhAnim
+        ? (formato === 'youtube' ? 230 : 186)
+        : (formato === 'youtube' ? 168 : 136);
+      const logoW = Math.max(64, Math.round(baseW * logoEscala));
       const logoXPct = Number(lCfg.logoX);
       const logoYPct = Number(lCfg.logoY);
       const logoX = (Number.isFinite(logoXPct) && logoXPct >= 0 && logoXPct <= 92)
@@ -718,9 +727,9 @@ async function executarRenderMateriaTv(job) {
       const logoY = (Number.isFinite(logoYPct) && logoYPct >= 0 && logoYPct <= 92)
         ? Math.round((logoYPct / 100) * height)
         : (formato === 'youtube' ? 34 : 74);
-      filterParts.push(`[${logoIdx}:v]scale=${logoW}:-1[logo_s]`);
+      filterParts.push(`[${logoIdx}:v]scale=${logoW}:-1,format=rgba[logo_s]`);
       filterParts.push(`[0:v]ass='${assEscaped}'${fontsOpt}[vcap]`);
-      filterParts.push(`[vcap][logo_s]overlay=${logoX}:${logoY}:format=auto,format=yuv420p[vout]`);
+      filterParts.push(`[vcap][logo_s]overlay=${logoX}:${logoY}:shortest=1:format=auto,format=yuv420p[vout]`);
     } else {
       filterParts.push(`[0:v]ass='${assEscaped}'${fontsOpt},format=yuv420p[vout]`);
     }
