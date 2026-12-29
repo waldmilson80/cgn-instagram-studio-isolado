@@ -278,14 +278,14 @@ function gerarArquivoAss({
   const marginV = sz(isVert ? 270 : 95);
   const marginLR = sz(isVert ? 65 : 140);
 
-  // Paletas modernas e limpas estilo CapCut / Telejornal (BorderStyle=1: SEM caixa marrom/borrada!)
-  // Atenção: cores ASS são &HAABBGGRR (Blue-Green-Red)
+  // Paletas modernas e limpas estilo CapCut / Telejornal CGN com tons vermelhos oficiais (BorderStyle=1: SEM caixa marrom/borrada!)
+  // Atenção: cores ASS são &HAABBGGRR (Blue-Green-Red) -> Vermelho CGN #EF2626 = &H002626EF, Vermelho vivo #FF3B3B = &H003B3BFF
   const paletas = {
     telejornal_tv: {
       font: 'DejaVu Sans',
       size: isVert ? 54 : 46,
       primary: '&H00FFFFFF',
-      highlight: '&H0000D7FF',
+      highlight: '&H002626EF',
       outlineCol: '&H00000000',
       backCol: '&H80000000',
       borderStyle: 1,
@@ -295,9 +295,9 @@ function gerarArquivoAss({
     },
     reels_viral: {
       font: 'DejaVu Sans',
-      size: isVert ? 60 : 50,
+      size: isVert ? 58 : 48,
       primary: '&H00FFFFFF',
-      highlight: '&H0000E5FF',
+      highlight: '&H003B3BFF',
       outlineCol: '&H00000000',
       backCol: '&H80000000',
       borderStyle: 1,
@@ -309,7 +309,7 @@ function gerarArquivoAss({
       font: 'DejaVu Sans',
       size: isVert ? 58 : 48,
       primary: '&H00FFFFFF',
-      highlight: '&H004444FF',
+      highlight: '&H002020EE',
       outlineCol: '&H00000000',
       backCol: '&H88000000',
       borderStyle: 1,
@@ -321,7 +321,7 @@ function gerarArquivoAss({
       font: 'DejaVu Sans',
       size: isVert ? 54 : 46,
       primary: '&H00FFFFFF',
-      highlight: '&H0000D7FF',
+      highlight: '&H002626EF',
       outlineCol: '&H00000000',
       backCol: '&H80000000',
       borderStyle: 1,
@@ -333,7 +333,7 @@ function gerarArquivoAss({
       font: 'DejaVu Sans',
       size: isVert ? 52 : 46,
       primary: '&H00FFFFFF',
-      highlight: '&H0066E0FF',
+      highlight: '&H003B3BFF',
       outlineCol: '&H00000000',
       backCol: '&H80000000',
       borderStyle: 1,
@@ -345,7 +345,7 @@ function gerarArquivoAss({
       font: 'DejaVu Sans',
       size: isVert ? 50 : 44,
       primary: '&H00FFFFFF',
-      highlight: '&H00FFFFFF',
+      highlight: '&H002626EF',
       outlineCol: '&H00000000',
       backCol: '&H70000000',
       borderStyle: 1,
@@ -373,9 +373,6 @@ function gerarArquivoAss({
   }
   if (cur.length) groups.push(cur);
 
-  const badgeText = escAss(String(editoria || 'CENTRAL GOIANO').toUpperCase().slice(0, 26));
-  const handleText = escAss(String(perfilHandle || '@centralgoiano').slice(0, 26));
-
   const lines = [
     '[Script Info]',
     'ScriptType: v4.00+',
@@ -386,13 +383,9 @@ function gerarArquivoAss({
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
     `Style: Caption,${p.font},${sz(p.size)},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,1,${Math.max(2, sz(p.outline))},${Math.max(1, sz(p.shadow))},2,${marginLR},${marginLR},${marginV},1`,
-    `Style: Badge,DejaVu Sans,${sz(isVert ? 28 : 24)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H70000000,-1,0,0,0,100,100,1,0,1,${Math.max(2, sz(3))},1,7,${sz(isVert ? 48 : 54)},${sz(54)},${sz(isVert ? 86 : 36)},1`,
-    `Style: Handle,DejaVu Sans,${sz(isVert ? 26 : 22)},&H00F1F5F9,&H00FFFFFF,&H00000000,&H70000000,-1,0,0,0,100,100,0,0,1,${Math.max(2, sz(3))},1,9,${sz(54)},${sz(isVert ? 48 : 54)},${sz(isVert ? 88 : 38)},1`,
     '',
     '[Events]',
-    'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
-    `Dialogue: 2,0:00:00.00,${fmtAssTime(duracaoSec)},Badge,,0,0,0,,{\\fad(250,350)}${badgeText}`,
-    `Dialogue: 2,0:00:00.00,${fmtAssTime(duracaoSec)},Handle,,0,0,0,,{\\fad(250,350)}${handleText}`
+    'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
   ];
 
   // Gera eventos sincronizados palavra por palavra (destaque limpo sem pular tamanho exagerado)
@@ -728,9 +721,27 @@ async function executarRenderMateriaTv(job) {
       ffInputs.push('-i', sfxPath);
     }
 
+    // Logo CGN oficial discreta no topo, canto superior esquerdo (sem alterar nada na logo!)
+    const logoPath = path.join(__dirname, 'assets', 'logo_cgn.png');
+    const temLogo = fs.existsSync(logoPath);
+    let logoIdx = -1;
+    if (temLogo) {
+      logoIdx = (sfxIdx >= 0 ? sfxIdx : (bgmIdx >= 0 ? bgmIdx : voiceIdx)) + 1;
+      ffInputs.push('-i', logoPath);
+    }
+
     const filterParts = [];
     const assEscaped = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
-    filterParts.push(`[0:v]ass='${assEscaped}',format=yuv420p[vout]`);
+    if (temLogo && logoIdx >= 0) {
+      const logoW = formato === 'youtube' ? 118 : 96;
+      const logoX = formato === 'youtube' ? 42 : 34;
+      const logoY = formato === 'youtube' ? 34 : 74;
+      filterParts.push(`[${logoIdx}:v]scale=${logoW}:-1[logo_s]`);
+      filterParts.push(`[0:v]ass='${assEscaped}'[vcap]`);
+      filterParts.push(`[vcap][logo_s]overlay=${logoX}:${logoY}:format=auto,format=yuv420p[vout]`);
+    } else {
+      filterParts.push(`[0:v]ass='${assEscaped}',format=yuv420p[vout]`);
+    }
 
     // Cadeia de Áudio: Voz pura e natural da ElevenLabs (SEM dynaudnorm robótico!) + Trilha suave + SFX leve
     filterParts.push(`[${voiceIdx}:a]volume=1.08,apad=whole_dur=${duracaoTotal.toFixed(3)}[avoice]`);
