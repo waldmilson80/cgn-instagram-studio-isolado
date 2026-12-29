@@ -403,19 +403,20 @@ function escolherTransicoesPorTipo(tipoMateria) {
 }
 
 function filtroMovimentoFoto(movimento, width, height, frames, fps, tipoMateria) {
-  // Movimento CINEMATOGRÁFICO SUB-PIXEL ultra-suave via zoompan em 2x (zero pulo de pixel / zero travamento!)
+  // Pré-escala 3x (2160x3840 Reels / 2560x1440 YT) elimina 100% da tremedeira (jitter de arredondamento inteiro) do zoompan do FFmpeg!
   const ehHomenagem = /homenagem|premiacao/.test(String(tipoMateria || '').toLowerCase());
-  const wSrc = Math.round(width * 1.5);
-  const hSrc = Math.round(height * 1.5);
+  const mult = height > width ? 3 : 2.5;
+  const wSrc = Math.round(width * mult);
+  const hSrc = Math.round(height * mult);
   const grade = ehHomenagem
     ? ',eq=contrast=1.05:brightness=0.01:saturation=1.08,vignette=PI/6'
     : ',eq=contrast=1.04:saturation=1.05,vignette=PI/7';
   const f = Math.max(25, frames);
   const p = `(on/${f})`;
 
-  let zp = `zoompan=z='1.0+0.10*${p}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${f}:s=${width}x${height}:fps=${fps}`;
+  let zp = `zoompan=z='1.0+0.12*${p}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${f}:s=${width}x${height}:fps=${fps}`;
   if (movimento === 'zoom_out') {
-    zp = `zoompan=z='1.10-0.10*${p}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${f}:s=${width}x${height}:fps=${fps}`;
+    zp = `zoompan=z='1.12-0.12*${p}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${f}:s=${width}x${height}:fps=${fps}`;
   } else if (movimento === 'pan_right') {
     zp = `zoompan=z='1.10':x='(iw-iw/zoom)*(0.15+0.70*${p})':y='(ih-ih/zoom)*0.35':d=${f}:s=${width}x${height}:fps=${fps}`;
   } else if (movimento === 'pan_left') {
@@ -426,7 +427,7 @@ function filtroMovimentoFoto(movimento, width, height, frames, fps, tipoMateria)
     zp = `zoompan=z='1.03+0.08*${p}':x='(iw-iw/zoom)*(0.20+0.60*${p})':y='(ih-ih/zoom)*0.35':d=${f}:s=${width}x${height}:fps=${fps}`;
   }
 
-  return `scale=${wSrc}:${hSrc}:force_original_aspect_ratio=increase,crop=${wSrc}:${hSrc},${zp}${grade},setsar=1,format=yuv420p`;
+  return `scale=${wSrc}:${hSrc}:force_original_aspect_ratio=increase:flags=lanczos,crop=${wSrc}:${hSrc},${zp}${grade},setsar=1,format=yuv420p`;
 }
 
 async function notificarWorkerStatus(workerUrl, jobId, data) {
