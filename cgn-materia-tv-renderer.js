@@ -310,15 +310,18 @@ function gerarArquivoAss({
   };
 
   const baseP = paletas[estilo] || paletas.cgn_vermelho;
+  const usarFundoVermelho = cfgCustom.fundoVermelho === true;
   const p = {
     font: String(cfgCustom.fonte || baseP.font).trim() || 'Poppins',
     size: Number(cfgCustom.tamanho) >= 34 && Number(cfgCustom.tamanho) <= 84 ? Number(cfgCustom.tamanho) : (isVert ? baseP.size : Math.round(baseP.size * 0.86)),
     primary: cfgCustom.corTexto ? hexParaAss(cfgCustom.corTexto, baseP.primary) : baseP.primary,
-    highlight: cfgCustom.corDestaque ? hexParaAss(cfgCustom.corDestaque, baseP.highlight) : baseP.highlight,
-    outlineCol: '&H00000000',
-    backCol: '&H80000000',
-    outline: baseP.outline,
-    shadow: baseP.shadow,
+    highlight: usarFundoVermelho ? '&H0080F0FF' : (cfgCustom.corDestaque ? hexParaAss(cfgCustom.corDestaque, baseP.highlight) : baseP.highlight),
+    // Sem borda preta pesada! Limpa e moderna (outline 1 + sombra leve), ou caixinha vermelha CGN quando ativada
+    borderStyle: usarFundoVermelho ? 3 : 1,
+    outlineCol: usarFundoVermelho ? '&H222626DC' : '&H45000000',
+    backCol: usarFundoVermelho ? '&H222626DC' : '&H99000000',
+    outline: usarFundoVermelho ? 8 : 1.2,
+    shadow: usarFundoVermelho ? 0 : 0.8,
     upper: typeof cfgCustom.caixaAlta === 'boolean' ? cfgCustom.caixaAlta : baseP.upper
   };
   const maxWordsPerGroup = isVert ? 4 : 7;
@@ -347,7 +350,7 @@ function gerarArquivoAss({
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    `Style: Caption,${p.font},${sz(p.size)},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,1,${Math.max(2, sz(p.outline))},${Math.max(1, sz(p.shadow))},2,${marginLR},${marginLR},${marginV},1`,
+    `Style: Caption,${p.font},${sz(p.size)},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outline},${p.shadow},2,${marginLR},${marginLR},${marginV},1`,
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
@@ -705,7 +708,8 @@ async function executarRenderMateriaTv(job) {
     if (temLogo && logoIdx >= 0) {
       const lCfg = (payload.legendaConfig && typeof payload.legendaConfig === 'object') ? payload.legendaConfig : {};
       const logoEscala = (Number(lCfg.logoEscala) >= 50 && Number(lCfg.logoEscala) <= 180) ? Number(lCfg.logoEscala) / 100 : 1;
-      const logoW = Math.max(48, Math.round((formato === 'youtube' ? 118 : 96) * logoEscala));
+      // Logo CGN discreta e bem legível no canto superior esquerdo (136px Reels / 168px YouTube)
+      const logoW = Math.max(64, Math.round((formato === 'youtube' ? 168 : 136) * logoEscala));
       const logoXPct = Number(lCfg.logoX);
       const logoYPct = Number(lCfg.logoY);
       const logoX = (Number.isFinite(logoXPct) && logoXPct >= 0 && logoXPct <= 92)
