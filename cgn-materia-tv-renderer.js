@@ -278,92 +278,87 @@ function gerarArquivoAss({
   const marginV = sz(isVert ? 270 : 95);
   const marginLR = sz(isVert ? 65 : 140);
 
-  // Paletas em formato ASS (&HAABBGGRR)
+  // Paletas modernas e limpas estilo CapCut / Telejornal (BorderStyle=1: SEM caixa marrom/borrada!)
+  // Atenção: cores ASS são &HAABBGGRR (Blue-Green-Red)
   const paletas = {
     telejornal_tv: {
       font: 'DejaVu Sans',
-      size: isVert ? 54 : 48,
+      size: isVert ? 54 : 46,
       primary: '&H00FFFFFF',
       highlight: '&H0000D7FF',
-      outlineCol: '&H0010141C',
-      backCol: '&H880B1120',
-      borderStyle: 3,
-      outline: 10,
-      shadow: 0,
-      upper: false,
-      barColor: '&H002626DC'
-    },
-    reels_viral: {
-      font: 'DejaVu Sans',
-      size: isVert ? 64 : 54,
-      primary: '&H00FFFFFF',
-      highlight: '&H0000EAFF',
       outlineCol: '&H00000000',
-      backCol: '&H64000000',
-      borderStyle: 1,
-      outline: 6,
-      shadow: 3,
-      upper: true,
-      barColor: '&H0000A5FF'
-    },
-    policial_urgente: {
-      font: 'DejaVu Sans',
-      size: isVert ? 60 : 52,
-      primary: '&H00FFFFFF',
-      highlight: '&H003838FF',
-      outlineCol: '&H00000000',
-      backCol: '&H9909091A',
-      borderStyle: 3,
-      outline: 10,
-      shadow: 0,
-      upper: true,
-      barColor: '&H001C1CB9'
-    },
-    previsao_tempo: {
-      font: 'DejaVu Sans',
-      size: isVert ? 56 : 50,
-      primary: '&H00FFFFFF',
-      highlight: '&H00F8BD38',
-      outlineCol: '&H001E293B',
-      backCol: '&H800F172A',
-      borderStyle: 3,
-      outline: 10,
-      shadow: 0,
-      upper: false,
-      barColor: '&H00E88202'
-    },
-    homenagem_elegante: {
-      font: 'DejaVu Serif',
-      size: isVert ? 56 : 50,
-      primary: '&H00F8FAFC',
-      highlight: '&H0052D4FF',
-      outlineCol: '&H00141414',
-      backCol: '&H7A0A0A0F',
-      borderStyle: 3,
-      outline: 10,
-      shadow: 0,
-      upper: false,
-      barColor: '&H0018AFD4'
-    },
-    minimal_clean: {
-      font: 'DejaVu Sans',
-      size: isVert ? 52 : 46,
-      primary: '&H00FFFFFF',
-      highlight: '&H00FFFFFF',
-      outlineCol: '&H00000000',
-      backCol: '&H55000000',
+      backCol: '&H80000000',
       borderStyle: 1,
       outline: 4,
       shadow: 2,
-      upper: false,
-      barColor: '&H002626DC'
+      upper: false
+    },
+    reels_viral: {
+      font: 'DejaVu Sans',
+      size: isVert ? 60 : 50,
+      primary: '&H00FFFFFF',
+      highlight: '&H0000E5FF',
+      outlineCol: '&H00000000',
+      backCol: '&H80000000',
+      borderStyle: 1,
+      outline: 5,
+      shadow: 2,
+      upper: true
+    },
+    policial_urgente: {
+      font: 'DejaVu Sans',
+      size: isVert ? 58 : 48,
+      primary: '&H00FFFFFF',
+      highlight: '&H004444FF',
+      outlineCol: '&H00000000',
+      backCol: '&H88000000',
+      borderStyle: 1,
+      outline: 5,
+      shadow: 2,
+      upper: true
+    },
+    previsao_tempo: {
+      font: 'DejaVu Sans',
+      size: isVert ? 54 : 46,
+      primary: '&H00FFFFFF',
+      highlight: '&H0000D7FF',
+      outlineCol: '&H00000000',
+      backCol: '&H80000000',
+      borderStyle: 1,
+      outline: 4,
+      shadow: 2,
+      upper: false
+    },
+    homenagem_elegante: {
+      font: 'DejaVu Sans',
+      size: isVert ? 52 : 46,
+      primary: '&H00FFFFFF',
+      highlight: '&H0066E0FF',
+      outlineCol: '&H00000000',
+      backCol: '&H80000000',
+      borderStyle: 1,
+      outline: 4,
+      shadow: 2,
+      upper: false
+    },
+    minimal_clean: {
+      font: 'DejaVu Sans',
+      size: isVert ? 50 : 44,
+      primary: '&H00FFFFFF',
+      highlight: '&H00FFFFFF',
+      outlineCol: '&H00000000',
+      backCol: '&H70000000',
+      borderStyle: 1,
+      outline: 3,
+      shadow: 1,
+      upper: false
     }
   };
 
   const p = paletas[estilo] || paletas.telejornal_tv;
   const maxWordsPerGroup = isVert ? 4 : 7;
 
-  // Agrupa palavras em blocos curtos (estilo TV / Reels) com destaque palavra-a-palavra
+  // Agrupa palavras em blocos curtos (estilo CapCut / TV) com destaque limpo palavra-a-palavra
   const groups = [];
   let cur = [];
   for (let i = 0; i < words.length; i++) {
@@ -371,16 +366,15 @@ function gerarArquivoAss({
     cur.push(w);
     const endsSentence = /[.!?]$/.test(w.text);
     const charLen = cur.reduce((acc, x) => acc + x.text.length + 1, 0);
-    if (cur.length >= maxWordsPerGroup || endsSentence || charLen > (isVert ? 26 : 44)) {
+    if (cur.length >= maxWordsPerGroup || endsSentence || charLen > (isVert ? 24 : 42)) {
       groups.push(cur);
       cur = [];
     }
   }
   if (cur.length) groups.push(cur);
 
-  const badgeText = escAss(String(editoria || 'CENTRAL GOIANO').toUpperCase().slice(0, 28));
-  const handleText = escAss(String(perfilHandle || '@centralgoiano').slice(0, 28));
-  const headlineShort = escAss(String(titulo || '').slice(0, isVert ? 52 : 76));
+  const badgeText = escAss(String(editoria || 'CENTRAL GOIANO').toUpperCase().slice(0, 26));
+  const handleText = escAss(String(perfilHandle || '@centralgoiano').slice(0, 26));
 
   const lines = [
     '[Script Info]',
@@ -391,22 +385,17 @@ function gerarArquivoAss({
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    `Style: Caption,${p.font},${sz(p.size)},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${Math.max(2, sz(p.outline))},${Math.max(0, sz(p.shadow))},2,${marginLR},${marginLR},${marginV},1`,
-    `Style: Badge,DejaVu Sans,${sz(isVert ? 34 : 30)},&H00FFFFFF,&H00FFFFFF,${p.barColor},${p.barColor},-1,0,0,0,100,100,1,0,3,${Math.max(4, sz(12))},0,7,${sz(isVert ? 54 : 60)},${sz(60)},${sz(isVert ? 115 : 44)},1`,
-    `Style: Handle,DejaVu Sans,${sz(isVert ? 30 : 26)},&H00E2E8F0,&H00FFFFFF,&H00000000,&H66000000,-1,0,0,0,100,100,0,0,1,${Math.max(2, sz(3))},1,9,${sz(60)},${sz(isVert ? 54 : 60)},${sz(isVert ? 118 : 46)},1`,
-    `Style: LowerTitle,DejaVu Sans,${sz(isVert ? 32 : 28)},&H00F8FAFC,&H00FFFFFF,&H00000000,&H990B1120,-1,0,0,0,100,100,0,0,3,${Math.max(4, sz(10))},0,2,${sz(isVert ? 54 : 80)},${sz(isVert ? 54 : 80)},${sz(isVert ? 125 : 28)},1`,
+    `Style: Caption,${p.font},${sz(p.size)},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,1,${Math.max(2, sz(p.outline))},${Math.max(1, sz(p.shadow))},2,${marginLR},${marginLR},${marginV},1`,
+    `Style: Badge,DejaVu Sans,${sz(isVert ? 28 : 24)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H70000000,-1,0,0,0,100,100,1,0,1,${Math.max(2, sz(3))},1,7,${sz(isVert ? 48 : 54)},${sz(54)},${sz(isVert ? 86 : 36)},1`,
+    `Style: Handle,DejaVu Sans,${sz(isVert ? 26 : 22)},&H00F1F5F9,&H00FFFFFF,&H00000000,&H70000000,-1,0,0,0,100,100,0,0,1,${Math.max(2, sz(3))},1,9,${sz(54)},${sz(isVert ? 48 : 54)},${sz(isVert ? 88 : 38)},1`,
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
-    `Dialogue: 2,0:00:00.00,${fmtAssTime(duracaoSec)},Badge,,0,0,0,,{\\fad(250,350)}● ${badgeText}`,
+    `Dialogue: 2,0:00:00.00,${fmtAssTime(duracaoSec)},Badge,,0,0,0,,{\\fad(250,350)}${badgeText}`,
     `Dialogue: 2,0:00:00.00,${fmtAssTime(duracaoSec)},Handle,,0,0,0,,{\\fad(250,350)}${handleText}`
   ];
 
-  if (headlineShort) {
-    lines.push(`Dialogue: 1,0:00:00.20,${fmtAssTime(Math.min(duracaoSec, 6.5))},LowerTitle,,0,0,0,,{\\fad(250,400)}${headlineShort}`);
-  }
-
-  // Gera eventos sincronizados palavra por palavra (destaque ativo sem erro!)
+  // Gera eventos sincronizados palavra por palavra (destaque limpo sem pular tamanho exagerado)
   for (const grp of groups) {
     for (let wi = 0; wi < grp.length; wi++) {
       const wStart = grp[wi].start;
@@ -415,7 +404,7 @@ function gerarArquivoAss({
       const rendered = grp.map((item, idx) => {
         const txt = escAss(p.upper ? item.text.toUpperCase() : item.text);
         if (idx === wi) {
-          return `{\\c${p.highlight}\\fscx108\\fscy108}${txt}{\\c${p.primary}\\fscx100\\fscy100}`;
+          return `{\\c${p.highlight}}${txt}{\\c${p.primary}}`;
         }
         return txt;
       }).join(' ');
@@ -743,8 +732,8 @@ async function executarRenderMateriaTv(job) {
     const assEscaped = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
     filterParts.push(`[0:v]ass='${assEscaped}',format=yuv420p[vout]`);
 
-    // Cadeia de Áudio: Voz normalizada + Trilha suave + Whoosh exato em cada transição
-    filterParts.push(`[${voiceIdx}:a]dynaudnorm=f=150:g=15,volume=1.18,apad=whole_dur=${duracaoTotal.toFixed(3)}[avoice]`);
+    // Cadeia de Áudio: Voz pura e natural da ElevenLabs (SEM dynaudnorm robótico!) + Trilha suave + SFX leve
+    filterParts.push(`[${voiceIdx}:a]volume=1.08,apad=whole_dur=${duracaoTotal.toFixed(3)}[avoice]`);
     const mixInputs = ['[avoice]'];
 
     if (bgmIdx >= 0) {
