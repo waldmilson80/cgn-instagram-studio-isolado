@@ -287,12 +287,14 @@ function gerarArquivoAss({
   const isVert = height > width;
   const scaleK = isVert ? (width / 1080) : (width / 1920);
   const sz = (n) => Math.max(18, Math.round(n * scaleK));
-  // Posição vertical da legenda customizável pelo usuário (arrastando na tela de preview: 0% topo .. 100% rodapé)
+  // Posição vertical FIXA da legenda (usando \pos(X,Y) com Alignment=5 centro absoluto -> NUNCA MAIS sobe nem desce!)
   const legYPct = Number(cfgCustom.legendaY);
-  const marginV = (Number.isFinite(legYPct) && legYPct >= 5 && legYPct <= 95)
-    ? Math.max(18, Math.round(((100 - legYPct) / 100) * height))
-    : sz(isVert ? 270 : 95);
-  const marginLR = sz(isVert ? 65 : 140);
+  const posY = (Number.isFinite(legYPct) && legYPct >= 10 && legYPct <= 92)
+    ? Math.round((legYPct / 100) * height)
+    : Math.round((isVert ? 0.77 : 0.86) * height);
+  const posX = Math.round(width / 2);
+  const marginV = Math.max(20, height - posY);
+  const marginLR = sz(isVert ? 54 : 120);
 
   // 12 modelos profissionais de legenda GRANDES e bem legíveis (em PlayRes 720x1280, tamanho 58-82px é grande e nítido igual CapCut!)
   const paletas = {
@@ -334,15 +336,20 @@ function gerarArquivoAss({
   };
   const maxWordsPerGroup = p.maxW;
 
-  // Agrupa palavras em blocos curtos (estilo CapCut / TV) com destaque limpo palavra-a-palavra
+  // Agrupa em blocos curtos e uniformes (máx 18 chars no vertical) -> SEMPRE 1 única linha cravada, ZERO pulo pra cima/baixo!
   const groups = [];
   let cur = [];
+  const maxCharsLine = isVert ? 19 : 36;
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
-    cur.push(w);
-    const endsSentence = /[.!?]$/.test(w.text);
-    const charLen = cur.reduce((acc, x) => acc + x.text.length + 1, 0);
-    if (cur.length >= maxWordsPerGroup || endsSentence || charLen > (isVert ? 24 : 42)) {
+    const nextLen = cur.reduce((acc, x) => acc + x.text.length + 1, 0) + w.text.length;
+    if (cur.length > 0 && (cur.length >= maxWordsPerGroup || nextLen > maxCharsLine)) {
+      groups.push(cur);
+      cur = [w];
+    } else {
+      cur.push(w);
+    }
+    if (/[.!?]$/.test(w.text) && cur.length > 0) {
       groups.push(cur);
       cur = [];
     }
@@ -354,17 +361,18 @@ function gerarArquivoAss({
     'ScriptType: v4.00+',
     `PlayResX: ${width}`,
     `PlayResY: ${height}`,
+    'WrapStyle: 2',
     'ScaledBorderAndShadow: yes',
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    `Style: Caption,${p.font},${p.size},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outline},${p.shadow},2,${marginLR},${marginLR},${marginV},1`,
+    `Style: Caption,${p.font},${p.size},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outline},${p.shadow},5,${marginLR},${marginLR},20,1`,
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
   ];
 
-  // Gera eventos sincronizados palavra por palavra (destaque limpo sem pular tamanho exagerado)
+  // Gera eventos sincronizados palavra por palavra em posição FIXA \pos(posX,posY) (ZERO tremulação vertical!)
   for (const grp of groups) {
     for (let wi = 0; wi < grp.length; wi++) {
       const wStart = grp[wi].start;
@@ -373,13 +381,11 @@ function gerarArquivoAss({
       const rendered = grp.map((item, idx) => {
         const txt = escAss(p.upper ? item.text.toUpperCase() : item.text);
         if (idx === wi) {
-          return p.pop
-            ? `{\\c${p.highlight}\\fscx110\\fscy110}${txt}{\\c${p.primary}\\fscx100\\fscy100}`
-            : `{\\c${p.highlight}}${txt}{\\c${p.primary}}`;
+          return `{\\c${p.highlight}}${txt}{\\c${p.primary}}`;
         }
         return txt;
       }).join(' ');
-      lines.push(`Dialogue: 3,${fmtAssTime(wStart)},${fmtAssTime(wEnd)},Caption,,0,0,0,,${rendered}`);
+      lines.push(`Dialogue: 3,${fmtAssTime(wStart)},${fmtAssTime(wEnd)},Caption,,0,0,0,,{\\an5\\pos(${posX},${posY})}${rendered}`);
     }
   }
 
@@ -397,36 +403,30 @@ function escolherTransicoesPorTipo(tipoMateria) {
 }
 
 function filtroMovimentoFoto(movimento, width, height, frames, fps, tipoMateria) {
-  // Pré-escala suave + vinheta/cor cinematográfica leve (cara de documentário/TV) + movimento fluido
+  // Movimento CINEMATOGRÁFICO SUB-PIXEL ultra-suave via zoompan em 2x (zero pulo de pixel / zero travamento!)
   const ehHomenagem = /homenagem|premiacao/.test(String(tipoMateria || '').toLowerCase());
-  const fator = ehHomenagem ? 1.18 : 1.24;
-  const wPad = Math.round(width * fator);
-  const hPad = Math.round(height * fator);
-  const dx = wPad - width;
-  const dy = hPad - height;
-  const dur = Math.max(1, frames / fps);
-  const p = `min(1,t/${dur.toFixed(3)})`;
+  const wSrc = Math.round(width * 1.5);
+  const hSrc = Math.round(height * 1.5);
   const grade = ehHomenagem
-    ? ',eq=contrast=1.06:brightness=0.01:saturation=1.10,vignette=PI/5'
-    : ',eq=contrast=1.05:saturation=1.06,vignette=PI/6';
+    ? ',eq=contrast=1.05:brightness=0.01:saturation=1.08,vignette=PI/6'
+    : ',eq=contrast=1.04:saturation=1.05,vignette=PI/7';
+  const f = Math.max(25, frames);
+  const p = `(on/${f})`;
 
-  if (movimento === 'pan_right') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.12)}+${Math.round(dx * 0.76)}*${p}':y='${Math.round(dy * 0.35)}'${grade},setsar=1,fps=${fps},format=yuv420p`;
-  }
-  if (movimento === 'pan_left') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.88)}-${Math.round(dx * 0.76)}*${p}':y='${Math.round(dy * 0.35)}'${grade},setsar=1,fps=${fps},format=yuv420p`;
-  }
-  if (movimento === 'tilt_up') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.5)}':y='${Math.round(dy * 0.82)}-${Math.round(dy * 0.68)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
-  }
-  if (movimento === 'pan_diag') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.16)}+${Math.round(dx * 0.68)}*${p}':y='${Math.round(dy * 0.68)}-${Math.round(dy * 0.44)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
-  }
+  let zp = `zoompan=z='1.0+0.10*${p}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${f}:s=${width}x${height}:fps=${fps}`;
   if (movimento === 'zoom_out') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.82)}-${Math.round(dx * 0.64)}*${p}':y='${Math.round(dy * 0.22)}+${Math.round(dy * 0.48)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
+    zp = `zoompan=z='1.10-0.10*${p}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${f}:s=${width}x${height}:fps=${fps}`;
+  } else if (movimento === 'pan_right') {
+    zp = `zoompan=z='1.10':x='(iw-iw/zoom)*(0.15+0.70*${p})':y='(ih-ih/zoom)*0.35':d=${f}:s=${width}x${height}:fps=${fps}`;
+  } else if (movimento === 'pan_left') {
+    zp = `zoompan=z='1.10':x='(iw-iw/zoom)*(0.85-0.70*${p})':y='(ih-ih/zoom)*0.35':d=${f}:s=${width}x${height}:fps=${fps}`;
+  } else if (movimento === 'tilt_up') {
+    zp = `zoompan=z='1.10':x='(iw-iw/zoom)*0.50':y='(ih-ih/zoom)*(0.75-0.55*${p})':d=${f}:s=${width}x${height}:fps=${fps}`;
+  } else if (movimento === 'pan_diag') {
+    zp = `zoompan=z='1.03+0.08*${p}':x='(iw-iw/zoom)*(0.20+0.60*${p})':y='(ih-ih/zoom)*0.35':d=${f}:s=${width}x${height}:fps=${fps}`;
   }
-  // zoom_in suave cinematográfico
-  return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.18)}+${Math.round(dx * 0.64)}*${p}':y='${Math.round(dy * 0.25)}+${Math.round(dy * 0.42)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
+
+  return `scale=${wSrc}:${hSrc}:force_original_aspect_ratio=increase,crop=${wSrc}:${hSrc},${zp}${grade},setsar=1,format=yuv420p`;
 }
 
 async function notificarWorkerStatus(workerUrl, jobId, data) {
@@ -468,10 +468,10 @@ async function executarRenderMateriaTv(job) {
     await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 12, etapa: job.etapa });
 
     const formato = String(payload.formato || 'reels').toLowerCase();
-    // 720x1280 / 1280x720 a 20fps com ultrafast: nítido no Reels/YouTube e 5x mais rápido na nuvem
+    // 720x1280 / 1280x720 a 24fps (movimento de cinema fluido, zero travamento!)
     const width = formato === 'youtube' ? 1280 : 720;
     const height = formato === 'youtube' ? 720 : 1280;
-    const fps = 20;
+    const fps = 24;
 
     const tipoMateria = String(payload.tipoMateria || 'jornalistica');
     const editoria = String(payload.editoria || 'CENTRAL GOIANO').toUpperCase();
@@ -496,16 +496,16 @@ async function executarRenderMateriaTv(job) {
     ];
 
     const transCfg = escolherTransicoesPorTipo(tipoMateria);
-    const transDur = cenasIn.length > 1 ? transCfg.dur : 0;
-    const durTotalComOverlap = duracaoTotal;
+    const transDur = cenasIn.length > 1 ? Math.min(0.65, Math.max(0.45, transCfg.dur)) : 0;
+    const durTotalComOverlap = duracaoTotal + transDur * Math.max(0, cenasIn.length - 1);
 
     // Distribui duração proporcional ao tamanho da fala de cada cena
     const pesos = cenasIn.map((c) => Math.max(12, String(c.fala || c.texto || '').length));
     const somaPesos = pesos.reduce((a, b) => a + b, 0) || 1;
-    const durCenas = pesos.map((w) => Math.max(2.4, (w / somaPesos) * durTotalComOverlap));
+    const durCenas = pesos.map((w) => Math.max(2.6, (w / somaPesos) * durTotalComOverlap));
     // Ajusta última cena para fechar exato
     const somaAtual = durCenas.reduce((a, b) => a + b, 0);
-    durCenas[durCenas.length - 1] = Math.max(2.0, durCenas[durCenas.length - 1] + (durTotalComOverlap - somaAtual));
+    durCenas[durCenas.length - 1] = Math.max(2.2, durCenas[durCenas.length - 1] + (durTotalComOverlap - somaAtual));
 
     job.progresso = 24;
     job.etapa = `Baixando e montando ${cenasIn.length} cenas (vídeos B-Roll + fotos)...`;
@@ -537,10 +537,7 @@ async function executarRenderMateriaTv(job) {
         baixou = await baixarArquivo(payload.imagemPrincipal, path.join(workDir, `raw_${i}.img`));
       }
 
-      const fadeD = Math.min(0.38, Math.max(0.20, transDur * 0.6)).toFixed(2);
-      const fadeOutSt = Math.max(0.4, dur - Number(fadeD)).toFixed(2);
-      const fadeFiltro = `,fade=t=in:st=0:d=${fadeD},fade=t=out:st=${fadeOutSt}:d=${fadeD}`;
-
+      // Sem fade para tela preta! Usaremos xfade dissolve real 2-a-2 (transição manteiga de cinema!)
       if (baixou && ehVideo && fs.existsSync(rawPath)) {
         try {
           await rodarFfmpeg([
@@ -548,11 +545,11 @@ async function executarRenderMateriaTv(job) {
             '-stream_loop', '-1',
             '-i', rawPath,
             '-t', String(dur),
-            '-vf', `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.05:saturation=1.08,setsar=1,fps=${fps}${fadeFiltro},format=yuv420p`,
+            '-vf', `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.05:saturation=1.08,setsar=1,fps=${fps},format=yuv420p`,
             '-an',
             '-c:v', 'libx264',
             '-preset', 'ultrafast',
-            '-crf', '24',
+            '-crf', '23',
             '-threads', '2',
             '-pix_fmt', 'yuv420p',
             clipOut
@@ -571,22 +568,21 @@ async function executarRenderMateriaTv(job) {
 
       if (imgFile) {
         const mov = c.movimento || movimentosCiclo[i % movimentosCiclo.length];
-        const vf = filtroMovimentoFoto(mov, width, height, frames, fps, tipoMateria).replace(',format=yuv420p', `${fadeFiltro},format=yuv420p`);
+        const vf = filtroMovimentoFoto(mov, width, height, frames, fps, tipoMateria);
         try {
           await rodarFfmpeg([
             '-y',
-            '-loop', '1',
             '-i', imgFile,
             '-t', String(dur),
             '-vf', vf,
             '-an',
             '-c:v', 'libx264',
             '-preset', 'ultrafast',
-            '-crf', '24',
+            '-crf', '23',
             '-threads', '2',
             '-pix_fmt', 'yuv420p',
             clipOut
-          ], 90000);
+          ], 110000);
           clipPaths.push(clipOut);
           try { fs.unlinkSync(imgFile); } catch (_) {}
           continue;
@@ -662,20 +658,37 @@ async function executarRenderMateriaTv(job) {
       temSfx = true;
     }
 
-    // 6) Concatena clipes via concat demuxer (0% CPU, <80MB RAM!) e aplica legendas ASS + mixagem de áudio
-    const concatListPath = path.join(workDir, 'concat.txt');
-    fs.writeFileSync(concatListPath, clipPaths.map((cp) => `file '${cp.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'), 'utf8');
-    const joinedPath = path.join(workDir, 'joined.mp4');
-    await rodarFfmpeg([
-      '-y',
-      '-f', 'concat',
-      '-safe', '0',
-      '-i', concatListPath,
-      '-c', 'copy',
-      joinedPath
-    ], 45000);
-    // Libera clipes individuais imediatamente para economizar espaço/memória
-    for (const cp of clipPaths) { try { fs.unlinkSync(cp); } catch (_) {} }
+    // 6) Crossfade REAL suave (xfade dissolve/smooth 2 clipes por vez -> <130MB RAM, ZERO tela preta, transição manteiga!)
+    let joinedPath = clipPaths[0];
+    let curJoinedDur = durCenas[0];
+    const pontosTransicaoSec = [];
+    if (clipPaths.length > 1) {
+      for (let i = 1; i < clipPaths.length; i++) {
+        const nextOut = path.join(workDir, `xf_${i}.mp4`);
+        const off = Math.max(0.2, curJoinedDur - transDur);
+        pontosTransicaoSec.push(off);
+        const tName = transCfg.lista[(i - 1) % transCfg.lista.length];
+        await rodarFfmpeg([
+          '-y',
+          '-i', joinedPath,
+          '-i', clipPaths[i],
+          '-filter_complex', `[0:v][1:v]xfade=transition=${tName}:duration=${transDur.toFixed(3)}:offset=${off.toFixed(3)},format=yuv420p[v]`,
+          '-map', '[v]',
+          '-an',
+          '-c:v', 'libx264',
+          '-preset', 'ultrafast',
+          '-crf', '22',
+          '-threads', '2',
+          '-pix_fmt', 'yuv420p',
+          nextOut
+        ], 90000);
+        try { if (joinedPath !== clipPaths[0]) fs.unlinkSync(joinedPath); } catch (_) {}
+        try { fs.unlinkSync(clipPaths[i]); } catch (_) {}
+        joinedPath = nextOut;
+        curJoinedDur = off + durCenas[i];
+      }
+      try { fs.unlinkSync(clipPaths[0]); } catch (_) {}
+    }
 
     const ffInputs = ['-i', joinedPath, '-i', voicePath];
     const voiceIdx = 1;
@@ -687,14 +700,6 @@ async function executarRenderMateriaTv(job) {
     }
 
     let sfxIdx = -1;
-    const pontosTransicaoSec = [];
-    if (durCenas.length > 1) {
-      let acc = 0;
-      for (let i = 0; i < durCenas.length - 1; i++) {
-        acc += durCenas[i];
-        pontosTransicaoSec.push(Math.max(0.2, acc));
-      }
-    }
     if (temSfx && pontosTransicaoSec.length > 0) {
       sfxIdx = (bgmIdx >= 0 ? bgmIdx : voiceIdx) + 1;
       ffInputs.push('-i', sfxPath);
