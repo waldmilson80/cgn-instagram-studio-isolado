@@ -294,37 +294,45 @@ function gerarArquivoAss({
     : sz(isVert ? 270 : 95);
   const marginLR = sz(isVert ? 65 : 140);
 
-  // 10 modelos profissionais de legenda (Poppins padrão + Open Sans + Bebas Neue + Montserrat)
+  // 12 modelos profissionais de legenda GRANDES e bem legíveis (em PlayRes 720x1280, tamanho 58-82px é grande e nítido igual CapCut!)
   const paletas = {
-    cgn_vermelho:       { font: 'Poppins',    size: 54, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
-    telejornal_tv:      { font: 'Poppins',    size: 54, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
-    reels_viral:        { font: 'Poppins',    size: 58, primary: '&H00FFFFFF', highlight: '&H003B3BFF', outline: 5, shadow: 2, upper: true  },
-    bebas_impacto:      { font: 'Bebas Neue', size: 68, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: true  },
-    opensans_tv:        { font: 'Open Sans',  size: 52, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
-    policial_urgente:   { font: 'Bebas Neue', size: 66, primary: '&H00FFFFFF', highlight: '&H002020EE', outline: 5, shadow: 2, upper: true  },
-    previsao_tempo:     { font: 'Poppins',    size: 54, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 4, shadow: 2, upper: false },
-    homenagem_elegante: { font: 'Montserrat', size: 52, primary: '&H00FFFFFF', highlight: '&H003B3BFF', outline: 4, shadow: 2, upper: false },
-    destaque_amarelo:   { font: 'Poppins',    size: 56, primary: '&H00FFFFFF', highlight: '&H0000D7FF', outline: 5, shadow: 2, upper: true  },
-    vermelho_ouro:      { font: 'Montserrat', size: 56, primary: '&H00F2F2F2', highlight: '&H001C1CDC', outline: 4, shadow: 2, upper: true  },
-    minimal_clean:      { font: 'Open Sans',  size: 48, primary: '&H00FFFFFF', highlight: '&H002626EF', outline: 3, shadow: 1, upper: false }
+    cgn_vermelho:       { font: 'Poppins',    size: 62, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'none',  upper: false, maxW: 3 },
+    caixa_vermelha:     { font: 'Poppins',    size: 58, primary: '&H00FFFFFF', highlight: '&H0080F0FF', box: 'red',   upper: false, maxW: 3 },
+    reels_viral:        { font: 'Poppins',    size: 66, primary: '&H00FFFFFF', highlight: '&H003030FF', box: 'none',  upper: true,  maxW: 3, pop: true },
+    bebas_impacto:      { font: 'Bebas Neue', size: 80, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'none',  upper: true,  maxW: 3, pop: true },
+    opensans_tv:        { font: 'Open Sans',  size: 58, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'none',  upper: false, maxW: 4 },
+    tarja_preta_red:    { font: 'Poppins',    size: 58, primary: '&H00FFFFFF', highlight: '&H003838FF', box: 'dark',  upper: false, maxW: 3 },
+    policial_urgente:   { font: 'Bebas Neue', size: 78, primary: '&H00FFFFFF', highlight: '&H002020EE', box: 'dark',  upper: true,  maxW: 3 },
+    homenagem_elegante: { font: 'Montserrat', size: 60, primary: '&H00FFFFFF', highlight: '&H003B3BFF', box: 'none',  upper: false, maxW: 3 },
+    destaque_amarelo:   { font: 'Poppins',    size: 66, primary: '&H00FFFFFF', highlight: '&H0000D7FF', box: 'none',  upper: true,  maxW: 3, pop: true },
+    palavra_unica:      { font: 'Poppins',    size: 74, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'none',  upper: true,  maxW: 2, pop: true },
+    vermelho_puro:      { font: 'Poppins',    size: 64, primary: '&H003838FF', highlight: '&H00FFFFFF', box: 'none',  upper: true,  maxW: 3 },
+    minimal_clean:      { font: 'Open Sans',  size: 54, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'none',  upper: false, maxW: 4 },
+    telejornal_tv:      { font: 'Poppins',    size: 62, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'none',  upper: false, maxW: 3 },
+    previsao_tempo:     { font: 'Poppins',    size: 62, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'none',  upper: false, maxW: 3 },
+    vermelho_ouro:      { font: 'Montserrat', size: 62, primary: '&H00FFFFFF', highlight: '&H002626EF', box: 'red',   upper: true,  maxW: 3 }
   };
 
   const baseP = paletas[estilo] || paletas.cgn_vermelho;
-  const usarFundoVermelho = cfgCustom.fundoVermelho === true;
+  const usarFundoVermelho = cfgCustom.fundoVermelho === true || baseP.box === 'red';
+  const usarFundoEscuro = !usarFundoVermelho && baseP.box === 'dark';
+  const rawSz = Number(cfgCustom.tamanho);
+  const finalSize = (rawSz >= 40 && rawSz <= 115) ? Math.round(rawSz * (isVert ? 1.0 : 0.90)) : (isVert ? baseP.size : Math.round(baseP.size * 0.90));
   const p = {
     font: String(cfgCustom.fonte || baseP.font).trim() || 'Poppins',
-    size: Number(cfgCustom.tamanho) >= 34 && Number(cfgCustom.tamanho) <= 84 ? Number(cfgCustom.tamanho) : (isVert ? baseP.size : Math.round(baseP.size * 0.86)),
+    size: finalSize,
     primary: cfgCustom.corTexto ? hexParaAss(cfgCustom.corTexto, baseP.primary) : baseP.primary,
     highlight: usarFundoVermelho ? '&H0080F0FF' : (cfgCustom.corDestaque ? hexParaAss(cfgCustom.corDestaque, baseP.highlight) : baseP.highlight),
-    // Sem borda preta pesada! Limpa e moderna (outline 1 + sombra leve), ou caixinha vermelha CGN quando ativada
-    borderStyle: usarFundoVermelho ? 3 : 1,
-    outlineCol: usarFundoVermelho ? '&H222626DC' : '&H45000000',
-    backCol: usarFundoVermelho ? '&H222626DC' : '&H99000000',
-    outline: usarFundoVermelho ? 8 : 1.2,
-    shadow: usarFundoVermelho ? 0 : 0.8,
-    upper: typeof cfgCustom.caixaAlta === 'boolean' ? cfgCustom.caixaAlta : baseP.upper
+    borderStyle: (usarFundoVermelho || usarFundoEscuro) ? 3 : 1,
+    outlineCol: usarFundoVermelho ? '&H182626DC' : (usarFundoEscuro ? '&H44080C14' : '&H45000000'),
+    backCol: usarFundoVermelho ? '&H182626DC' : (usarFundoEscuro ? '&H44080C14' : '&H99000000'),
+    outline: (usarFundoVermelho || usarFundoEscuro) ? 10 : 1.4,
+    shadow: (usarFundoVermelho || usarFundoEscuro) ? 0 : 1.2,
+    upper: typeof cfgCustom.caixaAlta === 'boolean' ? cfgCustom.caixaAlta : baseP.upper,
+    maxW: isVert ? (baseP.maxW || 3) : 6,
+    pop: Boolean(baseP.pop)
   };
-  const maxWordsPerGroup = isVert ? 4 : 7;
+  const maxWordsPerGroup = p.maxW;
 
   // Agrupa palavras em blocos curtos (estilo CapCut / TV) com destaque limpo palavra-a-palavra
   const groups = [];
@@ -350,7 +358,7 @@ function gerarArquivoAss({
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-    `Style: Caption,${p.font},${sz(p.size)},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outline},${p.shadow},2,${marginLR},${marginLR},${marginV},1`,
+    `Style: Caption,${p.font},${p.size},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outline},${p.shadow},2,${marginLR},${marginLR},${marginV},1`,
     '',
     '[Events]',
     'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
@@ -365,7 +373,9 @@ function gerarArquivoAss({
       const rendered = grp.map((item, idx) => {
         const txt = escAss(p.upper ? item.text.toUpperCase() : item.text);
         if (idx === wi) {
-          return `{\\c${p.highlight}}${txt}{\\c${p.primary}}`;
+          return p.pop
+            ? `{\\c${p.highlight}\\fscx110\\fscy110}${txt}{\\c${p.primary}\\fscx100\\fscy100}`
+            : `{\\c${p.highlight}}${txt}{\\c${p.primary}}`;
         }
         return txt;
       }).join(' ');
@@ -881,27 +891,80 @@ function registrarRotasMateriaTv(app) {
       if (!q) return res.json({ sucesso: true, fotos: [] });
       const urls = [];
       const seen = new Set();
+      const hdrs = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept-Language': 'pt-BR,pt;q=0.9'
+      };
       const add = (u) => {
         const clean = String(u || '').replace(/\\u002f/gi, '/').replace(/&amp;/g, '&').trim();
-        if (clean && /^https?:\/\//i.test(clean) && !seen.has(clean) && !/logo|favicon|icon|avatar|placeholder|sprite|\.svg/i.test(clean)) {
+        if (clean && /^https?:\/\//i.test(clean) && !seen.has(clean) && !/logo|favicon|icon|avatar|placeholder|sprite|banner|ads|\.svg/i.test(clean)) {
           seen.add(clean);
           urls.push(clean);
         }
       };
-      const r = await fetch(`https://www.bing.com/images/search?q=${encodeURIComponent(q)}&form=HDRSC2`, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-          'Accept-Language': 'pt-BR,pt;q=0.9'
-        },
-        timeout: 8000
-      });
-      if (r.ok) {
-        const html = await r.text();
-        const regM = /murl&quot;:&quot;(https?:\/\/[^&]+?)&quot;/gi;
-        let m;
-        while ((m = regM.exec(html)) !== null && urls.length < 24) add(m[1]);
-      }
-      res.json({ sucesso: true, total: urls.length, fotos: urls });
+
+      const buscarDDG = async () => {
+        try {
+          const r1 = await fetch(`https://duckduckgo.com/?q=${encodeURIComponent(q)}&iax=images&ia=images`, { headers: hdrs, timeout: 7000 });
+          if (!r1.ok) return;
+          const h1 = await r1.text();
+          const mv = h1.match(/vqd=["']?([\d-]+)["']?/i) || h1.match(/vqd=([\d-]+)/i);
+          if (!mv) return;
+          const r2 = await fetch(`https://duckduckgo.com/i.js?l=br-pt&o=json&q=${encodeURIComponent(q)}&vqd=${encodeURIComponent(mv[1])}&f=,,,,,&p=1`, {
+            headers: { ...hdrs, Referer: 'https://duckduckgo.com/' },
+            timeout: 7000
+          });
+          if (!r2.ok) return;
+          const d2 = await r2.json().catch(() => ({}));
+          for (const it of (Array.isArray(d2.results) ? d2.results : []).slice(0, 20)) {
+            if (it.image) add(it.image);
+          }
+        } catch (_) {}
+      };
+
+      const buscarMateriasReais = async () => {
+        try {
+          const rb = await fetch(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&mkt=pt-BR&setlang=pt-BR`, { headers: hdrs, timeout: 6000 });
+          if (!rb.ok) return;
+          const xb = await rb.text();
+          const links = [...xb.matchAll(/url=([^&<]+)/gi)]
+            .map((x) => { try { return decodeURIComponent(x[1]); } catch (_) { return ''; } })
+            .filter((u) => /^https?:\/\//i.test(u))
+            .slice(0, 6);
+          await Promise.all(links.map(async (u) => {
+            try {
+              const rp = await fetch(u, { headers: hdrs, redirect: 'follow', timeout: 5000 });
+              if (!rp.ok) return;
+              const hp = await rp.text();
+              const og = hp.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+                || hp.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+              if (og && og[1]) add(og[1]);
+              const wpImgs = [...hp.matchAll(/https?:\/\/[^"'\s<>]+\/wp-content\/uploads\/[^"'\s<>]+\.(?:jpg|jpeg|png|webp)/gi)]
+                .map((x) => x[0])
+                .filter((x) => !/-\d+x\d+\./.test(x));
+              for (const wi of wpImgs.slice(0, 3)) add(wi);
+            } catch (_) {}
+          }));
+        } catch (_) {}
+      };
+
+      const buscarWiki = async () => {
+        try {
+          const rw = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|mime&iiurlwidth=1280&format=json`, {
+            headers: { 'User-Agent': 'CGNStudio/1.0' },
+            timeout: 6000
+          });
+          if (!rw.ok) return;
+          const dw = await rw.json().catch(() => ({}));
+          Object.values(dw?.query?.pages || {}).forEach((pg) => {
+            const ii = pg?.imageinfo?.[0];
+            if (ii && /^image\/(jpeg|png|webp)/i.test(ii.mime || '')) add(ii.thumburl || ii.url);
+          });
+        } catch (_) {}
+      };
+
+      await Promise.all([buscarDDG(), buscarMateriasReais(), buscarWiki()]);
+      res.json({ sucesso: true, total: urls.length, fotos: urls.slice(0, 24) });
     } catch (e) {
       res.json({ sucesso: false, fotos: [] });
     }
