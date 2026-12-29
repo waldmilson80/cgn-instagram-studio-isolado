@@ -764,6 +764,10 @@ async function executarRenderMateriaTv(job) {
     job.etapa = 'Renderizando vídeo final em Full HD com mixagem de áudio...';
     await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 74, etapa: job.etapa });
 
+    const bodyMp4Path = path.join(workDir, 'body_final.mp4');
+    const outroSrc = path.join(__dirname, 'assets', 'outro_reels_cgn.mp4');
+    const usarOutroReels = formato !== 'youtube' && fs.existsSync(outroSrc);
+
     await rodarFfmpeg([
       '-y',
       ...ffInputs,
@@ -777,10 +781,47 @@ async function executarRenderMateriaTv(job) {
       '-c:a', 'aac',
       '-b:a', '128k',
       '-ar', '44100',
+      '-ac', '2',
       '-t', duracaoTotal.toFixed(3),
       '-movflags', '+faststart',
-      mp4Path
+      usarOutroReels ? bodyMp4Path : mp4Path
     ], 240000);
+
+    if (usarOutroReels) {
+      job.progresso = 88;
+      job.etapa = 'Anexando vinheta final oficial do Central Goiano...';
+      await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 88, etapa: job.etapa });
+      const outroNormPath = path.join(workDir, 'outro_norm.mp4');
+      await rodarFfmpeg([
+        '-y',
+        '-i', outroSrc,
+        '-vf', `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},setsar=1,fps=${fps},format=yuv420p`,
+        '-c:v', 'libx264',
+        '-preset', 'ultrafast',
+        '-crf', '22',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac',
+        '-b:a', '128k',
+        '-ar', '44100',
+        '-ac', '2',
+        outroNormPath
+      ], 60000);
+      const finalConcatTxt = path.join(workDir, 'final_concat.txt');
+      fs.writeFileSync(
+        finalConcatTxt,
+        `file '${bodyMp4Path.replace(/\\/g, '/').replace(/'/g, "'\\''")}'\nfile '${outroNormPath.replace(/\\/g, '/').replace(/'/g, "'\\''")}'\n`,
+        'utf8'
+      );
+      await rodarFfmpeg([
+        '-y',
+        '-f', 'concat',
+        '-safe', '0',
+        '-i', finalConcatTxt,
+        '-c', 'copy',
+        '-movflags', '+faststart',
+        mp4Path
+      ], 45000);
+    }
 
     job.progresso = 92;
     job.etapa = 'Salvando matéria pronta na nuvem...';
