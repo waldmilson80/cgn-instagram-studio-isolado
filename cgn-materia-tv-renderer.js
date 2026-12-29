@@ -705,9 +705,9 @@ async function executarRenderMateriaTv(job) {
       ffInputs.push('-i', sfxPath);
     }
 
-    // Logo CGN oficial (Animada CGN -> Central / Goiano / Notícias OU Estática parada)
+    // Logo CGN oficial (Padrão: Estática intacta desenhada à mão; Animada opcional quando logoAnimada === true)
     const lCfgTop = (payload.legendaConfig && typeof payload.legendaConfig === 'object') ? payload.legendaConfig : {};
-    const usarLogoAnimada = lCfgTop.logoAnimada !== false;
+    const usarLogoAnimada = lCfgTop.logoAnimada === true;
     const logoAnimPath = path.join(__dirname, 'assets', 'logo_cgn_animada.mov');
     const logoStaticPath = path.join(__dirname, 'assets', 'logo_cgn.png');
     const logoEhAnim = usarLogoAnimada && fs.existsSync(logoAnimPath);
