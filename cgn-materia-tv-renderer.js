@@ -429,39 +429,44 @@ function gerarArquivoAss({
 
 function escolherTransicoesPorTipo(tipoMateria) {
   const t = String(tipoMateria || 'jornalistica').toLowerCase();
-  if (t.includes('policial')) return { lista: ['wipeleft', 'slideleft', 'wiperight', 'fadeblack'], dur: 0.35, sfxPadrao: 'impact' };
-  if (t.includes('tempo') || t.includes('clima')) return { lista: ['smoothright', 'dissolve', 'smoothleft', 'wipeup'], dur: 0.45, sfxPadrao: 'whoosh' };
-  if (t.includes('homenagem') || t.includes('premiacao')) return { lista: ['dissolve', 'smoothleft', 'fade', 'smoothright'], dur: 0.55, sfxPadrao: 'chime' };
-  if (t.includes('dia')) return { lista: ['slideleft', 'smoothright', 'wiperight', 'slideup'], dur: 0.38, sfxPadrao: 'whoosh' };
-  return { lista: ['wipeleft', 'slideleft', 'smoothright', 'wiperight'], dur: 0.40, sfxPadrao: 'whoosh' };
+  if (t.includes('policial')) return { lista: ['wipeleft', 'slideleft', 'wiperight', 'fadeblack'], dur: 0.40, sfxPadrao: 'impact', sfxVol: 0.28 };
+  if (t.includes('tempo') || t.includes('clima')) return { lista: ['dissolve', 'smoothright', 'fade', 'smoothleft'], dur: 0.50, sfxPadrao: 'whoosh', sfxVol: 0.22 };
+  if (t.includes('homenagem') || t.includes('premiacao')) return { lista: ['dissolve', 'fade', 'smoothleft', 'smoothright'], dur: 0.65, sfxPadrao: 'chime', sfxVol: 0.20 };
+  if (t.includes('dia')) return { lista: ['smoothright', 'dissolve', 'slideleft', 'smoothleft'], dur: 0.45, sfxPadrao: 'whoosh', sfxVol: 0.22 };
+  return { lista: ['smoothleft', 'dissolve', 'wipeleft', 'smoothright'], dur: 0.45, sfxPadrao: 'whoosh', sfxVol: 0.24 };
 }
 
-function filtroMovimentoFoto(movimento, width, height, frames, fps) {
-  // Usa pré-escala 1.24x e crop animado suave por expressão 't' (muito mais suave e sem tremulação do que zoompan puro!)
-  const wPad = Math.round(width * 1.26);
-  const hPad = Math.round(height * 1.26);
+function filtroMovimentoFoto(movimento, width, height, frames, fps, tipoMateria) {
+  // Pré-escala suave + vinheta/cor cinematográfica leve (cara de documentário/TV) + movimento fluido
+  const ehHomenagem = /homenagem|premiacao/.test(String(tipoMateria || '').toLowerCase());
+  const fator = ehHomenagem ? 1.18 : 1.24;
+  const wPad = Math.round(width * fator);
+  const hPad = Math.round(height * fator);
   const dx = wPad - width;
   const dy = hPad - height;
   const dur = Math.max(1, frames / fps);
   const p = `min(1,t/${dur.toFixed(3)})`;
+  const grade = ehHomenagem
+    ? ',eq=contrast=1.06:brightness=0.01:saturation=1.10,vignette=PI/5'
+    : ',eq=contrast=1.05:saturation=1.06,vignette=PI/6';
 
   if (movimento === 'pan_right') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.08)}+${Math.round(dx * 0.84)}*${p}':y='${Math.round(dy * 0.35)}',setsar=1,fps=${fps},format=yuv420p`;
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.12)}+${Math.round(dx * 0.76)}*${p}':y='${Math.round(dy * 0.35)}'${grade},setsar=1,fps=${fps},format=yuv420p`;
   }
   if (movimento === 'pan_left') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.92)}-${Math.round(dx * 0.84)}*${p}':y='${Math.round(dy * 0.35)}',setsar=1,fps=${fps},format=yuv420p`;
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.88)}-${Math.round(dx * 0.76)}*${p}':y='${Math.round(dy * 0.35)}'${grade},setsar=1,fps=${fps},format=yuv420p`;
   }
   if (movimento === 'tilt_up') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.5)}':y='${Math.round(dy * 0.85)}-${Math.round(dy * 0.75)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.5)}':y='${Math.round(dy * 0.82)}-${Math.round(dy * 0.68)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
   }
   if (movimento === 'pan_diag') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.12)}+${Math.round(dx * 0.76)}*${p}':y='${Math.round(dy * 0.72)}-${Math.round(dy * 0.52)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.16)}+${Math.round(dx * 0.68)}*${p}':y='${Math.round(dy * 0.68)}-${Math.round(dy * 0.44)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
   }
   if (movimento === 'zoom_out') {
-    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.85)}-${Math.round(dx * 0.70)}*${p}':y='${Math.round(dy * 0.20)}+${Math.round(dy * 0.55)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.82)}-${Math.round(dx * 0.64)}*${p}':y='${Math.round(dy * 0.22)}+${Math.round(dy * 0.48)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
   }
-  // zoom_in / movimento diagonal suave super rápido no FFmpeg (10x mais rápido que zoompan)
-  return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.15)}+${Math.round(dx * 0.70)}*${p}':y='${Math.round(dy * 0.25)}+${Math.round(dy * 0.45)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
+  // zoom_in suave cinematográfico
+  return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.18)}+${Math.round(dx * 0.64)}*${p}':y='${Math.round(dy * 0.25)}+${Math.round(dy * 0.42)}*${p}'${grade},setsar=1,fps=${fps},format=yuv420p`;
 }
 
 async function notificarWorkerStatus(workerUrl, jobId, data) {
@@ -532,16 +537,15 @@ async function executarRenderMateriaTv(job) {
 
     const transCfg = escolherTransicoesPorTipo(tipoMateria);
     const transDur = cenasIn.length > 1 ? transCfg.dur : 0;
-    const somaOverlaps = transDur * Math.max(0, cenasIn.length - 1);
-    const durTotalComOverlap = duracaoTotal + somaOverlaps;
+    const durTotalComOverlap = duracaoTotal;
 
     // Distribui duração proporcional ao tamanho da fala de cada cena
     const pesos = cenasIn.map((c) => Math.max(12, String(c.fala || c.texto || '').length));
     const somaPesos = pesos.reduce((a, b) => a + b, 0) || 1;
-    const durCenas = pesos.map((w) => Math.max(2.6, (w / somaPesos) * durTotalComOverlap));
+    const durCenas = pesos.map((w) => Math.max(2.4, (w / somaPesos) * durTotalComOverlap));
     // Ajusta última cena para fechar exato
     const somaAtual = durCenas.reduce((a, b) => a + b, 0);
-    durCenas[durCenas.length - 1] = Math.max(2.2, durCenas[durCenas.length - 1] + (durTotalComOverlap - somaAtual));
+    durCenas[durCenas.length - 1] = Math.max(2.0, durCenas[durCenas.length - 1] + (durTotalComOverlap - somaAtual));
 
     job.progresso = 24;
     job.etapa = `Baixando e montando ${cenasIn.length} cenas (vídeos B-Roll + fotos)...`;
@@ -573,6 +577,10 @@ async function executarRenderMateriaTv(job) {
         baixou = await baixarArquivo(payload.imagemPrincipal, path.join(workDir, `raw_${i}.img`));
       }
 
+      const fadeD = Math.min(0.38, Math.max(0.20, transDur * 0.6)).toFixed(2);
+      const fadeOutSt = Math.max(0.4, dur - Number(fadeD)).toFixed(2);
+      const fadeFiltro = `,fade=t=in:st=0:d=${fadeD},fade=t=out:st=${fadeOutSt}:d=${fadeD}`;
+
       if (baixou && ehVideo && fs.existsSync(rawPath)) {
         try {
           await rodarFfmpeg([
@@ -580,15 +588,17 @@ async function executarRenderMateriaTv(job) {
             '-stream_loop', '-1',
             '-i', rawPath,
             '-t', String(dur),
-            '-vf', `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.05:saturation=1.08,setsar=1,fps=${fps},format=yuv420p`,
+            '-vf', `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.05:saturation=1.08,setsar=1,fps=${fps}${fadeFiltro},format=yuv420p`,
             '-an',
             '-c:v', 'libx264',
             '-preset', 'ultrafast',
-            '-crf', '23',
+            '-crf', '24',
+            '-threads', '2',
             '-pix_fmt', 'yuv420p',
             clipOut
           ], 90000);
           clipPaths.push(clipOut);
+          try { fs.unlinkSync(rawPath); } catch (_) {}
           continue;
         } catch (_) {
           // cai para fallback imagem/cor
@@ -601,7 +611,7 @@ async function executarRenderMateriaTv(job) {
 
       if (imgFile) {
         const mov = c.movimento || movimentosCiclo[i % movimentosCiclo.length];
-        const vf = filtroMovimentoFoto(mov, width, height, frames, fps);
+        const vf = filtroMovimentoFoto(mov, width, height, frames, fps, tipoMateria).replace(',format=yuv420p', `${fadeFiltro},format=yuv420p`);
         try {
           await rodarFfmpeg([
             '-y',
@@ -612,11 +622,13 @@ async function executarRenderMateriaTv(job) {
             '-an',
             '-c:v', 'libx264',
             '-preset', 'ultrafast',
-            '-crf', '23',
+            '-crf', '24',
+            '-threads', '2',
             '-pix_fmt', 'yuv420p',
             clipOut
           ], 90000);
           clipPaths.push(clipOut);
+          try { fs.unlinkSync(imgFile); } catch (_) {}
           continue;
         } catch (_) {}
       }
@@ -689,26 +701,36 @@ async function executarRenderMateriaTv(job) {
       temSfx = true;
     }
 
-    // 6) Montar vídeo final com xfade + legendas ASS + mix de áudio (Voz + Trilha + Whooshes nas transições)
-    const ffInputs = [];
-    for (const cp of clipPaths) {
-      ffInputs.push('-i', cp);
-    }
-    const voiceIdx = clipPaths.length;
-    ffInputs.push('-i', voicePath);
+    // 6) Concatena clipes via concat demuxer (0% CPU, <80MB RAM!) e aplica legendas ASS + mixagem de áudio
+    const concatListPath = path.join(workDir, 'concat.txt');
+    fs.writeFileSync(concatListPath, clipPaths.map((cp) => `file '${cp.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'), 'utf8');
+    const joinedPath = path.join(workDir, 'joined.mp4');
+    await rodarFfmpeg([
+      '-y',
+      '-f', 'concat',
+      '-safe', '0',
+      '-i', concatListPath,
+      '-c', 'copy',
+      joinedPath
+    ], 45000);
+    // Libera clipes individuais imediatamente para economizar espaço/memória
+    for (const cp of clipPaths) { try { fs.unlinkSync(cp); } catch (_) {} }
+
+    const ffInputs = ['-i', joinedPath, '-i', voicePath];
+    const voiceIdx = 1;
 
     let bgmIdx = -1;
     if (temBgm) {
-      bgmIdx = voiceIdx + 1;
+      bgmIdx = 2;
       ffInputs.push('-stream_loop', '-1', '-i', bgmPath);
     }
 
     let sfxIdx = -1;
     const pontosTransicaoSec = [];
-    if (clipPaths.length > 1) {
+    if (durCenas.length > 1) {
       let acc = 0;
-      for (let i = 0; i < clipPaths.length - 1; i++) {
-        acc += durCenas[i] - transDur;
+      for (let i = 0; i < durCenas.length - 1; i++) {
+        acc += durCenas[i];
         pontosTransicaoSec.push(Math.max(0.2, acc));
       }
     }
@@ -718,23 +740,8 @@ async function executarRenderMateriaTv(job) {
     }
 
     const filterParts = [];
-
-    // Cadeia de xfade entre os clipes
-    let vLabel = '[0:v]';
-    if (clipPaths.length > 1) {
-      let offset = 0;
-      for (let i = 1; i < clipPaths.length; i++) {
-        offset += durCenas[i - 1] - transDur;
-        const transName = transCfg.lista[(i - 1) % transCfg.lista.length];
-        const nextLabel = `[vx${i}]`;
-        filterParts.push(`${vLabel}[${i}:v]xfade=transition=${transName}:duration=${transDur.toFixed(3)}:offset=${Math.max(0.1, offset).toFixed(3)}${nextLabel}`);
-        vLabel = nextLabel;
-      }
-    }
-
-    // Escapa caminho do ASS para filtro subtitles/ass do FFmpeg
     const assEscaped = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
-    filterParts.push(`${vLabel}ass='${assEscaped}',format=yuv420p[vout]`);
+    filterParts.push(`[0:v]ass='${assEscaped}',format=yuv420p[vout]`);
 
     // Cadeia de Áudio: Voz normalizada + Trilha suave + Whoosh exato em cada transição
     filterParts.push(`[${voiceIdx}:a]dynaudnorm=f=150:g=15,volume=1.18,apad=whole_dur=${duracaoTotal.toFixed(3)}[avoice]`);
@@ -749,7 +756,8 @@ async function executarRenderMateriaTv(job) {
 
     if (sfxIdx >= 0 && pontosTransicaoSec.length > 0) {
       const sfxSplits = pontosTransicaoSec.map((_, idx) => `[sfx_s${idx}]`).join('');
-      filterParts.push(`[${sfxIdx}:a]atrim=0:0.9,volume=0.38,asplit=${pontosTransicaoSec.length}${sfxSplits}`);
+      const sfxVol = Number(transCfg.sfxVol || 0.24).toFixed(2);
+      filterParts.push(`[${sfxIdx}:a]atrim=0:0.85,afade=t=in:st=0:d=0.05,afade=t=out:st=0.55:d=0.30,volume=${sfxVol},asplit=${pontosTransicaoSec.length}${sfxSplits}`);
       pontosTransicaoSec.forEach((sec, idx) => {
         const ms = Math.max(0, Math.round((sec - 0.08) * 1000));
         filterParts.push(`[sfx_s${idx}]adelay=${ms}|${ms}[sfx_d${idx}]`);
