@@ -7,11 +7,13 @@ const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch
 const crypto = require('crypto');
 
 const { registrarRotasCgnMotion } = require('./cgn-motion-renderer');
+const { registrarRotasMateriaTv } = require('./cgn-materia-tv-renderer');
 
 const app = express();
 app.use(express.json({ limit: '25mb' }));
 app.use('/temp', express.static('/tmp'));
 registrarRotasCgnMotion(app);
+registrarRotasMateriaTv(app);
 
 // ==================== FILA DE PROCESSAMENTO SEQUENCIAL ====================
 const queue = [];

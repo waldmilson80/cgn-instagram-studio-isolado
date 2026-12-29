@@ -1,0 +1,847 @@
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const ffmpegPath = require('ffmpeg-static');
+const { gerarTrilhaJornalisticaWav } = require('./cgn-music-engine');
+const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
+
+const materiaTvJobs = new Map();
+
+function limparJobsMateriaTvAntigos() {
+  const agora = Date.now();
+  for (const [id, job] of materiaTvJobs.entries()) {
+    if (agora - (job.createdAt || 0) > 60 * 60 * 1000) {
+      if (job.mp4Path && fs.existsSync(job.mp4Path)) {
+        try { fs.unlinkSync(job.mp4Path); } catch (_) {}
+      }
+      materiaTvJobs.delete(id);
+    }
+  }
+}
+
+function rodarFfmpeg(args, timeoutMs = 240000) {
+  return new Promise((resolve, reject) => {
+    const proc = spawn(ffmpegPath, args);
+    let stderr = '';
+    let killed = false;
+    const timer = setTimeout(() => {
+      killed = true;
+      try { proc.kill('SIGKILL'); } catch (_) {}
+      reject(new Error('Tempo limite do FFmpeg excedido.'));
+    }, timeoutMs);
+    proc.stderr.on('data', (d) => {
+      stderr += d.toString();
+      if (stderr.length > 8000) stderr = stderr.slice(-8000);
+    });
+    proc.on('close', (code) => {
+      clearTimeout(timer);
+      if (killed) return;
+      if (code === 0) resolve(stderr);
+      else reject(new Error(`FFmpeg erro (${code}): ${stderr.slice(-500)}`));
+    });
+    proc.on('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+function medirDuracaoAudioSec(audioPath) {
+  return new Promise((resolve) => {
+    const proc = spawn(ffmpegPath, ['-i', audioPath, '-f', 'null', '-']);
+    let stderr = '';
+    proc.stderr.on('data', (d) => { stderr += d.toString(); });
+    proc.on('close', () => {
+      const m = stderr.match(/Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/);
+      if (m) {
+        const sec = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+        if (Number.isFinite(sec) && sec > 1) return resolve(sec);
+      }
+      resolve(25);
+    });
+    proc.on('error', () => resolve(25));
+  });
+}
+
+async function baixarArquivo(url, destPath, maxBytes = 45 * 1024 * 1024) {
+  if (!url || typeof url !== 'string') return false;
+  const u = url.trim();
+  if (u.startsWith('data:')) {
+    const m = u.match(/^data:([^;]+);base64,(.+)$/);
+    if (!m) return false;
+    const buf = Buffer.from(m[2], 'base64');
+    if (buf.length < 300 || buf.length > maxBytes) return false;
+    fs.writeFileSync(destPath, buf);
+    return true;
+  }
+  if (!/^https?:\/\//i.test(u)) return false;
+  try {
+    const resp = await fetch(u, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+        'Accept': '*/*'
+      },
+      redirect: 'follow',
+      timeout: 18000
+    });
+    if (!resp.ok) return false;
+    const buf = Buffer.from(await resp.arrayBuffer());
+    if (buf.length < 500 || buf.length > maxBytes) return false;
+    fs.writeFileSync(destPath, buf);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+// Gera efeito sonoro (SFX) de transição cristalino em WAV 44.1kHz estéreo (whoosh, swoosh, impact, chime)
+function gerarSfxTransicaoWav(tipoSfx, outPath) {
+  const sr = 44100;
+  const dur = tipoSfx === 'chime' ? 0.85 : (tipoSfx === 'impact' ? 0.55 : 0.48);
+  const totalSamples = Math.floor(sr * dur);
+  const numChannels = 2;
+  const bytesPerSample = 2;
+  const dataSize = totalSamples * numChannels * bytesPerSample;
+  const buf = Buffer.alloc(44 + dataSize);
+
+  buf.write('RIFF', 0);
+  buf.writeUInt32LE(36 + dataSize, 4);
+  buf.write('WAVE', 8);
+  buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(numChannels, 22);
+  buf.writeUInt32LE(sr, 24);
+  buf.writeUInt32LE(sr * numChannels * bytesPerSample, 28);
+  buf.writeUInt16LE(numChannels * bytesPerSample, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write('data', 36);
+  buf.writeUInt32LE(dataSize, 40);
+
+  let lpL = 0, lpR = 0;
+  let bpL = 0, bpR = 0;
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return ((seed - 1) / 2147483646) * 2 - 1;
+  };
+
+  for (let i = 0; i < totalSamples; i++) {
+    const t = i / sr;
+    const p = t / dur;
+    let sL = 0, sR = 0;
+
+    if (tipoSfx === 'chime') {
+      // Brilho suave de premiação / homenagem
+      const env = Math.pow(Math.sin(Math.min(1, p * 4) * Math.PI * 0.5), 1.5) * Math.exp(-t * 4.2);
+      const tone = Math.sin(2 * Math.PI * 880 * t) * 0.45
+        + Math.sin(2 * Math.PI * 1318.5 * t) * 0.35
+        + Math.sin(2 * Math.PI * 1760 * t) * 0.25;
+      const n = rand() * 0.08 * Math.sin(Math.PI * p);
+      sL = (tone * env + n) * 0.6;
+      sR = (tone * env * 0.95 + n * 1.1) * 0.6;
+    } else if (tipoSfx === 'impact') {
+      // Impacto jornalístico / policial + whoosh seco
+      const subFreq = 115 * Math.exp(-t * 8.5) + 38;
+      const sub = Math.sin(2 * Math.PI * subFreq * t) * Math.exp(-t * 6.5) * 0.72;
+      const nEnv = Math.sin(Math.PI * Math.pow(p, 0.75)) * Math.exp(-t * 3.0);
+      const alpha = 0.04 + 0.24 * Math.sin(Math.PI * p);
+      lpL += alpha * (rand() - lpL);
+      lpR += alpha * (rand() - lpR);
+      sL = (sub + lpL * nEnv * 0.65) * 0.8;
+      sR = (sub + lpR * nEnv * 0.65) * 0.8;
+    } else {
+      // Whoosh / Swoosh de TV (varredura de filtro estéreo esquerda -> direita)
+      const env = Math.pow(Math.sin(Math.PI * p), 1.45);
+      const cutoff = 0.025 + 0.34 * Math.sin(Math.PI * p);
+      const n1 = rand();
+      const n2 = rand();
+      lpL += cutoff * (n1 - lpL);
+      lpR += cutoff * (n2 - lpR);
+      bpL += 0.14 * (lpL - bpL);
+      bpR += 0.14 * (lpR - bpR);
+      const airL = (lpL - bpL * 0.45) * env;
+      const airR = (lpR - bpR * 0.45) * env;
+      const panL = 1.0 - p * 0.45;
+      const panR = 0.55 + p * 0.45;
+      const body = Math.sin(2 * Math.PI * (90 + 180 * Math.sin(Math.PI * p)) * t) * env * 0.18;
+      sL = (airL * panL * 0.95 + body) * 0.85;
+      sR = (airR * panR * 0.95 + body) * 0.85;
+    }
+
+    const vL = Math.max(-1, Math.min(1, sL));
+    const vR = Math.max(-1, Math.min(1, sR));
+    const off = 44 + i * 4;
+    buf.writeInt16LE(Math.round(vL * 32767), off);
+    buf.writeInt16LE(Math.round(vR * 32767), off + 2);
+  }
+
+  fs.writeFileSync(outPath, buf);
+  return outPath;
+}
+
+function extrairPalavrasDeAlignment(alignment, textoFallback, duracaoSec) {
+  if (
+    alignment &&
+    Array.isArray(alignment.characters) &&
+    Array.isArray(alignment.character_start_times_seconds) &&
+    Array.isArray(alignment.character_end_times_seconds) &&
+    alignment.characters.length > 0
+  ) {
+    const chars = alignment.characters;
+    const starts = alignment.character_start_times_seconds;
+    const ends = alignment.character_end_times_seconds;
+    const words = [];
+    let cur = '';
+    let wStart = null;
+    let wEnd = null;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (/\s/.test(ch)) {
+        if (cur.trim()) {
+          words.push({ text: cur.trim(), start: wStart ?? 0, end: wEnd ?? (wStart ?? 0) + 0.25 });
+        }
+        cur = '';
+        wStart = null;
+        wEnd = null;
+      } else {
+        if (wStart === null) wStart = Number(starts[i] || 0);
+        wEnd = Number(ends[i] || wStart + 0.1);
+        cur += ch;
+      }
+    }
+    if (cur.trim()) {
+      words.push({ text: cur.trim(), start: wStart ?? 0, end: wEnd ?? (wStart ?? 0) + 0.25 });
+    }
+    if (words.length > 0) return words;
+  }
+
+  const tokens = String(textoFallback || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (!tokens.length) return [];
+  const totalChars = tokens.reduce((acc, t) => acc + Math.max(2, t.length), 0);
+  const words = [];
+  let cursor = 0.12;
+  const usable = Math.max(2, duracaoSec - 0.35);
+  for (const tk of tokens) {
+    const dur = (Math.max(2, tk.length) / totalChars) * usable;
+    words.push({ text: tk, start: cursor, end: cursor + dur });
+    cursor += dur;
+  }
+  return words;
+}
+
+function fmtAssTime(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = Math.floor(s % 60);
+  const cs = Math.floor((s - Math.floor(s)) * 100);
+  return `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+}
+
+function escAss(txt) {
+  return String(txt || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\{/g, '\\{')
+    .replace(/\}/g, '\\}')
+    .replace(/\r?\n/g, ' ');
+}
+
+function resolverEstiloLegenda(estiloLegenda, tipoMateria) {
+  const e = String(estiloLegenda || 'auto').toLowerCase();
+  if (e && e !== 'auto') return e;
+  const t = String(tipoMateria || 'jornalistica').toLowerCase();
+  if (t.includes('policial')) return 'policial_urgente';
+  if (t.includes('tempo') || t.includes('clima')) return 'previsao_tempo';
+  if (t.includes('homenagem') || t.includes('premiacao')) return 'homenagem_elegante';
+  if (t.includes('dia')) return 'reels_viral';
+  return 'telejornal_tv';
+}
+
+function gerarArquivoAss({
+  outPath,
+  width,
+  height,
+  words,
+  estiloLegenda,
+  tipoMateria,
+  editoria,
+  titulo,
+  perfilHandle,
+  duracaoSec
+}) {
+  const estilo = resolverEstiloLegenda(estiloLegenda, tipoMateria);
+  const isVert = height > width;
+  const fsMain = isVert ? 60 : 52;
+  const marginV = isVert ? 270 : 95;
+  const marginLR = isVert ? 65 : 140;
+
+  // Paletas em formato ASS (&HAABBGGRR)
+  const paletas = {
+    telejornal_tv: {
+      font: 'DejaVu Sans',
+      size: isVert ? 54 : 48,
+      primary: '&H00FFFFFF',
+      highlight: '&H0000D7FF',
+      outlineCol: '&H0010141C',
+      backCol: '&H880B1120',
+      borderStyle: 3,
+      outline: 10,
+      shadow: 0,
+      upper: false,
+      barColor: '&H002626DC'
+    },
+    reels_viral: {
+      font: 'DejaVu Sans',
+      size: isVert ? 64 : 54,
+      primary: '&H00FFFFFF',
+      highlight: '&H0000EAFF',
+      outlineCol: '&H00000000',
+      backCol: '&H64000000',
+      borderStyle: 1,
+      outline: 6,
+      shadow: 3,
+      upper: true,
+      barColor: '&H0000A5FF'
+    },
+    policial_urgente: {
+      font: 'DejaVu Sans',
+      size: isVert ? 60 : 52,
+      primary: '&H00FFFFFF',
+      highlight: '&H003838FF',
+      outlineCol: '&H00000000',
+      backCol: '&H9909091A',
+      borderStyle: 3,
+      outline: 10,
+      shadow: 0,
+      upper: true,
+      barColor: '&H001C1CB9'
+    },
+    previsao_tempo: {
+      font: 'DejaVu Sans',
+      size: isVert ? 56 : 50,
+      primary: '&H00FFFFFF',
+      highlight: '&H00F8BD38',
+      outlineCol: '&H001E293B',
+      backCol: '&H800F172A',
+      borderStyle: 3,
+      outline: 10,
+      shadow: 0,
+      upper: false,
+      barColor: '&H00E88202'
+    },
+    homenagem_elegante: {
+      font: 'DejaVu Serif',
+      size: isVert ? 56 : 50,
+      primary: '&H00F8FAFC',
+      highlight: '&H0052D4FF',
+      outlineCol: '&H00141414',
+      backCol: '&H7A0A0A0F',
+      borderStyle: 3,
+      outline: 10,
+      shadow: 0,
+      upper: false,
+      barColor: '&H0018AFD4'
+    },
+    minimal_clean: {
+      font: 'DejaVu Sans',
+      size: isVert ? 52 : 46,
+      primary: '&H00FFFFFF',
+      highlight: '&H00FFFFFF',
+      outlineCol: '&H00000000',
+      backCol: '&H55000000',
+      borderStyle: 1,
+      outline: 4,
+      shadow: 2,
+      upper: false,
+      barColor: '&H002626DC'
+    }
+  };
+
+  const p = paletas[estilo] || paletas.telejornal_tv;
+  const maxWordsPerGroup = isVert ? 4 : 7;
+
+  // Agrupa palavras em blocos curtos (estilo TV / Reels) com destaque palavra-a-palavra
+  const groups = [];
+  let cur = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    cur.push(w);
+    const endsSentence = /[.!?]$/.test(w.text);
+    const charLen = cur.reduce((acc, x) => acc + x.text.length + 1, 0);
+    if (cur.length >= maxWordsPerGroup || endsSentence || charLen > (isVert ? 26 : 44)) {
+      groups.push(cur);
+      cur = [];
+    }
+  }
+  if (cur.length) groups.push(cur);
+
+  const badgeText = escAss(String(editoria || 'CENTRAL GOIANO').toUpperCase().slice(0, 28));
+  const handleText = escAss(String(perfilHandle || '@centralgoiano').slice(0, 28));
+  const headlineShort = escAss(String(titulo || '').slice(0, isVert ? 52 : 76));
+
+  const lines = [
+    '[Script Info]',
+    'ScriptType: v4.00+',
+    `PlayResX: ${width}`,
+    `PlayResY: ${height}`,
+    'ScaledBorderAndShadow: yes',
+    '',
+    '[V4+ Styles]',
+    'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    `Style: Caption,${p.font},${p.size},${p.primary},${p.highlight},${p.outlineCol},${p.backCol},-1,0,0,0,100,100,0,0,${p.borderStyle},${p.outline},${p.shadow},2,${marginLR},${marginLR},${marginV},1`,
+    `Style: Badge,DejaVu Sans,${isVert ? 34 : 30},&H00FFFFFF,&H00FFFFFF,${p.barColor},${p.barColor},-1,0,0,0,100,100,1,0,3,12,0,7,${isVert ? 54 : 60},60,${isVert ? 115 : 44},1`,
+    `Style: Handle,DejaVu Sans,${isVert ? 30 : 26},&H00E2E8F0,&H00FFFFFF,&H00000000,&H66000000,-1,0,0,0,100,100,0,0,1,3,1,9,60,${isVert ? 54 : 60},${isVert ? 118 : 46},1`,
+    `Style: LowerTitle,DejaVu Sans,${isVert ? 32 : 28},&H00F8FAFC,&H00FFFFFF,&H00000000,&H990B1120,-1,0,0,0,100,100,0,0,3,10,0,2,${isVert ? 54 : 80},${isVert ? 54 : 80},${isVert ? 125 : 28},1`,
+    '',
+    '[Events]',
+    'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
+    `Dialogue: 2,0:00:00.00,${fmtAssTime(duracaoSec)},Badge,,0,0,0,,{\\fad(250,350)}● ${badgeText}`,
+    `Dialogue: 2,0:00:00.00,${fmtAssTime(duracaoSec)},Handle,,0,0,0,,{\\fad(250,350)}${handleText}`
+  ];
+
+  if (headlineShort) {
+    lines.push(`Dialogue: 1,0:00:00.20,${fmtAssTime(Math.min(duracaoSec, 6.5))},LowerTitle,,0,0,0,,{\\fad(250,400)}${headlineShort}`);
+  }
+
+  // Gera eventos sincronizados palavra por palavra (destaque ativo sem erro!)
+  for (const grp of groups) {
+    for (let wi = 0; wi < grp.length; wi++) {
+      const wStart = grp[wi].start;
+      const wEnd = wi < grp.length - 1 ? Math.max(grp[wi].end, grp[wi + 1].start) : grp[wi].end + 0.08;
+      if (wEnd <= wStart) continue;
+      const rendered = grp.map((item, idx) => {
+        const txt = escAss(p.upper ? item.text.toUpperCase() : item.text);
+        if (idx === wi) {
+          return `{\\c${p.highlight}\\fscx108\\fscy108}${txt}{\\c${p.primary}\\fscx100\\fscy100}`;
+        }
+        return txt;
+      }).join(' ');
+      lines.push(`Dialogue: 3,${fmtAssTime(wStart)},${fmtAssTime(wEnd)},Caption,,0,0,0,,${rendered}`);
+    }
+  }
+
+  fs.writeFileSync(outPath, lines.join('\n'), 'utf8');
+  return outPath;
+}
+
+function escolherTransicoesPorTipo(tipoMateria) {
+  const t = String(tipoMateria || 'jornalistica').toLowerCase();
+  if (t.includes('policial')) return { lista: ['wipeleft', 'slideleft', 'wiperight', 'fadeblack'], dur: 0.35, sfxPadrao: 'impact' };
+  if (t.includes('tempo') || t.includes('clima')) return { lista: ['smoothright', 'dissolve', 'smoothleft', 'wipeup'], dur: 0.45, sfxPadrao: 'whoosh' };
+  if (t.includes('homenagem') || t.includes('premiacao')) return { lista: ['dissolve', 'smoothleft', 'fade', 'smoothright'], dur: 0.55, sfxPadrao: 'chime' };
+  if (t.includes('dia')) return { lista: ['slideleft', 'smoothright', 'wiperight', 'slideup'], dur: 0.38, sfxPadrao: 'whoosh' };
+  return { lista: ['wipeleft', 'slideleft', 'smoothright', 'wiperight'], dur: 0.40, sfxPadrao: 'whoosh' };
+}
+
+function filtroMovimentoFoto(movimento, width, height, frames, fps) {
+  // Usa pré-escala 1.24x e crop animado suave por expressão 't' (muito mais suave e sem tremulação do que zoompan puro!)
+  const wPad = Math.round(width * 1.26);
+  const hPad = Math.round(height * 1.26);
+  const dx = wPad - width;
+  const dy = hPad - height;
+  const dur = Math.max(1, frames / fps);
+  const p = `min(1,t/${dur.toFixed(3)})`;
+
+  if (movimento === 'pan_right') {
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.08)}+${Math.round(dx * 0.84)}*${p}':y='${Math.round(dy * 0.35)}',setsar=1,fps=${fps},format=yuv420p`;
+  }
+  if (movimento === 'pan_left') {
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.92)}-${Math.round(dx * 0.84)}*${p}':y='${Math.round(dy * 0.35)}',setsar=1,fps=${fps},format=yuv420p`;
+  }
+  if (movimento === 'tilt_up') {
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.5)}':y='${Math.round(dy * 0.85)}-${Math.round(dy * 0.75)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
+  }
+  if (movimento === 'pan_diag') {
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},crop=${width}:${height}:x='${Math.round(dx * 0.12)}+${Math.round(dx * 0.76)}*${p}':y='${Math.round(dy * 0.72)}-${Math.round(dy * 0.52)}*${p}',setsar=1,fps=${fps},format=yuv420p`;
+  }
+  if (movimento === 'zoom_out') {
+    return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},zoompan=z='max(1.0,1.16-0.16*on/${frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps},setsar=1,format=yuv420p`;
+  }
+  // zoom_in suave padrão
+  return `scale=${wPad}:${hPad}:force_original_aspect_ratio=increase,crop=${wPad}:${hPad},zoompan=z='min(1.16,1.0+0.16*on/${frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${width}x${height}:fps=${fps},setsar=1,format=yuv420p`;
+}
+
+async function notificarWorkerStatus(workerUrl, jobId, data) {
+  if (!workerUrl || !jobId) return;
+  try {
+    await fetch(workerUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'cgn_motion_atualizar_status', jobId, ...data }),
+      timeout: 8000
+    });
+  } catch (_) {}
+}
+
+async function subirMp4ParaWorker(workerUrl, jobId, mp4Path) {
+  const base = workerUrl.replace(/\/+$/, '');
+  const uploadUrl = `${base}/upload-cgn-motion/${encodeURIComponent(jobId)}`;
+  const buf = fs.readFileSync(mp4Path);
+  const resp = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'video/mp4' },
+    body: buf,
+    timeout: 60000
+  });
+  const text = await resp.text();
+  try { return JSON.parse(text); } catch (_) { return { sucesso: false, error: text.slice(0, 200) }; }
+}
+
+async function executarRenderMateriaTv(job) {
+  const { jobId, payload, workerUrl } = job;
+  const workDir = `/tmp/cgn-tv-${jobId}`;
+  const mp4Path = `/tmp/cgn-materia-tv-${jobId}.mp4`;
+
+  try {
+    fs.mkdirSync(workDir, { recursive: true });
+    job.status = 'renderizando';
+    job.progresso = 12;
+    job.etapa = 'Preparando voz, trilha e cenas da matéria...';
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 12, etapa: job.etapa });
+
+    const formato = String(payload.formato || 'reels').toLowerCase();
+    const width = formato === 'youtube' ? 1920 : 1080;
+    const height = formato === 'youtube' ? 1080 : 1920;
+    const fps = 25;
+
+    const tipoMateria = String(payload.tipoMateria || 'jornalistica');
+    const editoria = String(payload.editoria || 'CENTRAL GOIANO').toUpperCase();
+    const titulo = String(payload.titulo || 'Central Goiano');
+    const perfilHandle = String(payload.perfilHandle || '@centralgoiano');
+    const estiloLegenda = String(payload.estiloLegenda || 'auto');
+    const roteiro = String(payload.roteiro || '');
+    const audioBase64 = String(payload.audioBase64 || '');
+    const alignment = payload.alignment || null;
+
+    if (!audioBase64) throw new Error('Áudio da narração não recebido pelo servidor.');
+
+    // 1) Salvar narração e medir duração real
+    const voicePath = path.join(workDir, 'voice.mp3');
+    fs.writeFileSync(voicePath, Buffer.from(audioBase64, 'base64'));
+    const voiceDur = await medirDuracaoAudioSec(voicePath);
+    const duracaoTotal = Math.max(6, Math.min(180, voiceDur + 0.7));
+
+    // 2) Preparar lista de cenas com mídia (vídeo B-roll ou imagem)
+    const cenasIn = Array.isArray(payload.cenas) && payload.cenas.length ? payload.cenas : [
+      { tipoMidia: 'imagem', midiaUrl: payload.imagemPrincipal || '', movimento: 'zoom_in', texto: roteiro }
+    ];
+
+    const transCfg = escolherTransicoesPorTipo(tipoMateria);
+    const transDur = cenasIn.length > 1 ? transCfg.dur : 0;
+    const somaOverlaps = transDur * Math.max(0, cenasIn.length - 1);
+    const durTotalComOverlap = duracaoTotal + somaOverlaps;
+
+    // Distribui duração proporcional ao tamanho da fala de cada cena
+    const pesos = cenasIn.map((c) => Math.max(12, String(c.fala || c.texto || '').length));
+    const somaPesos = pesos.reduce((a, b) => a + b, 0) || 1;
+    const durCenas = pesos.map((w) => Math.max(2.6, (w / somaPesos) * durTotalComOverlap));
+    // Ajusta última cena para fechar exato
+    const somaAtual = durCenas.reduce((a, b) => a + b, 0);
+    durCenas[durCenas.length - 1] = Math.max(2.2, durCenas[durCenas.length - 1] + (durTotalComOverlap - somaAtual));
+
+    job.progresso = 24;
+    job.etapa = `Baixando e montando ${cenasIn.length} cenas (vídeos B-Roll + fotos)...`;
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 24, etapa: job.etapa });
+
+    const movimentosCiclo = ['pan_right', 'zoom_in', 'pan_left', 'tilt_up', 'zoom_out', 'pan_diag'];
+    const clipPaths = [];
+
+    for (let i = 0; i < cenasIn.length; i++) {
+      const c = cenasIn[i] || {};
+      const dur = Number(durCenas[i].toFixed(3));
+      const frames = Math.max(25, Math.round(dur * fps));
+      const clipOut = path.join(workDir, `clip_${i}.mp4`);
+      const urlMidia = String(c.midiaUrl || c.videoUrl || c.imagemUrl || '').trim();
+      const ehVideo = c.tipoMidia === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(urlMidia);
+
+      let baixou = false;
+      const rawPath = path.join(workDir, `raw_${i}.${ehVideo ? 'mp4' : 'img'}`);
+      if (urlMidia) {
+        baixou = await baixarArquivo(urlMidia, rawPath);
+      }
+
+      // Fallback para imagem principal se cena específica falhou
+      if (!baixou && payload.imagemPrincipal && urlMidia !== payload.imagemPrincipal) {
+        baixou = await baixarArquivo(payload.imagemPrincipal, path.join(workDir, `raw_${i}.img`));
+      }
+
+      if (baixou && ehVideo && fs.existsSync(rawPath)) {
+        try {
+          await rodarFfmpeg([
+            '-y',
+            '-stream_loop', '-1',
+            '-i', rawPath,
+            '-t', String(dur),
+            '-vf', `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.05:saturation=1.08,setsar=1,fps=${fps},format=yuv420p`,
+            '-an',
+            '-c:v', 'libx264',
+            '-preset', 'ultrafast',
+            '-crf', '23',
+            '-pix_fmt', 'yuv420p',
+            clipOut
+          ], 90000);
+          clipPaths.push(clipOut);
+          continue;
+        } catch (_) {
+          // cai para fallback imagem/cor
+        }
+      }
+
+      const imgFile = fs.existsSync(path.join(workDir, `raw_${i}.img`))
+        ? path.join(workDir, `raw_${i}.img`)
+        : (fs.existsSync(rawPath) && !ehVideo ? rawPath : '');
+
+      if (imgFile) {
+        const mov = c.movimento || movimentosCiclo[i % movimentosCiclo.length];
+        const vf = filtroMovimentoFoto(mov, width, height, frames, fps);
+        try {
+          await rodarFfmpeg([
+            '-y',
+            '-loop', '1',
+            '-i', imgFile,
+            '-t', String(dur),
+            '-vf', vf,
+            '-an',
+            '-c:v', 'libx264',
+            '-preset', 'ultrafast',
+            '-crf', '23',
+            '-pix_fmt', 'yuv420p',
+            clipOut
+          ], 90000);
+          clipPaths.push(clipOut);
+          continue;
+        } catch (_) {}
+      }
+
+      // Último fallback visual elegante (fundo telejornal escuro com gradiente)
+      await rodarFfmpeg([
+        '-y',
+        '-f', 'lavfi',
+        '-i', `color=c=#0f172a:s=${width}x${height}:d=${dur}:r=${fps}`,
+        '-vf', 'format=yuv420p',
+        '-an',
+        '-c:v', 'libx264',
+        '-preset', 'ultrafast',
+        '-crf', '24',
+        clipOut
+      ], 40000);
+      clipPaths.push(clipOut);
+    }
+
+    job.progresso = 56;
+    job.etapa = 'Aplicando transições jornalísticas e legendas sem erro...';
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 56, etapa: job.etapa });
+
+    // 3) Montar legendas .ass sincronizadas com ElevenLabs
+    const words = extrairPalavrasDeAlignment(alignment, roteiro, voiceDur);
+    const assPath = path.join(workDir, 'legendas.ass');
+    gerarArquivoAss({
+      outPath: assPath,
+      width,
+      height,
+      words,
+      estiloLegenda,
+      tipoMateria,
+      editoria,
+      titulo,
+      perfilHandle,
+      duracaoSec: duracaoTotal
+    });
+
+    // 4) Preparar trilha de fundo (Freesound URL escolhida/automática -> fallback cgn-music-engine)
+    let bgmPath = path.join(workDir, 'bgm.mp3');
+    let temBgm = false;
+    if (payload.trilhaUrl && /^https?:\/\//i.test(String(payload.trilhaUrl))) {
+      temBgm = await baixarArquivo(String(payload.trilhaUrl), bgmPath, 20 * 1024 * 1024);
+    }
+    if (!temBgm && payload.semTrilha !== true) {
+      bgmPath = path.join(workDir, 'bgm.wav');
+      const mapaTrilha = {
+        policial: 'plantao-ultima-hora',
+        jornalistica: 'plantao-classico',
+        dia_a_dia: 'bom-dia-cidade',
+        previsao_tempo: 'manha-goias',
+        homenagem: 'piano-emocionante',
+        premiacao: 'homenagem-especial'
+      };
+      const tid = payload.trilhaInterna || mapaTrilha[tipoMateria] || 'plantao-classico';
+      gerarTrilhaJornalisticaWav(tid, duracaoTotal + 1, bgmPath, editoria, tipoMateria);
+      temBgm = true;
+    }
+
+    // 5) Preparar SFX de transição (Freesound whoosh URL -> fallback síntese WAV whoosh/impact/chime)
+    let sfxPath = path.join(workDir, 'sfx.mp3');
+    let temSfx = false;
+    if (payload.sfxUrl && /^https?:\/\//i.test(String(payload.sfxUrl))) {
+      temSfx = await baixarArquivo(String(payload.sfxUrl), sfxPath, 6 * 1024 * 1024);
+    }
+    if (!temSfx && payload.semSfx !== true) {
+      sfxPath = path.join(workDir, 'sfx.wav');
+      gerarSfxTransicaoWav(transCfg.sfxPadrao, sfxPath);
+      temSfx = true;
+    }
+
+    // 6) Montar vídeo final com xfade + legendas ASS + mix de áudio (Voz + Trilha + Whooshes nas transições)
+    const ffInputs = [];
+    for (const cp of clipPaths) {
+      ffInputs.push('-i', cp);
+    }
+    const voiceIdx = clipPaths.length;
+    ffInputs.push('-i', voicePath);
+
+    let bgmIdx = -1;
+    if (temBgm) {
+      bgmIdx = voiceIdx + 1;
+      ffInputs.push('-stream_loop', '-1', '-i', bgmPath);
+    }
+
+    let sfxIdx = -1;
+    const pontosTransicaoSec = [];
+    if (clipPaths.length > 1) {
+      let acc = 0;
+      for (let i = 0; i < clipPaths.length - 1; i++) {
+        acc += durCenas[i] - transDur;
+        pontosTransicaoSec.push(Math.max(0.2, acc));
+      }
+    }
+    if (temSfx && pontosTransicaoSec.length > 0) {
+      sfxIdx = (bgmIdx >= 0 ? bgmIdx : voiceIdx) + 1;
+      ffInputs.push('-i', sfxPath);
+    }
+
+    const filterParts = [];
+
+    // Cadeia de xfade entre os clipes
+    let vLabel = '[0:v]';
+    if (clipPaths.length > 1) {
+      let offset = 0;
+      for (let i = 1; i < clipPaths.length; i++) {
+        offset += durCenas[i - 1] - transDur;
+        const transName = transCfg.lista[(i - 1) % transCfg.lista.length];
+        const nextLabel = `[vx${i}]`;
+        filterParts.push(`${vLabel}[${i}:v]xfade=transition=${transName}:duration=${transDur.toFixed(3)}:offset=${Math.max(0.1, offset).toFixed(3)}${nextLabel}`);
+        vLabel = nextLabel;
+      }
+    }
+
+    // Escapa caminho do ASS para filtro subtitles/ass do FFmpeg
+    const assEscaped = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
+    filterParts.push(`${vLabel}ass='${assEscaped}',format=yuv420p[vout]`);
+
+    // Cadeia de Áudio: Voz normalizada + Trilha suave + Whoosh exato em cada transição
+    filterParts.push(`[${voiceIdx}:a]dynaudnorm=f=150:g=15,volume=1.18,apad=whole_dur=${duracaoTotal.toFixed(3)}[avoice]`);
+    const mixInputs = ['[avoice]'];
+
+    if (bgmIdx >= 0) {
+      const fadeOutStart = Math.max(0.5, duracaoTotal - 1.2).toFixed(2);
+      const volBgm = Number(payload.volumeTrilha) > 0 ? Math.min(0.45, Number(payload.volumeTrilha)) : 0.16;
+      filterParts.push(`[${bgmIdx}:a]atrim=0:${duracaoTotal.toFixed(3)},afade=t=in:st=0:d=0.6,afade=t=out:st=${fadeOutStart}:d=1.2,volume=${volBgm.toFixed(2)}[abgm]`);
+      mixInputs.push('[abgm]');
+    }
+
+    if (sfxIdx >= 0 && pontosTransicaoSec.length > 0) {
+      const sfxSplits = pontosTransicaoSec.map((_, idx) => `[sfx_s${idx}]`).join('');
+      filterParts.push(`[${sfxIdx}:a]atrim=0:0.9,volume=0.38,asplit=${pontosTransicaoSec.length}${sfxSplits}`);
+      pontosTransicaoSec.forEach((sec, idx) => {
+        const ms = Math.max(0, Math.round((sec - 0.08) * 1000));
+        filterParts.push(`[sfx_s${idx}]adelay=${ms}|${ms}[sfx_d${idx}]`);
+        mixInputs.push(`[sfx_d${idx}]`);
+      });
+    }
+
+    if (mixInputs.length > 1) {
+      filterParts.push(`${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95[aout]`);
+    } else {
+      filterParts.push(`[avoice]alimiter=limit=0.95[aout]`);
+    }
+
+    job.progresso = 74;
+    job.etapa = 'Renderizando vídeo final em Full HD com mixagem de áudio...';
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 74, etapa: job.etapa });
+
+    await rodarFfmpeg([
+      '-y',
+      ...ffInputs,
+      '-filter_complex', filterParts.join(';'),
+      '-map', '[vout]',
+      '-map', '[aout]',
+      '-c:v', 'libx264',
+      '-preset', 'veryfast',
+      '-crf', '22',
+      '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      '-ar', '44100',
+      '-t', duracaoTotal.toFixed(3),
+      '-movflags', '+faststart',
+      mp4Path
+    ], 240000);
+
+    job.progresso = 92;
+    job.etapa = 'Salvando matéria pronta na nuvem...';
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'renderizando', progresso: 92, etapa: job.etapa });
+
+    let finalVideoUrl = '';
+    try {
+      const up = await subirMp4ParaWorker(workerUrl, jobId, mp4Path);
+      if (up && up.sucesso && up.videoUrl) finalVideoUrl = up.videoUrl;
+    } catch (_) {}
+    if (!finalVideoUrl && fs.existsSync(mp4Path)) {
+      finalVideoUrl = `https://cgn-instagram-studio-isolado.onrender.com/temp/${encodeURIComponent(path.basename(mp4Path))}`;
+    }
+    if (!finalVideoUrl) throw new Error('Falha ao publicar o MP4 final.');
+
+    job.status = 'done';
+    job.progresso = 100;
+    job.etapa = 'Matéria em vídeo pronta!';
+    job.videoUrl = finalVideoUrl;
+    job.mp4Path = mp4Path;
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'done', progresso: 100, etapa: 'Matéria em vídeo pronta!', videoUrl: finalVideoUrl }).catch(() => {});
+  } catch (err) {
+    console.error('❌ Erro CGN Matéria TV Render:', err);
+    job.status = 'error';
+    job.error = err && err.message ? err.message : 'Erro ao renderizar vídeo-matéria.';
+    await notificarWorkerStatus(workerUrl, jobId, { status: 'error', error: job.error }).catch(() => {});
+  } finally {
+    try { fs.rmSync(workDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
+function registrarRotasMateriaTv(app) {
+  app.post('/render-materia-tv', (req, res) => {
+    limparJobsMateriaTvAntigos();
+    const body = req.body || {};
+    const jobId = String(body.jobId || `mtv_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`);
+    const workerUrl = String(body.workerUrl || 'https://gentle-darkness-0c27.centralgoiano.workers.dev/').trim();
+    const job = {
+      jobId,
+      status: 'queued',
+      progresso: 6,
+      etapa: 'Na fila do estúdio de TV na nuvem...',
+      createdAt: Date.now(),
+      payload: body,
+      workerUrl
+    };
+    materiaTvJobs.set(jobId, job);
+    res.status(202).json({ sucesso: true, jobId, status: 'queued' });
+    setImmediate(() => executarRenderMateriaTv(job));
+  });
+
+  app.get('/status-materia-tv/:jobId', (req, res) => {
+    const job = materiaTvJobs.get(String(req.params.jobId || ''));
+    if (!job) return res.status(404).json({ sucesso: false, error: 'Job não encontrado no Render.' });
+    res.json({
+      sucesso: true,
+      jobId: job.jobId,
+      status: job.status,
+      progresso: job.progresso,
+      etapa: job.etapa || '',
+      videoUrl: job.videoUrl || '',
+      error: job.error || ''
+    });
+  });
+}
+
+module.exports = { registrarRotasMateriaTv };
