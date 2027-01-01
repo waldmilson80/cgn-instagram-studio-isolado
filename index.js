@@ -339,14 +339,84 @@ function resolverContaInstagram(contaInput) {
   };
 }
 
+function corrigirAcentuacaoEditorialPtBr(texto) {
+  let s = String(texto || "");
+  if (!s) return "";
+  const mapa = [
+    [/\bcatalao\b/gi, "Catalão"],
+    [/\bgoias\b/gi, "Goiás"],
+    [/\bgoiania\b/gi, "Goiânia"],
+    [/\btres ranchos\b/gi, "Três Ranchos"],
+    [/\bdavinopolis\b/gi, "Davinópolis"],
+    [/\bcorumbaiba\b/gi, "Corumbaíba"],
+    [/\banapolis\b/gi, "Anápolis"],
+    [/\bbrasilia\b/gi, "Brasília"],
+    [/\buberlandia\b/gi, "Uberlândia"],
+    [/\bgoianao\b/gi, "Goianão"],
+    [/\batletico\b/gi, "Atlético"],
+    [/\bsao paulo\b/gi, "São Paulo"],
+    [/\bel nino\b/gi, "El Niño"],
+    [/\bla nina\b/gi, "La Niña"],
+    [/\bagronegocio\b/gi, "agronegócio"],
+    [/\bnoticia\b/gi, "notícia"],
+    [/\bnoticias\b/gi, "notícias"],
+    [/\bpolicia\b/gi, "polícia"],
+    [/\bpolitica\b/gi, "política"],
+    [/\bsaude\b/gi, "saúde"],
+    [/\beducacao\b/gi, "educação"],
+    [/\boperacao\b/gi, "operação"],
+    [/\bsituacao\b/gi, "situação"],
+    [/\bpopulacao\b/gi, "população"],
+    [/\binformacao\b/gi, "informação"],
+    [/\binformacoes\b/gi, "informações"],
+    [/\bprevisao\b/gi, "previsão"],
+    [/\btransito\b/gi, "trânsito"],
+    [/\bmunicipio\b/gi, "município"],
+    [/\bregiao\b/gi, "região"],
+    [/\bhorario\b/gi, "horário"],
+    [/\bhorarios\b/gi, "horários"],
+    [/\bsalario\b/gi, "salário"],
+    [/\bdolar\b/gi, "dólar"],
+    [/\bvideo\b/gi, "vídeo"],
+    [/\bpublico\b/gi, "público"],
+    [/\bpublica\b/gi, "pública"],
+    [/\bincendio\b/gi, "incêndio"],
+    [/\bhomicidio\b/gi, "homicídio"],
+    [/\bvitima\b/gi, "vítima"],
+    [/\bvitimas\b/gi, "vítimas"],
+    [/\bveiculo\b/gi, "veículo"],
+    [/\bveiculos\b/gi, "veículos"],
+    [/\bocorrencia\b/gi, "ocorrência"],
+    [/\bhoroscopo\b/gi, "horóscopo"],
+    [/\bradio\b/gi, "rádio"],
+    [/\bfamilia\b/gi, "família"],
+    [/\bcomercio\b/gi, "comércio"],
+    [/\bservico\b/gi, "serviço"],
+    [/\bservicos\b/gi, "serviços"],
+    [/\bnao\b/gi, "não"],
+    [/\btambem\b/gi, "também"],
+    [/\bja\b/gi, "já"],
+    [/\bvoce\b/gi, "você"],
+    [/\bamanha\b/gi, "amanhã"]
+  ];
+  for (const [rx, rep] of mapa) {
+    s = s.replace(rx, (m) => {
+      if (m === m.toUpperCase()) return rep.toUpperCase();
+      if (m[0] === m[0].toUpperCase()) return rep[0].toUpperCase() + rep.slice(1);
+      return rep;
+    });
+  }
+  return s;
+}
+
 async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
   const { titulo, subtitulo, imagemUrl, textoMateria, conta, templateConfig, imagemProntaUrl, categoria } = reqBody;
 
-  const tituloLimpo = limparTextoLixo(titulo).replace(/^["“'«]|["”'»]$/g, '');
+  const tituloLimpo = corrigirAcentuacaoEditorialPtBr(limparTextoLixo(titulo).replace(/^["“'«]|["”'»]$/g, ''));
   const imagemFinalCard = imagemUrl;
   let subtituloBruto = subtitulo || textoMateria || "";
-  let subtituloLimpo = formatarSubtituloInteligente(subtituloBruto, 130);
-  let textoBaseMateria = limparTextoLixo(textoMateria || subtitulo || tituloLimpo);
+  let subtituloLimpo = corrigirAcentuacaoEditorialPtBr(formatarSubtituloInteligente(subtituloBruto, 130));
+  let textoBaseMateria = corrigirAcentuacaoEditorialPtBr(limparTextoLixo(textoMateria || subtitulo || tituloLimpo));
 
   const usarModoLegado = (typeof reqBody.modoLegado25122026 === 'boolean')
     ? reqBody.modoLegado25122026
@@ -413,7 +483,7 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
         const jHist = await rHist.json().catch(() => ({}));
         const listaPosts = Array.isArray(jHist.data) ? jHist.data : [];
         // TRAVA DE CADÊNCIA (ANTI-CANIBALIZAÇÃO DE ALCANCE): evita publicar 2 posts colados (< 20 min) no modo automático!
-        if (!dados.imediato && listaPosts.length > 0 && listaPosts[0].timestamp) {
+        if (!reqBody.imediato && listaPosts.length > 0 && listaPosts[0].timestamp) {
           const diffMin = (Date.now() - new Date(listaPosts[0].timestamp).getTime()) / 60000;
           if (diffMin >= 0 && diffMin < 20) {
             const esperarMs = Math.min(20 * 60000, Math.ceil((20 - diffMin) * 60000));
