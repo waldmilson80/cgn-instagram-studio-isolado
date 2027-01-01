@@ -543,13 +543,13 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
       const executablePath = await chromium.executablePath();
       browser = await puppeteer.launch({
         args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
-        defaultViewport: { width: 1080, height: 1380, deviceScaleFactor: 2 },
+        defaultViewport: { width: 1080, height: 1380, deviceScaleFactor: 1 },
         executablePath: executablePath,
         headless: chromium.headless,
       });
 
       const page = await browser.newPage();
-      await page.setViewport({ width: 1080, height: 1380, deviceScaleFactor: 2 });
+      await page.setViewport({ width: 1080, height: 1380, deviceScaleFactor: 1 });
 
       const logoHtml = usarLogoCgn
         ? `<img class="cgn-final-logo-img" crossorigin="anonymous" src="https://blogger.googleusercontent.com/img/a/AVvXsEi4E2jKp6G8IUFdI5IlJdn0NQr1A_DlfyUe0r3RrlfS2AGJ73-6WGm65u81BwsXKg7bGVvGrysbpuTd6uiAppXhzWoPgCP89xanRbdSjUtttLCALl4PEzqbTrIxhe8c9tDwquZYMQj-pjK9ew7zRUF5qEaHoAIwgFW8Nn7mbhmuffn9JEbpqDtbqlugZIYy" />`
@@ -660,6 +660,17 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
       const fileName = `card-${Date.now()}.png`;
       const tempFilePath = path.join('/tmp', fileName);
       fs.writeFileSync(tempFilePath, imageBuffer);
+      // Limpa cards antigos (>10 min) de /tmp para nunca estourar a RAM gratuita do Render!
+      try {
+        const agoraTmp = Date.now();
+        for (const f of fs.readdirSync('/tmp')) {
+          if (/^card-\d+\.png$/i.test(f) && f !== fileName) {
+            const fp = path.join('/tmp', f);
+            const st = fs.statSync(fp);
+            if (agoraTmp - st.mtimeMs > 10 * 60000) fs.unlinkSync(fp);
+          }
+        }
+      } catch (_) {}
       publicImageUrl = `${protocol}://${host}/temp/${fileName}`;
     }
 
