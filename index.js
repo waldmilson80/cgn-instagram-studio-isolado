@@ -363,14 +363,93 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
   const IG_ACCESS_TOKEN = igCreds.token;
   const IG_USER_ID = igCreds.id;
 
+  // ============================================================================
+  // BLINDAGEM ANTI-DUPLICAÇÃO RIGOROSA (Checa histórico em memória + últimos 35 posts reais do Instagram!)
+  // ============================================================================
+  const extrairTokensFortes = (txt) => {
+    const stops = new Set([
+      "para","pelo","pela","pelos","pelas","com","sem","uma","uns","umas","das","dos","nos","nas","que","como","mais","menos",
+      "apos","sobre","entre","contra","desde","ate","aqui","onde","quando","porque","isso","esse","essa","este","esta","seu","sua",
+      "novo","nova","novos","novas","hoje","ontem","amanha","dia","dias","ano","anos","mes","semana","agora","confira","veja",
+      "saiba","entenda","central","goiano","noticias","cgn","portal","goias","brasil","segundo","afirma","diz","mostra","aponta"
+    ]);
+    return Array.from(new Set(
+      String(txt || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length >= 4 && !stops.has(w))
+    ));
+  };
+
+  const ehAssuntoDuplicado = (tokensNovo, textoAntigo) => {
+    if (!tokensNovo.length) return false;
+    const setAntigo = new Set(extrairTokensFortes(textoAntigo));
+    if (!setAntigo.size) return false;
+    let comuns = 0;
+    for (const tk of tokensNovo) {
+      if (setAntigo.has(tk)) comuns++;
+    }
+    const taxa = comuns / Math.min(tokensNovo.length, Math.max(tokensNovo.length, 4));
+    return (comuns >= 4) || (comuns >= 3 && taxa >= 0.45);
+  };
+
+  if (!global._cgnDedupRecent) global._cgnDedupRecent = [];
+  const tokensTituloNovo = extrairTokensFortes(tituloLimpo);
+  const limite4Dias = Date.now() - 4 * 86400000;
+  global._cgnDedupRecent = global._cgnDedupRecent.filter(it => it.ts > limite4Dias);
+
+  if (tokensTituloNovo.length >= 3) {
+    const dupMem = global._cgnDedupRecent.find(it => it.conta === igCreds.id && ehAssuntoDuplicado(tokensTituloNovo, it.titulo));
+    if (dupMem) {
+      console.log(`🚫 [DEDUP MEMÓRIA] Assunto já postado recentemente ("${dupMem.titulo}") — bloqueando repetição: "${tituloLimpo}"`);
+      return;
+    }
+    if (IG_ACCESS_TOKEN && IG_USER_ID) {
+      try {
+        const rHist = await fetch(`https://graph.facebook.com/v21.0/${IG_USER_ID}/media?fields=id,caption,timestamp&limit=35&access_token=${encodeURIComponent(IG_ACCESS_TOKEN)}`);
+        const jHist = await rHist.json().catch(() => ({}));
+        for (const post of (jHist.data || [])) {
+          const tsPost = post.timestamp ? new Date(post.timestamp).getTime() : 0;
+          if (tsPost && tsPost < limite4Dias) continue;
+          const primeiraLinha = String(post.caption || "").split(/\n+/)[0] || String(post.caption || "").slice(0, 260);
+          if (ehAssuntoDuplicado(tokensTituloNovo, primeiraLinha) || ehAssuntoDuplicado(tokensTituloNovo, String(post.caption || "").slice(0, 420))) {
+            console.log(`🚫 [DEDUP INSTAGRAM] Assunto já publicado no feed @${igCreds.nome} (post ${post.id}) — bloqueando repetição: "${tituloLimpo}"`);
+            return;
+          }
+        }
+      } catch (eDup) {
+        console.warn("⚠️ Aviso ao consultar histórico de deduplicação no Instagram:", eDup.message);
+      }
+    }
+  }
+
   let browser = null;
   try {
     console.log(`🚀 [Fila] Iniciando processamento (${igCreds.nome} | ${usarModoLegado ? 'LEGADO 25/12/2026' : editoriaFinal}) para: "${tituloLimpo}"`);
     let publicImageUrl = "";
 
     if (imagemProntaUrl && /^https?:\/\//i.test(String(imagemProntaUrl))) {
-      publicImageUrl = String(imagemProntaUrl).trim();
+      const urlPronta = String(imagemProntaUrl).trim();
+      if (/favicon\.ico|s\.w\.org\/images\/core\/emoji|spacer\.gif|blank\.png|1x1\./i.test(urlPronta)) {
+        console.error(`🚫 [BLOQUEIO TELA CINZA] imagemProntaUrl inválida/placeholder rejeitada: ${urlPronta}`);
+        return;
+      }
+      const rPronta = await fetch(urlPronta).catch(() => null);
+      const ctPronta = rPronta ? String(rPronta.headers.get("content-type") || "").toLowerCase() : "";
+      const bPronta = (rPronta && rPronta.ok) ? await rPronta.arrayBuffer().catch(() => null) : null;
+      if (!rPronta || !rPronta.ok || !ctPronta.startsWith("image/") || !bPronta || bPronta.byteLength < 12000) {
+        console.error(`🚫 [BLOQUEIO TELA CINZA] imagemProntaUrl inacessível ou corrompida (${urlPronta}) — publicação abortada!`);
+        return;
+      }
+      publicImageUrl = urlPronta;
     } else {
+      if (!imagemFinalCard || !/^https?:\/\//i.test(String(imagemFinalCard)) || /favicon\.ico|s\.w\.org\/images\/core\/emoji|spacer\.gif|blank\.png|1x1\./i.test(String(imagemFinalCard))) {
+        console.error(`🚫 [BLOQUEIO TELA CINZA] Post sem imagem válida ("${tituloLimpo}") — publicação ABORTADA!`);
+        return;
+      }
       const tpl = (templateConfig && typeof templateConfig === 'object') ? templateConfig : null;
       const accentColor = (tpl && /^#[0-9a-f]{3,8}$/i.test(tpl.accentColor || "")) ? tpl.accentColor : "#e30613";
       const textColor = (tpl && /^#[0-9a-f]{3,8}$/i.test(tpl.textColor || "")) ? tpl.textColor : "#ffffff";
@@ -466,22 +545,33 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
 
       await page.setContent(htmlContent, { waitUntil: 'domcontentloaded', timeout: 25000 });
 
+      let imagemCarregouReal = false;
       try {
         await page.waitForFunction(() => {
           const img = document.getElementById('bg-image');
-          return img && img.complete && img.naturalWidth !== 0;
-        }, { timeout: 8000 });
-        await page.evaluate(() => {
+          return img && img.complete && img.naturalWidth >= 250 && img.naturalHeight >= 180;
+        }, { timeout: 12000 });
+        imagemCarregouReal = await page.evaluate(() => {
           const img = document.getElementById('bg-image');
           const wrap = document.getElementById('bg-wrap');
-          if (img && wrap && img.naturalWidth && img.naturalHeight) {
-            // Usa foto de fundo inteira (cover) em 99% dos casos; só usa blur se for banner ultra-panorâmico extremo (>= 2.65)
+          if (!img || !img.complete || img.naturalWidth < 250 || img.naturalHeight < 180) return false;
+          if (wrap && img.naturalWidth && img.naturalHeight) {
             if ((img.naturalWidth / img.naturalHeight) >= 2.65) {
               wrap.classList.add('is-wide');
             }
           }
+          return true;
         });
-      } catch (e) {}
+      } catch (e) {
+        imagemCarregouReal = false;
+      }
+
+      if (!imagemCarregouReal) {
+        console.error(`🚫 [BLOQUEIO TELA CINZA] Imagem de fundo não carregou no Puppeteer (${imagemFinalCard}) — publicação ABORTADA para não postar tela cinza!`);
+        await browser.close();
+        browser = null;
+        return;
+      }
 
       await new Promise(r => setTimeout(r, 1000));
       const imageBuffer = await page.screenshot({ type: 'png' });
@@ -530,7 +620,7 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
     legendaFinal = removerConcorrentesBlogsRender(legendaFinal);
 
     if (IG_ACCESS_TOKEN && IG_USER_ID) {
-      const mediaUrl = `https://graph.facebook.com/v18.0/${IG_USER_ID}/media`;
+      const mediaUrl = `https://graph.facebook.com/v21.0/${IG_USER_ID}/media`;
       const resMedia = await fetch(mediaUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -544,15 +634,33 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
 
       if (dataMedia.id) {
         const creationId = dataMedia.id;
-        await new Promise(r => setTimeout(r, 4000));
+        let ready = false;
+        for (let tent = 0; tent < 16; tent++) {
+          await new Promise(r => setTimeout(r, 1500));
+          const stR = await fetch(`https://graph.facebook.com/v21.0/${creationId}?fields=status_code&access_token=${encodeURIComponent(IG_ACCESS_TOKEN)}`);
+          const stD = await stR.json().catch(() => ({}));
+          if (stD.status_code === "FINISHED") { ready = true; break; }
+          if (stD.status_code === "ERROR") {
+            console.error("🚫 [INSTAGRAM] Container retornou ERROR — publicação abortada.");
+            break;
+          }
+        }
+        if (!ready) {
+          console.error("🚫 [INSTAGRAM] Container não ficou FINISHED — publicação abortada para evitar tela cinza.");
+          return;
+        }
 
-        const publishUrl = `https://graph.facebook.com/v18.0/${IG_USER_ID}/media_publish`;
-        await fetch(publishUrl, {
+        const publishUrl = `https://graph.facebook.com/v21.0/${IG_USER_ID}/media_publish`;
+        const pubRes = await fetch(publishUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ creation_id: creationId, access_token: IG_ACCESS_TOKEN })
         });
-        console.log("🎉 Publicado com Sucesso no Instagram!");
+        const pubData = await pubRes.json().catch(() => ({}));
+        if (pubRes.ok && pubData.id) {
+          global._cgnDedupRecent.push({ conta: igCreds.id, titulo: tituloLimpo, ts: Date.now() });
+          console.log("🎉 Publicado com Sucesso no Instagram! ID:", pubData.id);
+        }
       }
     }
   } catch (err) {
