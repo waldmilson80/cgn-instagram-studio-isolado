@@ -411,7 +411,17 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
       try {
         const rHist = await fetch(`https://graph.facebook.com/v21.0/${IG_USER_ID}/media?fields=id,caption,timestamp&limit=35&access_token=${encodeURIComponent(IG_ACCESS_TOKEN)}`);
         const jHist = await rHist.json().catch(() => ({}));
-        for (const post of (jHist.data || [])) {
+        const listaPosts = Array.isArray(jHist.data) ? jHist.data : [];
+        // TRAVA DE CADÊNCIA (ANTI-CANIBALIZAÇÃO DE ALCANCE): evita publicar 2 posts colados (< 20 min) no modo automático!
+        if (!dados.imediato && listaPosts.length > 0 && listaPosts[0].timestamp) {
+          const diffMin = (Date.now() - new Date(listaPosts[0].timestamp).getTime()) / 60000;
+          if (diffMin >= 0 && diffMin < 20) {
+            const esperarMs = Math.min(20 * 60000, Math.ceil((20 - diffMin) * 60000));
+            console.log(`⏱️ [CADÊNCIA GUARDIÃO IG] Último post foi há ${diffMin.toFixed(1)} min. Aguardando ${(esperarMs / 60000).toFixed(1)} min para não canibalizar o alcance orgânico!`);
+            await new Promise(r => setTimeout(r, esperarMs));
+          }
+        }
+        for (const post of listaPosts) {
           const tsPost = post.timestamp ? new Date(post.timestamp).getTime() : 0;
           if (tsPost && tsPost < limite4Dias) continue;
           const primeiraLinha = String(post.caption || "").split(/\n+/)[0] || String(post.caption || "").slice(0, 260);
