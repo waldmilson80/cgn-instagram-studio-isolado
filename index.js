@@ -482,14 +482,24 @@ async function processarCardEInstagramEmSegundoPlano(reqBody, protocol, host) {
         const rHist = await fetch(`https://graph.facebook.com/v21.0/${IG_USER_ID}/media?fields=id,caption,timestamp&limit=35&access_token=${encodeURIComponent(IG_ACCESS_TOKEN)}`);
         const jHist = await rHist.json().catch(() => ({}));
         const listaPosts = Array.isArray(jHist.data) ? jHist.data : [];
-        // TRAVA DE CADÊNCIA (ANTI-CANIBALIZAÇÃO DE ALCANCE): evita publicar 2 posts colados (< 20 min) no modo automático!
-        if (!reqBody.imediato && listaPosts.length > 0 && listaPosts[0].timestamp) {
-          const diffMin = (Date.now() - new Date(listaPosts[0].timestamp).getTime()) / 60000;
-          if (diffMin >= 0 && diffMin < 20) {
-            const esperarMs = Math.min(20 * 60000, Math.ceil((20 - diffMin) * 60000));
-            console.log(`⏱️ [CADÊNCIA GUARDIÃO IG] Último post foi há ${diffMin.toFixed(1)} min. Aguardando ${(esperarMs / 60000).toFixed(1)} min para não canibalizar o alcance orgânico!`);
-            await new Promise(r => setTimeout(r, esperarMs));
+        // TRAVA DE SAÚDE & CADÊNCIA DO INSTAGRAM (com exceção total para NOTÍCIAS URGENTES / GRAVES e disparos manuais)
+        const ehUrgenteGrave = Boolean(reqBody.urgente) ||
+          /urgente|plant[aã]o|[uú]ltima hora|acaba de acontecer|grave|acidente|colis[aã]o|capotamento|atropelamento|homic[ií]dio|assassinato|feminic[ií]dio|facada|esfaqueado|tiroteio|baleado|morte|morre|morto|inc[eê]ndio|desabamento|resgate|alerta|tempestade|opera[cç][aã]o policial|bombeiros/i.test(`${tituloLimpo} ${catFinal || ""}`);
+        const postsUltimas24h = listaPosts.filter(p => p.timestamp && (Date.now() - new Date(p.timestamp).getTime()) <= 86400000).length;
+        if (!reqBody.imediato && !ehUrgenteGrave) {
+          if (postsUltimas24h >= 18) {
+            console.log(`🛡️ [GUARDIÃO IG] Limite saudável de ${postsUltimas24h} posts em 24h atingido — segurando pauta comum para proteger alcance orgânico: "${tituloLimpo}"`);
+            return;
           }
+          if (listaPosts.length > 0 && listaPosts[0].timestamp) {
+            const diffMin = (Date.now() - new Date(listaPosts[0].timestamp).getTime()) / 60000;
+            if (diffMin >= 0 && diffMin < 35) {
+              console.log(`⏱️ [CADÊNCIA GUARDIÃO IG] Último post foi há ${diffMin.toFixed(1)} min (< 35 min) — evitando rajada colada para pauta comum: "${tituloLimpo}"`);
+              return;
+            }
+          }
+        } else if (ehUrgenteGrave) {
+          console.log(`🚨 [URGENTE LIBERADO] Pauta urgente/grave liberada imediatamente sem espera de cadência: "${tituloLimpo}"`);
         }
         for (const post of listaPosts) {
           const tsPost = post.timestamp ? new Date(post.timestamp).getTime() : 0;
